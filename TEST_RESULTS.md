@@ -13,6 +13,7 @@ JDK 21 (target 17), AGP 8.13.2, Gradle 8.14.3.
 | `./gradlew assembleRelease` (R8 + recursos reducidos) | ✅ `app-release.apk` ≈ 2.5 MB |
 | `scripts/validate-shaders.sh` (glslangValidator, GLSL ES 3.00) | ✅ 13/13 shaders |
 | Render WebGL2 headless (Chromium + SwiftShader) de los 360 frames con los shaders reales | ✅ sin errores GL; ver `docs/preview-earth-cinematic.mp4` |
+| GitHub Actions *Android build* ([run 48121486418](https://github.com/Ruizcan/viral-studio-ai/actions/runs/48121486418)) | ✅ shaders, pruebas, lint, APK debug + release y video de verificación; artefacto `viral-studio-ai-apk` publicado |
 | Ejecución en emulador Android | ⛔ No disponible: el contenedor no tiene `/dev/kvm` |
 | Exportación MediaCodec en dispositivo | ⏳ Pendiente de la primera prueba en el 2303ERA42L |
 
