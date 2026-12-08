@@ -18,6 +18,12 @@ JDK 21 (bytecode 17), AGP 8.13.2, Gradle 8.14.3, compileSdk 36, targetSdk 35.
 | Ejecución de la app en Android (GLES real, MediaCodec, MediaStore, notificaciones) | — | ⛔ **No ejecutada**: no hay emulador (sin KVM) ni dispositivo |
 | Exportación MP4 en el 2303ERA42L | — | ⏳ **Pendiente** de la prueba en el teléfono |
 
+CI de esta revisión (commit `6f51a41`): [push 48133084291](https://github.com/Ruizcan/viral-studio-ai/actions/runs/48133084291)
+y [pull_request 48133102012](https://github.com/Ruizcan/viral-studio-ai/actions/runs/48133102012): todos los pasos ✅,
+pre-release [`apk-dev`](https://github.com/Ruizcan/viral-studio-ai/releases/tag/apk-dev) publicada con
+`ViralStudioAI-release.apk` (2 514 300 bytes) y `ViralStudioAI-debug.apk`. Única anotación: aviso de
+GitHub de que `actions/upload-artifact@v5` aún declara Node 20 (se ejecuta en Node 24 sin problemas).
+
 ## Detalle de pruebas automáticas
 
 - `TimelineTest` (13): `interpolate`, easings, Bézier (incl. CSS `ease(0.5)=0.8024`), `spring`
