@@ -1,0 +1,41 @@
+# Licencias de terceros
+
+## Incluido en la APK
+
+| Componente | Versión | Licencia |
+|---|---|---|
+| AndroidX Core, Activity, Lifecycle | 1.17.0 / 1.11.0 / 2.9.4 | Apache License 2.0 |
+| Jetpack Compose (BOM) + Material 3 + Material Icons Extended | BOM 2025.10.01 | Apache License 2.0 |
+| Kotlin Standard Library | 2.2.21 | Apache License 2.0 |
+| kotlinx.serialization (JSON) | 1.9.0 | Apache License 2.0 |
+| kotlinx.coroutines | 1.10.2 | Apache License 2.0 |
+
+APIs de la plataforma Android usadas (sin dependencias adicionales): OpenGL ES 3.0, EGL14,
+MediaCodec, MediaMuxer, MediaExtractor, MediaStore.
+
+**Recursos gráficos:** ninguno de terceros. El planeta, las nubes, las luces de ciudades, la
+nebulosa, las estrellas y las partículas se generan proceduralmente en los shaders y en
+Kotlin. Los íconos de la app son vectores propios. Los títulos usan la tipografía del sistema
+del dispositivo.
+
+## Herramientas de desarrollo / CI (no se distribuyen en la APK)
+
+| Herramienta | Uso | Licencia |
+|---|---|---|
+| Gradle + Gradle Wrapper 8.14.3 | Compilación | Apache License 2.0 |
+| Android Gradle Plugin 8.13.2, Android SDK | Compilación | Apache License 2.0 / Android SDK License |
+| JUnit 4.13.2 | Pruebas | Eclipse Public License 1.0 |
+| glslang (glslangValidator) | Validación de shaders | BSD-3-Clause y otras permisivas |
+| Playwright + Chromium | Render de verificación WebGL2 | Apache License 2.0 / BSD |
+| FFmpeg | Ensamblar el MP4 de vista previa en CI | LGPL 2.1+ / GPL según compilación |
+| GitHub Actions (`actions/*`, `android-actions/setup-android`, `gradle/actions`) | CI | MIT |
+
+## Referencias conceptuales
+
+- **Remotion Agent Skills** (`github.com/remotion-dev/skills`): se adaptaron sus *principios*
+  (animación basada en frames, `interpolate`, `spring`, `Sequence`, aleatoriedad con semilla,
+  estructura `SKILL.md` + reglas). No se copió código ni texto de Remotion. Las funciones
+  `interpolate`, `spring` y `Easing.bezier` son implementaciones propias en Kotlin de los
+  mismos conceptos matemáticos (interpolación lineal por tramos, oscilador armónico
+  amortiguado, curvas Bézier cúbicas).
+- Mapeo tonal ACES: aproximación analítica de Krzysztof Narkowicz (fórmula de dominio público).

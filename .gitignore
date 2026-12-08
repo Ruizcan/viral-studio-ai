@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+captures/
+tools/render-preview/out/
+tools/render-preview/node_modules/

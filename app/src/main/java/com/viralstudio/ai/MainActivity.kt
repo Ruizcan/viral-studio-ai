@@ -1,0 +1,24 @@
+package com.viralstudio.ai
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import com.viralstudio.ai.ui.AppRoot
+import com.viralstudio.ai.ui.StudioViewModel
+import com.viralstudio.ai.ui.ViralStudioTheme
+
+class MainActivity : ComponentActivity() {
+    private val viewModel: StudioViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            ViralStudioTheme {
+                AppRoot(viewModel)
+            }
+        }
+    }
+}

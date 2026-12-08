@@ -1,0 +1,202 @@
+{
+    "config": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "durationInFrames": 360
+    },
+    "camera": {
+        "keyframes": [
+            {
+                "frame": 0,
+                "distance": 15.0,
+                "yawDeg": 54.473915,
+                "pitchDeg": 25.216839,
+                "fovDeg": 34.0,
+                "rollDeg": 4.0,
+                "targetY": 0.55,
+                "easing": "IN_OUT_CUBIC"
+            },
+            {
+                "frame": 108,
+                "distance": 7.5,
+                "yawDeg": 19.473913,
+                "pitchDeg": 19.216839,
+                "fovDeg": 38.0,
+                "rollDeg": 0.0,
+                "targetY": 0.45,
+                "easing": "CINEMATIC"
+            },
+            {
+                "frame": 223,
+                "distance": 3.4,
+                "yawDeg": -20.526087,
+                "pitchDeg": 11.216839,
+                "fovDeg": 42.0,
+                "rollDeg": -3.0,
+                "targetY": 0.15,
+                "easing": "IN_OUT_CUBIC"
+            },
+            {
+                "frame": 295,
+                "distance": 3.0,
+                "yawDeg": -40.526085,
+                "pitchDeg": 7.216839,
+                "fovDeg": 44.0,
+                "rollDeg": -5.0,
+                "targetY": 0.05,
+                "easing": "IN_OUT_SINE"
+            },
+            {
+                "frame": 360,
+                "distance": 5.6,
+                "yawDeg": -45.526085,
+                "pitchDeg": 12.216839,
+                "fovDeg": 40.0,
+                "rollDeg": 0.0,
+                "targetY": 0.25,
+                "easing": "IN_OUT_CUBIC"
+            }
+        ],
+        "shake": 0.35,
+        "shakeSeed": 4
+    },
+    "sun": {
+        "direction": {
+            "x": 0.7149441,
+            "y": -0.019973777,
+            "z": -0.6988962
+        },
+        "color": {
+            "r": 1.0,
+            "g": 0.96,
+            "b": 0.88
+        },
+        "intensity": 1.25,
+        "glow": 1.0
+    },
+    "elements": [
+        {
+            "type": "background",
+            "topColor": {
+                "r": 0.007843138,
+                "g": 0.011764706,
+                "b": 0.039215688
+            },
+            "bottomColor": {
+                "r": 0.02745098,
+                "g": 0.043137256,
+                "b": 0.11764706
+            },
+            "nebulaColor": {
+                "r": 0.3529412,
+                "g": 0.11764706,
+                "b": 0.30588236
+            },
+            "nebulaIntensity": 0.32,
+            "seed": 1
+        },
+        {
+            "type": "starfield",
+            "count": 3000,
+            "seed": 12,
+            "radius": 80.0,
+            "twinkle": 1.0
+        },
+        {
+            "type": "planet",
+            "radius": 1.0,
+            "rotationDegPerSecond": 5.0,
+            "axialTiltDeg": 23.4,
+            "cloudCoverage": 0.45,
+            "seed": 1,
+            "oceanDeep": {
+                "r": 0.011764706,
+                "g": 0.101960786,
+                "b": 0.23921569
+            },
+            "oceanShallow": {
+                "r": 0.05490196,
+                "g": 0.3529412,
+                "b": 0.5411765
+            },
+            "landLow": {
+                "r": 0.18431373,
+                "g": 0.36862746,
+                "b": 0.14117648
+            },
+            "landHigh": {
+                "r": 0.41960785,
+                "g": 0.3529412,
+                "b": 0.22745098
+            },
+            "atmosphereColor": {
+                "r": 0.3019608,
+                "g": 0.6509804,
+                "b": 1.0
+            },
+            "atmosphereThickness": 0.08,
+            "cityLights": 1.0
+        },
+        {
+            "type": "particleRing",
+            "count": 3240,
+            "innerRadius": 1.55,
+            "outerRadius": 2.5,
+            "thickness": 0.06,
+            "tiltDeg": -21.52697,
+            "seed": 30,
+            "colorA": {
+                "r": 1.0,
+                "g": 0.8784314,
+                "b": 0.5411765
+            },
+            "colorB": {
+                "r": 1.0,
+                "g": 0.41960785,
+                "b": 0.65882355
+            },
+            "sizePx": 6.0,
+            "speed": 0.35,
+            "visibility": {
+                "from": 79,
+                "durationInFrames": 281
+            },
+            "fadeFrames": 60
+        },
+        {
+            "type": "title",
+            "text": "Planeta Tierra",
+            "subtitle": "Nuestro hogar en el cosmos",
+            "visibility": {
+                "from": 21,
+                "durationInFrames": 123
+            },
+            "fadeFrames": 18,
+            "y": 0.66,
+            "accent": {
+                "r": 0.49803922,
+                "g": 0.83137256,
+                "b": 1.0
+            }
+        },
+        {
+            "type": "title",
+            "text": "Planeta Tierra",
+            "subtitle": "",
+            "visibility": {
+                "from": 309,
+                "durationInFrames": 51
+            },
+            "fadeFrames": 18,
+            "y": 0.8,
+            "accent": {
+                "r": 1.0,
+                "g": 0.41960785,
+                "b": 0.65882355
+            }
+        }
+    ],
+    "exposure": 1.1,
+    "vignette": 0.4
+}
