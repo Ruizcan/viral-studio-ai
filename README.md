@@ -20,7 +20,8 @@ servicios de pago.
 - **Vista previa en tiempo real** (540×960) con reproducir/pausar y búsqueda por frame,
   usando el mismo renderer que la exportación.
 - **Exportación real a MP4** H.264 (MediaCodec + MediaMuxer, render directo a la Surface del
-  codificador, sin copias a CPU). El archivo se **verifica** releyéndolo con MediaExtractor
+  codificador, sin copias a CPU). Si el codificador del teléfono no admite video vertical
+  nativo, se codifica 1920×1080 con marca de rotación de 90° (se reproduce vertical). El archivo se **verifica** releyéndolo con MediaExtractor
   (número de frames reales) y se guarda en `Películas/ViralStudio`.
 - **Automatización por lotes**: genera de 1 a 5 videos seguidos, uno por semilla, en un
   servicio en primer plano (tipo `mediaProcessing` en Android 15) que sigue funcionando con
@@ -29,25 +30,35 @@ servicios de pago.
 
 ## Instalar la APK
 
-1. Ve a la pestaña **Actions** del repositorio → ejecución más reciente de *Android build*.
-2. Descarga el artefacto `viral-studio-ai-apk` y descomprímelo.
-3. Instala `app-release.apk` (2–3 MB, optimizada con R8) en el teléfono. También se incluye
-   `app-debug.apk` (más grande, con símbolos de depuración; id `com.viralstudio.ai.debug`).
+El repositorio es privado: inicia sesión en GitHub (también desde el navegador del móvil).
 
-Ambas APK se firman con la clave de depuración generada en el runner de CI (no hay secretos
-en el repositorio). Por eso, al instalar una compilación de otra ejecución puede ser
-necesario desinstalar la anterior. No es una firma válida para Google Play.
+**Opción A — archivo .apk directo (recomendada en el teléfono):** página
+[Releases → `apk-dev`](https://github.com/Ruizcan/viral-studio-ai/releases/tag/apk-dev),
+descarga `ViralStudioAI-release.apk`. Cada `push` actualiza esta pre-release.
 
-Requisitos: Android 10+ (API 29) con OpenGL ES 3.0. Optimizada y con `targetSdk` 35
-(Android 15) para el dispositivo 2303ERA42L.
+**Opción B — artefacto de Actions:** [Actions → Android build](https://github.com/Ruizcan/viral-studio-ai/actions/workflows/android-build.yml),
+ejecución más reciente → artefacto `viral-studio-ai-apk` (ZIP con las dos APK y `SHA256SUMS.txt`).
+
+- `ViralStudioAI-release.apk` (≈2,5 MB, R8): la recomendada. Id `com.viralstudio.ai`.
+- `ViralStudioAI-debug.apk` (≈60 MB, depurable). Id `com.viralstudio.ai.debug`; convive con la anterior.
+
+Firma: clave de desarrollo generada en CI y conservada en la caché de GitHub Actions (no en el
+repositorio), para poder actualizar sin desinstalar. Si la caché expira (7 días sin uso) se
+genera otra clave y habrá que desinstalar una vez. No es una firma válida para Google Play.
+
+Requisitos: Android 10+ (API 29) con OpenGL ES 3.0; `targetSdk` 35 (Android 15).
 
 ## Compilar
 
 ```bash
 bash scripts/setup-environment.sh     # SDK de Android, licencias, herramientas
-./gradlew testDebugUnitTest            # pruebas JVM
+./gradlew testDebugUnitTest            # pruebas JVM + Robolectric (Android 15)
+# Si el proxy devuelve 429 al descargar el runtime de Robolectric (~200 MB):
+#   bash scripts/fetch-robolectric-runtime.sh ~/.robolectric-jars
+#   ./gradlew testDebugUnitTest -ProbolectricJarsDir=$HOME/.robolectric-jars
 ./gradlew assembleDebug assembleRelease
 bash scripts/validate-shaders.sh       # validación GLSL ES 3.00 con glslang
+bash scripts/verify-apk.sh app/build/outputs/apk/release/app-release.apk release
 ```
 
 Verificación visual sin dispositivo:

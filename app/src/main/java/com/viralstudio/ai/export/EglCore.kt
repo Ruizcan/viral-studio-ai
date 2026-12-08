@@ -22,7 +22,8 @@ class EglCore {
         if (display == EGL14.EGL_NO_DISPLAY) throw IllegalStateException("No se pudo obtener el display EGL")
         val version = IntArray(2)
         if (!EGL14.eglInitialize(display, version, 0, version, 1)) throw IllegalStateException("eglInitialize falló")
-        config = chooseConfig(24) ?: chooseConfig(16)
+        // Algunas GPU sólo exponen configuraciones grabables sin canal alfa o con depth 16.
+        config = chooseConfig(24, 8) ?: chooseConfig(24, 0) ?: chooseConfig(16, 8) ?: chooseConfig(16, 0)
             ?: throw IllegalStateException("El dispositivo no ofrece una configuración EGL grabable con OpenGL ES 3")
         val ctxAttribs = intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE)
         context = EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, ctxAttribs, 0)
@@ -30,12 +31,12 @@ class EglCore {
         if (context == EGL14.EGL_NO_CONTEXT) throw IllegalStateException("No se pudo crear el contexto OpenGL ES 3")
     }
 
-    private fun chooseConfig(depth: Int): EGLConfig? {
+    private fun chooseConfig(depth: Int, alpha: Int): EGLConfig? {
         val attribs = intArrayOf(
             EGL14.EGL_RED_SIZE, 8,
             EGL14.EGL_GREEN_SIZE, 8,
             EGL14.EGL_BLUE_SIZE, 8,
-            EGL14.EGL_ALPHA_SIZE, 8,
+            EGL14.EGL_ALPHA_SIZE, alpha,
             EGL14.EGL_DEPTH_SIZE, depth,
             EGL14.EGL_RENDERABLE_TYPE, EGLExt.EGL_OPENGL_ES3_BIT_KHR,
             EGL_RECORDABLE_ANDROID, 1,

@@ -35,4 +35,17 @@ if ! command -v glslangValidator >/dev/null || ! command -v ffmpeg >/dev/null; t
     echo "Aviso: no se pudieron instalar glslang-tools/ffmpeg"
 fi
 
+echo "==> Runtime de Android 15 para Robolectric (pruebas)"
+RJ_DIR="${ROBOLECTRIC_JARS_DIR:-$HOME/.robolectric-jars}"
+if bash "$REPO_DIR/scripts/fetch-robolectric-runtime.sh" "$RJ_DIR" >/dev/null; then
+  mkdir -p "$HOME/.gradle"
+  touch "$HOME/.gradle/gradle.properties"
+  grep -v '^robolectricJarsDir=' "$HOME/.gradle/gradle.properties" > "$HOME/.gradle/gradle.properties.tmp" || true
+  echo "robolectricJarsDir=$RJ_DIR" >> "$HOME/.gradle/gradle.properties.tmp"
+  mv "$HOME/.gradle/gradle.properties.tmp" "$HOME/.gradle/gradle.properties"
+  echo "Robolectric: $RJ_DIR (registrado en ~/.gradle/gradle.properties)"
+else
+  echo "Aviso: no se pudo descargar el runtime de Robolectric; Gradle lo intentará resolver."
+fi
+
 echo "==> Listo. Compila con: ./gradlew assembleDebug testDebugUnitTest"

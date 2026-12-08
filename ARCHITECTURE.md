@@ -38,7 +38,7 @@ Las tres primeras capas y las Skills son Kotlin puro: se prueban en la JVM sin e
 |---|---|---|---|
 | Render offscreen a la Surface de MediaCodec | No directo: requiere capturar el WebView (`readPixels`/bitmap por frame) y recodificar → lento y con copias CPU | Posible (SwapChain sobre Surface), pero con su propio bucle y gestión de tiempo | **Nativo**: EGL `RECORDABLE` + `eglPresentationTimeANDROID` |
 | Determinismo por frame | Depende del bucle de JS/WebView | Configurable | Total: el frame es un parámetro |
-| Tamaño en APK | WebView del sistema + JS | ~3–6 MB de librerías nativas por ABI | 0 bytes extra |
+| Tamaño en APK | WebView del sistema + JS | ~3–6 MB de librerías nativas por ABI | 0 bytes extra (sin librerías nativas propias) |
 | Materiales PBR, glTF | Excelente | Excelente | A mano (shaders propios) |
 | Gama media / bajo consumo | Sobrecarga del WebView | Bueno (Vulkan/GLES) | Muy bueno: control total |
 | Funcionamiento sin conexión | Sí (assets locales) | Sí | Sí |
@@ -71,12 +71,20 @@ render en CI con Chromium headless (`tools/render-preview`).
 
 - Selección de codificador AVC que admita `COLOR_FormatSurface` y 1080×1920@30 (preferencia
   por hardware), perfil High si existe (con reintento sin perfil si el códec lo rechaza).
+- Respaldo para codificadores sin vertical nativo: la escena se dibuja en un framebuffer
+  1080×1920 (`RenderTarget`), se copia girada 90° antihoraria (`blit_rotate.frag`) a la Surface
+  1920×1080 y `MediaMuxer.setOrientationHint(90)` marca la rotación horaria de reproducción.
 - 12 Mbps aprox. (0.2 bpp), GOP 1 s.
 - Bucle: `drain` → `render(frame)` → `eglPresentationTimeANDROID(frame/fps)` → `swapBuffers`.
 - Tras `signalEndOfInputStream`, se drena hasta EOS con límite de tiempo.
-- Verificación: MediaExtractor cuenta las muestras reales del MP4 y lee la duración.
+- Verificación: MediaExtractor cuenta las muestras reales del MP4 y lee duración, tamaño y
+  rotación; la interfaz muestra estos valores leídos del archivo, no los solicitados.
 - `ExportService`: servicio en primer plano `mediaProcessing` (API 35) / `dataSync` (≤34),
   wake lock parcial, notificación con progreso y botón Cancelar, lotes de hasta 5 videos.
+  Llama siempre a `startForeground()` tras `startForegroundService()` e implementa
+  `onTimeout()` (límite de 6 h de Android 15).
+- Durante la exportación la vista previa se congela (`RENDERMODE_WHEN_DIRTY`) para no
+  competir por la GPU.
 - Guardado en `Movies/ViralStudio` vía MediaStore (`IS_PENDING`), sin permisos de almacenamiento.
 
 ## Skills

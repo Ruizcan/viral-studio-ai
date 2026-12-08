@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-${{ github.ref }}
+  group: android-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -18,29 +18,38 @@ jobs:
     name: Compilar, probar y generar APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write # sólo para publicar la pre-release "apk-dev" con las APK (sin secretos propios)
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: "platforms;android-36 build-tools;36.0.0 platform-tools"
+      - name: Herramientas del sistema (glslang, ffmpeg)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools ffmpeg
+
+      - name: Android SDK (scripts/setup-environment.sh)
+        run: bash scripts/setup-environment.sh
 
       - name: Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
+
+      # La clave de firma de depuración se conserva entre ejecuciones (caché de GitHub, no el
+      # repositorio) para que cada APK nueva se instale encima de la anterior sin desinstalar.
+      - name: Clave de firma de desarrollo (caché)
+        uses: actions/cache@v5
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
 
       - name: Validar shaders GLSL ES 3.00
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools
-          bash scripts/validate-shaders.sh
+        run: bash scripts/validate-shaders.sh
 
-      - name: Pruebas unitarias
+      - name: Pruebas unitarias (JVM + Robolectric Android 15)
         run: ./gradlew --no-daemon testDebugUnitTest
 
       - name: Lint
@@ -49,31 +58,50 @@ jobs:
       - name: Compilar APK debug y release
         run: ./gradlew --no-daemon assembleDebug assembleRelease
 
+      - name: Verificar APK (firma, Android 15, permisos, 16 KiB, R8)
+        run: |
+          bash scripts/verify-apk.sh app/build/outputs/apk/debug/app-debug.apk debug
+          bash scripts/verify-apk.sh app/build/outputs/apk/release/app-release.apk release
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/ViralStudioAI-release.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/ViralStudioAI-debug.apk
+          sha256sum dist/*.apk | tee dist/SHA256SUMS.txt
+
       - name: Render de verificación visual (WebGL2 headless con los shaders reales)
         run: |
           npm install --no-save --prefix tools/render-preview playwright@1
-          npx --prefix tools/render-preview playwright install --with-deps chromium
+          tools/render-preview/node_modules/.bin/playwright install --with-deps chromium
+          NODE_PATH=tools/render-preview/node_modules node tools/render-preview/rotation-check.js
           NODE_PATH=tools/render-preview/node_modules node tools/render-preview/render.js \
             app/build/preview-data/scene.json build/preview-frames 540 960 1
-          sudo apt-get install -y -qq ffmpeg
           ffmpeg -y -loglevel error -framerate 30 -i build/preview-frames/frame_%04d.png \
             -c:v libx264 -pix_fmt yuv420p -crf 20 build/preview-earth-cinematic.mp4
 
-      - name: Publicar APK
-        uses: actions/upload-artifact@v4
+      - name: Publicar APK (artefacto)
+        uses: actions/upload-artifact@v5
         with:
           name: viral-studio-ai-apk
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
+          path: dist/
           if-no-files-found: error
 
       - name: Publicar vista previa y reportes
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: viral-studio-ai-reports
           path: |
             build/preview-earth-cinematic.mp4
             app/build/reports/
           if-no-files-found: warn
+
+      # Descarga directa del archivo .apk (sin ZIP) desde la página de Releases del repositorio.
+      - name: Publicar pre-release "apk-dev"
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-dev --cleanup-tag --yes || true
+          gh release create apk-dev dist/ViralStudioAI-release.apk dist/ViralStudioAI-debug.apk dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Viral Studio AI — compilación de desarrollo (${GITHUB_REF_NAME}, ${GITHUB_SHA::7})" \
+            --notes "APK generada automáticamente por GitHub Actions (run ${GITHUB_RUN_ID}). Instala ViralStudioAI-release.apk. Firmada con clave de desarrollo: no apta para Google Play."

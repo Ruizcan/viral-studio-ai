@@ -18,6 +18,15 @@
 - [x] GitHub Actions: pruebas, lint, APK debug + release, render de verificación WebGL2.
 - [x] 33 pruebas JVM, validación de shaders, render headless de los 360 frames.
 
+## Revisión de la PR #1 (estabilización, sin nuevas funciones)
+
+- [x] Correcciones de Android 15 en el servicio (`startForeground` siempre, `onTimeout`).
+- [x] Respaldo de codificación horizontal + rotación para codificadores sin vertical nativo.
+- [x] Verificación del MP4 con los valores reales del archivo; liberación de recursos.
+- [x] 10 pruebas nuevas (Robolectric API 35 y contrato de Skills): 43 en total.
+- [x] `scripts/verify-apk.sh` en CI: firma, SDK, permisos, FGS, 16 KiB, R8.
+- [x] CI en Node 24, firma estable entre compilaciones y pre-release `apk-dev` con el `.apk`.
+
 ### Pendiente de verificar en dispositivo real
 
 La exportación MediaCodec y el render GLES en Android **no se pudieron ejecutar en este

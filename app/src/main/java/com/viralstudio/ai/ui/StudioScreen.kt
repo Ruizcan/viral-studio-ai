@@ -1,9 +1,11 @@
 package com.viralstudio.ai.ui
 
 import android.Manifest
+import android.content.ClipData
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.opengl.GLSurfaceView
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -70,6 +72,7 @@ import com.viralstudio.ai.preview.PreviewRenderer
 import com.viralstudio.ai.preview.PreviewSurfaceView
 import com.viralstudio.ai.skills.SkillParams
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
 fun StudioScreen(vm: StudioViewModel, modifier: Modifier = Modifier) {
@@ -95,7 +98,8 @@ fun StudioScreen(vm: StudioViewModel, modifier: Modifier = Modifier) {
             Text(skill.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        PreviewCard(scene)
+        val exportState by vm.exportState.collectAsState()
+        PreviewCard(scene, exporting = exportState is ExportState.Running)
 
         SectionCard("Parámetros") {
             ParamsEditor(params, vm)
@@ -121,7 +125,7 @@ private fun SectionCard(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun PreviewCard(scene: com.viralstudio.ai.engine.scene.Scene3D) {
+private fun PreviewCard(scene: com.viralstudio.ai.engine.scene.Scene3D, exporting: Boolean) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var frame by remember { mutableIntStateOf(0) }
@@ -140,6 +144,10 @@ private fun PreviewCard(scene: com.viralstudio.ai.engine.scene.Scene3D) {
         v
     }
     LaunchedEffect(scene) { view.previewRenderer.setScene(scene) }
+    // Durante la exportación la vista previa se congela para dejar toda la GPU al render del MP4.
+    LaunchedEffect(exporting) {
+        view.renderMode = if (exporting) GLSurfaceView.RENDERMODE_WHEN_DIRTY else GLSurfaceView.RENDERMODE_CONTINUOUSLY
+    }
     DisposableEffect(lifecycleOwner) {
         val obs = LifecycleEventObserver { _, e ->
             when (e) {
@@ -215,7 +223,7 @@ private fun ParamsEditor(params: SkillParams, vm: StudioViewModel) {
         params.durationSeconds.toFloat(),
         SkillParams.MIN_DURATION.toFloat()..SkillParams.MAX_DURATION.toFloat(),
         steps = SkillParams.MAX_DURATION - SkillParams.MIN_DURATION - 1,
-    ) { v -> vm.updateParams { it.copy(durationSeconds = v.toInt()) } }
+    ) { v -> vm.updateParams { it.copy(durationSeconds = v.roundToInt()) } }
     LabeledSlider("Densidad de partículas: ${(params.particleDensity * 100).toInt()} %", params.particleDensity, 0f..1f) { v ->
         vm.updateParams { it.copy(particleDensity = v) }
     }
@@ -320,12 +328,19 @@ private fun ResultList(title: String?, videos: List<ExportedVideo>, vm: StudioVi
         val st = v.stats
         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
             Text(v.displayName, style = MaterialTheme.typography.bodyMedium)
+            if (st.samplesInFile != st.framesRendered) {
+                Text(
+                    "Aviso: el MP4 contiene ${st.samplesInFile} frames de ${st.framesRendered} renderizados.",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             Text(
                 String.format(
                     Locale.US,
-                    "%d×%d · %d FPS · %d/%d frames verificados en el MP4 · %.1f s · %.1f MB · render %.1f s",
-                    st.width, st.height, st.fps, st.samplesInFile, st.framesRendered,
-                    st.durationUs / 1_000_000.0, st.sizeBytes / 1_048_576.0, st.elapsedMs / 1000.0,
+                    "%d×%d%s · %d FPS · %d/%d frames verificados en el MP4 · %.1f s · %.1f MB · render %.1f s · %s",
+                    st.width, st.height, if (st.rotated) " (rotación 90°)" else "", st.fps, st.samplesInFile, st.framesRendered,
+                    st.durationUs / 1_000_000.0, st.sizeBytes / 1_048_576.0, st.elapsedMs / 1000.0, st.encoderName,
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -351,5 +366,8 @@ fun openVideo(context: android.content.Context, uri: Uri) {
 fun shareVideo(context: android.content.Context, uri: Uri) {
     val send = Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, uri)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    runCatching { context.startActivity(Intent.createChooser(send, "Compartir video")) }
+    send.clipData = ClipData.newRawUri(null, uri)
+    val chooser = Intent.createChooser(send, "Compartir video").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    chooser.clipData = send.clipData
+    runCatching { context.startActivity(chooser) }
 }

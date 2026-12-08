@@ -1,53 +1,81 @@
 # Resultados de pruebas
 
-Fecha: 2026-12-08 · Entorno: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, sin KVM),
-JDK 21 (target 17), AGP 8.13.2, Gradle 8.14.3.
+Última actualización: 2026-12-08 (revisión de la PR #1).
+Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**),
+JDK 21 (bytecode 17), AGP 8.13.2, Gradle 8.14.3, compileSdk 36, targetSdk 35.
 
 ## Resumen
 
-| Verificación | Resultado |
-|---|---|
-| `./gradlew testDebugUnitTest` | ✅ 33/33 pruebas superadas |
-| `./gradlew lintDebug` | ✅ 0 errores, 17 avisos (versiones nuevas de dependencias, orientación fija, `targetSdk` 35 intencionado) |
-| `./gradlew assembleDebug` | ✅ `app-debug.apk` |
-| `./gradlew assembleRelease` (R8 + recursos reducidos) | ✅ `app-release.apk` ≈ 2.5 MB |
-| `scripts/validate-shaders.sh` (glslangValidator, GLSL ES 3.00) | ✅ 13/13 shaders |
-| Render WebGL2 headless (Chromium + SwiftShader) de los 360 frames con los shaders reales | ✅ sin errores GL; ver `docs/preview-earth-cinematic.mp4` |
-| GitHub Actions *Android build* ([run 48121486418](https://github.com/Ruizcan/viral-studio-ai/actions/runs/48121486418)) | ✅ shaders, pruebas, lint, APK debug + release y video de verificación; artefacto `viral-studio-ai-apk` publicado |
-| Ejecución en emulador Android | ⛔ No disponible: el contenedor no tiene `/dev/kvm` |
-| Exportación MediaCodec en dispositivo | ⏳ Pendiente de la primera prueba en el 2303ERA42L |
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| Pruebas JVM + Robolectric (Android 15, API 35) | local y CI | ✅ 43/43 |
+| `lintDebug` | local y CI | ✅ 0 errores · 18 avisos no bloqueantes (ver abajo) |
+| `assembleDebug` / `assembleRelease` (R8) | local y CI | ✅ |
+| `scripts/verify-apk.sh` (firma v2/v3, zipalign 16 KiB, minSdk 29, targetSdk 35, permisos, tipo FGS `mediaProcessing\|dataSync`, sin `INTERNET`, librería nativa alineada a 16 KiB, clases de serialización conservadas por R8) | local y CI | ✅ debug y release |
+| `scripts/validate-shaders.sh` (glslang, GLSL ES 3.00) | local y CI | ✅ 14/14 |
+| Render WebGL2 headless de los 360 frames con los shaders reales | local y CI | ✅ sin errores GL (`docs/preview-earth-cinematic.mp4`) |
+| Orientación del respaldo horizontal + rotación (`rotation-check.js`) | local y CI | ✅ |
+| Ejecución de la app en Android (GLES real, MediaCodec, MediaStore, notificaciones) | — | ⛔ **No ejecutada**: no hay emulador (sin KVM) ni dispositivo |
+| Exportación MP4 en el 2303ERA42L | — | ⏳ **Pendiente** de la prueba en el teléfono |
 
-## Pruebas unitarias (JVM)
+## Detalle de pruebas automáticas
 
-- `TimelineTest` (13): `interpolate` (clamp/extend/identity, multitramo, validación),
-  easings en extremos, Bézier monótona y valor conocido de CSS `ease(0.5)=0.8024`, `spring`
-  (inicio, convergencia, sobreoscilación subamortiguada, sin sobreoscilación sobreamortiguada),
-  `Sequence`, `SeededRandom` (determinismo, rango, media), `VideoConfig` (TikTok, PTS, dimensiones pares).
-- `Mat4Test` (5): identidad, `lookAt`, proyección del centro, rotaciones ortonormales.
-- `GeometryTest` (5): esfera unitaria e índices válidos, **todas las caras hacia fuera** (el
-  renderer depende de ello para el *culling*), estrellas sobre la esfera, partículas dentro
-  del anillo, determinismo.
-- `EarthCinematicSkillTest` (9): escenas válidas para 40 semillas × 4 duraciones, ida y
-  vuelta JSON, determinismo de la evaluación, variación por semilla, **el planeta siempre en
-  cuadro y la cámara fuera de la atmósfera** (20 semillas, todos los frames), amanecer orbital
-  presente en ≥ 15/20 semillas, tiempos de título y anillo, parámetros inválidos, escena de
-  ejemplo del repositorio válida.
-- `PreviewDataExportTest` (1): exporta los datos evaluados para el arnés WebGL2.
+- `TimelineTest` (13): `interpolate`, easings, Bézier (incl. CSS `ease(0.5)=0.8024`), `spring`
+  sub/sobreamortiguado, `Sequence`, `SeededRandom`, `VideoConfig`.
+- `Mat4Test` (5): matrices de vista/proyección/rotación.
+- `GeometryTest` (5): esfera con todas las caras hacia fuera (necesario para el *culling*),
+  estrellas, partículas, determinismo.
+- `EarthCinematicSkillTest` (9): escenas válidas para 40 semillas × 4 duraciones, JSON, planeta
+  siempre en cuadro, cámara fuera de la atmósfera, amanecer orbital, tiempos de título/anillo.
+- `SkillContractTest` (2): contrato genérico para toda Skill registrada y una Skill nueva
+  escrita sólo con la API declarativa (prueba de extensibilidad).
+- `ExportServiceTest` (8, Robolectric API 35):
+  - arranca en primer plano con tipo `FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING`;
+  - sin codificador H.264 termina en `Failed` con un mensaje real (no simula éxito);
+  - una petición inválida también llama a `startForeground()` y se detiene;
+  - la acción Cancelar y `onTimeout()` de Android 15 cancelan y detienen el servicio;
+  - selección de codificador: prefiere hardware, usa horizontal + rotación si el vertical no
+    está soportado y da un error con la lista de codificadores si ninguno sirve.
+- `PreviewDataExportTest` (1): datos para el arnés WebGL2.
 
-## Verificación visual
+Robolectric simula el framework Android, pero **no** ejecuta OpenGL ES ni codifica video:
+estas pruebas validan el ciclo de vida y la lógica, no el MP4 final.
 
-El arnés `tools/render-preview` reproduce las pasadas de `SceneRenderer` en WebGL2 con los
-mismos archivos de shader y los datos que produce el motor Kotlin. Sirvió para detectar y
-corregir, antes de llegar al dispositivo: una banda marrón exagerada en el terminador, luces
-de ciudades demasiado gruesas, un anillo de partículas casi invisible y un sol que salía
-fuera de cuadro (se rediseñó para asomar por el limbo superior). Diferencias conocidas con
-Android: los títulos usan Canvas 2D del navegador en lugar de `StaticLayout`.
+## Avisos de lint (no bloqueantes)
+Dependencias con versiones más nuevas (se mantienen las estables probadas), orientación
+vertical fija (intencionado para video 9:16), `targetSdk` 35 (Android 15, requisito),
+`allowBackup` sin reglas de extracción, carpeta `mipmap-anydpi-v26`, sugerencias KTX y de plurales.
 
-## Cómo probar en el teléfono
+## Problemas encontrados y corregidos en la revisión
+1. `ExportService` no llamaba a `startForeground()` si la petición era inválida o había una
+   exportación en curso → posible `ForegroundServiceDidNotStartInTimeException`. Corregido.
+2. Faltaba `onTimeout()` para el límite de 6 h de los servicios `mediaProcessing`/`dataSync`
+   en Android 15. Añadido.
+3. Si el codificador no admitía 1080×1920 vertical, la exportación fallaba. Añadido respaldo
+   1920×1080 + rotación 90°, con la orientación verificada en WebGL.
+4. La `Surface` de entrada del codificador no se liberaba. Corregido.
+5. El EGL sólo probaba configuraciones con alfa: añadidas alternativas sin alfa / depth 16.
+6. La verificación del MP4 mostraba el tamaño pedido, no el leído: ahora informa ancho, alto,
+   rotación, duración y número de frames leídos del archivo.
+7. La vista previa competía con la exportación por la GPU: ahora se congela mientras se exporta.
+8. Duración: el deslizador truncaba (p. ej. 11,99 → 11): ahora redondea.
+9. Compartir: se añade `ClipData` explícito para conceder lectura a la app de destino.
+10. CI: acciones actualizadas a Node 24, verificación de APK, firma de desarrollo estable
+    (caché) y pre-release `apk-dev` con el `.apk` descargable directamente.
+11. Robolectric: el runtime de Android (~200 MB) recibía 429 de Maven Central; se descarga
+    desde el espejo de Google y se usa en modo offline.
 
-1. Instalar `app-release.apk` del artefacto de GitHub Actions.
-2. Pestaña Estudio: comprobar que la vista previa se anima y la línea del codificador indica
-   "H.264 1080×1920 @30 FPS disponible".
-3. Exportar 1 video de 12 s; la tarjeta de resultado muestra los frames verificados
-   (esperado 360/360), la duración y el tamaño. Abrirlo con "Reproducir".
-4. Repetir con la pantalla apagada y con un lote de 3.
+## Cómo probar en el teléfono (lo que falta por verificar)
+1. Instalar `ViralStudioAI-release.apk` (Releases → `apk-dev`, o artefacto de Actions).
+   Android pedirá permitir instalar apps de origen desconocido para el navegador o gestor de archivos.
+2. Abrir la app → pestaña **Estudio**:
+   - la vista previa debe animarse (planeta girando, estrellas, títulos);
+   - la línea de la tarjeta *Exportación MP4* indica el codificador y si es vertical nativo o con rotación.
+3. Pulsar **Generar y exportar MP4** con 1 video de 12 s. Aceptar el permiso de notificaciones.
+   - Debe avanzar la barra (frame x/360) y aparecer la notificación con progreso.
+   - Al terminar: "360/360 frames verificados en el MP4 · 12.0 s · 1080×1920".
+4. **Reproducir** el video; comprobar que está vertical, fluido y que se ve la Tierra.
+5. Repetir con la pantalla apagada y con un lote de 3 videos; probar **Cancelar**.
+6. Pestaña **Biblioteca**: ver, compartir con TikTok y eliminar.
+7. Si algo falla, anotar el mensaje de error que muestra la app (son errores reales del
+   dispositivo, p. ej. el nombre del codificador) y, si es posible, `adb logcat -s ExportService`.

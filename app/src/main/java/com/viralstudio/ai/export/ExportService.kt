@@ -42,19 +42,20 @@ class ExportService : Service() {
             ExportController.requestCancel()
             return START_NOT_STICKY
         }
-        if (worker?.isAlive == true) return START_NOT_STICKY
-        val skillId = intent?.getStringExtra(EXTRA_SKILL) ?: return stopAndIgnore()
-        val paramsJson = intent.getStringExtra(EXTRA_PARAMS) ?: return stopAndIgnore()
-        val count = intent.getIntExtra(EXTRA_COUNT, 1).coerceIn(1, MAX_BATCH)
-
+        // Toda llamada a startForegroundService() exige startForeground() en < 5 s, incluso si
+        // la petición se descarta; si no, Android lanza ForegroundServiceDidNotStartInTimeException.
         createChannel()
-        val notification = buildNotification(getString(R.string.export_preparing), 0, 0)
-        val type = if (Build.VERSION.SDK_INT >= 35) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
-        } else {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        enterForeground(buildNotification(getString(R.string.export_preparing), 0, 0))
+
+        if (worker?.isAlive == true) return START_NOT_STICKY // ya hay una exportación en curso
+        val skillId = intent?.getStringExtra(EXTRA_SKILL)
+        val paramsJson = intent?.getStringExtra(EXTRA_PARAMS)
+        if (skillId == null || paramsJson == null) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, notification, type)
+        val count = intent.getIntExtra(EXTRA_COUNT, 1).coerceIn(1, MAX_BATCH)
 
         ExportController.resetCancel()
         ExportController.update(ExportState.Running(1, count, 0, 0, 0f))
@@ -62,9 +63,24 @@ class ExportService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun stopAndIgnore(): Int {
+    private fun enterForeground(notification: Notification) {
+        val type = if (Build.VERSION.SDK_INT >= 35) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
+        } else {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        }
+        startForeground(NOTIFICATION_ID, notification, type)
+    }
+
+    /**
+     * Android 15 limita los servicios `mediaProcessing`/`dataSync` a 6 h por día. Si se agota,
+     * el sistema llama aquí y el servicio debe detenerse en segundos: se cancela el render.
+     */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        Log.w(TAG, "Tiempo máximo de servicio en primer plano agotado; cancelando exportación")
+        ExportController.requestCancel()
+        stopForeground(STOP_FOREGROUND_DETACH)
         stopSelf()
-        return START_NOT_STICKY
     }
 
     private fun runExport(skillId: String, paramsJson: String, count: Int) {

@@ -10,6 +10,9 @@
 | kotlinx.serialization (JSON) | 1.9.0 | Apache License 2.0 |
 | kotlinx.coroutines | 1.10.2 | Apache License 2.0 |
 
+Compose incluye la librería nativa `libandroidx.graphics.path.so` (androidx.graphics:graphics-path,
+Apache License 2.0), alineada a 16 KiB (verificado con `scripts/verify-apk.sh`).
+
 APIs de la plataforma Android usadas (sin dependencias adicionales): OpenGL ES 3.0, EGL14,
 MediaCodec, MediaMuxer, MediaExtractor, MediaStore.
 
@@ -25,10 +28,12 @@ del dispositivo.
 | Gradle + Gradle Wrapper 8.14.3 | Compilación | Apache License 2.0 |
 | Android Gradle Plugin 8.13.2, Android SDK | Compilación | Apache License 2.0 / Android SDK License |
 | JUnit 4.13.2 | Pruebas | Eclipse Public License 1.0 |
+| Robolectric 4.16 (+ runtime android-all-instrumented 15) | Pruebas del framework Android en JVM | MIT (Robolectric) / Apache 2.0 (AOSP) |
+| AndroidX Test Core 1.7.0 | Pruebas | Apache License 2.0 |
 | glslang (glslangValidator) | Validación de shaders | BSD-3-Clause y otras permisivas |
 | Playwright + Chromium | Render de verificación WebGL2 | Apache License 2.0 / BSD |
 | FFmpeg | Ensamblar el MP4 de vista previa en CI | LGPL 2.1+ / GPL según compilación |
-| GitHub Actions (`actions/*`, `android-actions/setup-android`, `gradle/actions`) | CI | MIT |
+| GitHub Actions (`actions/*`, `gradle/actions`) | CI | MIT |
 
 ## Referencias conceptuales
 

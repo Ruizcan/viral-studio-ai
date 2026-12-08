@@ -43,6 +43,8 @@ android {
     }
     testOptions {
         unitTests.isReturnDefaultValues = false
+        // Robolectric necesita los recursos y el manifiesto fusionado.
+        unitTests.isIncludeAndroidResources = true
     }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -55,7 +57,27 @@ kotlin {
     }
 }
 
+// Runtime de Android 15 para Robolectric resuelto por Gradle (con caché) en lugar de que
+// Robolectric lo descargue durante las pruebas: evita fallos por límite de peticiones.
+val robolectricRuntime: Configuration by configurations.creating
+// -ProbolectricJarsDir=<dir> usa un runtime ya descargado (scripts/fetch-robolectric-runtime.sh)
+// en entornos donde el proxy limita las descargas de Gradle.
+val prefetchedRobolectricDir = providers.gradleProperty("robolectricJarsDir").orNull
+val robolectricJarsDir = prefetchedRobolectricDir?.let { File(it) }
+    ?: layout.buildDirectory.dir("robolectric-jars").get().asFile
+val copyRobolectricRuntime by tasks.registering(Copy::class) {
+    enabled = prefetchedRobolectricDir == null
+    from(robolectricRuntime)
+    into(robolectricJarsDir)
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(copyRobolectricRuntime)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", robolectricJarsDir.absolutePath)
+}
+
 dependencies {
+    robolectricRuntime("org.robolectric:android-all-instrumented:15-robolectric-13954326-i7")
     val composeBom = platform("androidx.compose:compose-bom:2025.10.01")
     implementation(composeBom)
     implementation("androidx.core:core-ktx:1.17.0")
@@ -72,4 +94,6 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation("androidx.test:core:1.7.0")
 }

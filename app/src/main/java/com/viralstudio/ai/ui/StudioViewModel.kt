@@ -54,9 +54,14 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch(Dispatchers.Default) {
             _encoder.value = try {
-                val info = VideoExporter.findEncoder(1080, 1920, 30)
-                val hw = if (info.isHardwareAccelerated) "hardware" else "software"
-                EncoderInfo(true, "H.264 1080×1920 @30 FPS disponible · ${info.name} ($hw)")
+                val choice = VideoExporter.findEncoder(1080, 1920, 30)
+                val hw = if (choice.isHardware) "hardware" else "software"
+                val mode = if (choice.rotated) {
+                    "codificado 1920×1080 con rotación 90° (se ve vertical)"
+                } else {
+                    "vertical nativo"
+                }
+                EncoderInfo(true, "H.264 1080×1920 @30 FPS disponible · ${choice.info.name} ($hw, $mode)")
             } catch (e: Exception) {
                 EncoderInfo(false, e.message ?: "Sin codificador compatible")
             }

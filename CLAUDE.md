@@ -7,6 +7,10 @@ MediaCodec. Interfaz y documentación en **español**.
 ## Comandos
 - Preparar entorno: `bash scripts/setup-environment.sh` (necesita acceso a dl.google.com).
 - Pruebas: `./gradlew testDebugUnitTest` · Lint: `./gradlew lintDebug`
+  - En Claude Code Cloud el proxy suele devolver 429 al bajar el runtime de Robolectric:
+    `bash scripts/fetch-robolectric-runtime.sh ~/.robolectric-jars` y añade
+    `-ProbolectricJarsDir=$HOME/.robolectric-jars` a Gradle.
+- Verificar APK: `bash scripts/verify-apk.sh <apk> [release]`
 - APK: `./gradlew assembleDebug assembleRelease`
 - Shaders: `bash scripts/validate-shaders.sh`
 - Render de verificación: ver README (`tools/render-preview`).
