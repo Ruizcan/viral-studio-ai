@@ -94,6 +94,28 @@ jobs:
             app/build/reports/
           if-no-files-found: warn
 
+      # Conserva la APK de la fase 1 validada en el teléfono (commit a164509) como release
+      # permanente "v0.1.0-fase1" antes de que "apk-dev" se sustituya. Copia los binarios
+      # exactos que se probaron, no una recompilación.
+      - name: Conservar release estable de la fase 1
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FASE1_SHA: a1645099b9cc7b51c9bdccbd0e73cf60e95e60da
+        run: |
+          if gh release view v0.1.0-fase1 >/dev/null 2>&1; then
+            echo "La release v0.1.0-fase1 ya existe."; exit 0
+          fi
+          target=$(gh release view apk-dev --json targetCommitish --jq .targetCommitish 2>/dev/null || true)
+          if [ "$target" != "$FASE1_SHA" ]; then
+            echo "::warning::apk-dev ya no apunta a la fase 1 ($target); no se crea la release."; exit 0
+          fi
+          mkdir -p fase1 && gh release download apk-dev --dir fase1
+          (cd fase1 && sha256sum -c SHA256SUMS.txt)
+          gh release create v0.1.0-fase1 fase1/* --target "$FASE1_SHA" \
+            --title "Viral Studio AI 0.1.0 — fase 1 estable" \
+            --notes "Versión validada en Android 15 (2303ERA42L): 1080×1920 a 30 FPS, 12 s, 360/360 fotogramas, render 52,6 s, ~17,7 MB. Binarios idénticos a los probados (commit a164509)."
+
       # Descarga directa del archivo .apk (sin ZIP) desde la página de Releases del repositorio.
       - name: Publicar pre-release "apk-dev"
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
