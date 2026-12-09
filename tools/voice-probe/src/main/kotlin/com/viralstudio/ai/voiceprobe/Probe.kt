@@ -12,11 +12,16 @@ fun main(args: Array<String>) {
     val text = args.drop(5).joinToString(" ").let { if (it.startsWith("@")) File(it.drop(1)).readText(Charsets.UTF_8).trim() else it }
     val e = ChatterboxEngine.load(dir, threads)
     println("carga %.1f s".format(e.loadSeconds))
-    val r = e.synthesize(text, voice, ChatterboxEngine.Params(flowSteps = steps, seed = 1)) { println(it) }
+    // SEEDS=1,2,3 repite la frase con varias semillas (out-<semilla>.wav) para medir la variabilidad.
+    val seeds = System.getenv("SEEDS")?.split(',')?.map { it.trim().toLong() } ?: listOf(1L)
+    for (seed in seeds) {
+    val r = e.synthesize(text, voice, ChatterboxEngine.Params(flowSteps = steps, seed = seed)) { }
     val secs = r.samples.size.toDouble() / r.sampleRate
+    print("semilla $seed · ")
     println("texto ${r.textTokens} tokens · voz ${r.speechTokens} tokens en %.1f s (%.1f tok/s) · decodificador %.1f s · audio %.1f s · límite ${r.hitLimit} · memoria JVM %d MB"
         .format(r.lmSeconds, r.speechTokens / r.lmSeconds, r.decoderSeconds, secs, (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) shr 20))
-    writeWav(out, r.samples, r.sampleRate)
+    writeWav(if (seeds.size == 1) out else File(out.path.removeSuffix(".wav") + "-$seed.wav"), r.samples, r.sampleRate)
+    }
     e.close()
 }
 

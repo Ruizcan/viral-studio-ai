@@ -21,6 +21,7 @@ np.savez(f'{out}/tables.npz', text_emb=t3.text_emb.weight.detach().numpy(), text
     speech_emb=t3.speech_emb.weight.detach().numpy(), speech_pos=t3.speech_pos_emb.emb.weight.detach().numpy(),
     emotion=t3.cond_enc.emotion_adv_fc.weight.detach().numpy()[:,0])
 from onnxruntime.quantization import quantize_dynamic, QuantType
+# reduce_range (pesos de 7 bits): evita la saturación int8 de x86 sin VNNI; en ARM no cambia nada.
 for n in ['t3_lm', 's3gen_encoder', 's3gen_estimator']:
-    quantize_dynamic(f'{out}/{n}.onnx', f'{out}/{n}_int8.onnx', weight_type=QuantType.QInt8, per_channel=True, op_types_to_quantize=['MatMul', 'Gemm'])
+    quantize_dynamic(f'{out}/{n}.onnx', f'{out}/{n}_int8.onnx', weight_type=QuantType.QInt8, per_channel=True, reduce_range=True, op_types_to_quantize=['MatMul', 'Gemm'])
 print('tablas y cuantización listas')

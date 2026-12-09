@@ -126,7 +126,7 @@ script), y dos ejecuciones dan archivos idénticos (mismo SHA-256 por archivo):
 
 | Archivo | Origen | Formato |
 |---|---|---|
-| `t3_lm_int8.onnx` (515 MB) | Transformador Llama de 30 capas + cabeza de voz de `t3_es_mx_latam.safetensors` | ONNX opset 17, int8 dinámico por canal, caché KV explícita |
+| `t3_lm_int8.onnx` (515 MB) | Transformador Llama de 30 capas + cabeza de voz de `t3_es_mx_latam.safetensors` | ONNX opset 17, int8 dinámico por canal con `reduce_range`, caché KV explícita |
 | `s3gen_encoder_int8.onnx` (82 MB) | Codificador de `s3gen_v3.pt` | ONNX int8 |
 | `s3gen_estimator_int8.onnx` (97 MB) | Estimador de flujo (CFM) de `s3gen_v3.pt` | ONNX int8; la app hace los pasos de Euler con CFG |
 | `hift.onnx` (84 MB) | Vocoder HiFT de `s3gen_v3.pt` | ONNX float32 |
@@ -143,6 +143,13 @@ Verificado en PC (x86, 4 hilos, CPU):
 - Motor Kotlin (el mismo código que la app, `tools/voice-probe`): carga 2,4 s · 30 tok/s (25 tok/s = tiempo
   real) · decodificador 16 s · 12,5 s de audio · memoria de la JVM < 200 MB (los pesos los gestiona ONNX Runtime).
 - PyTorch original float32 en el mismo PC: RTF 3,6 y pico de 7,4 GB. La conversión int8 usa ≈ 2 GB.
+
+Hallazgo en CI: en el runner de GitHub (otra CPU x86) la primera versión del paquete alargó una frase de
+≈ 7 s a 14,7 s, mientras que aquí 8 semillas dieron 7,2–8,4 s. Causa probable: la saturación int8 conocida
+de ONNX Runtime en CPUs x86 sin VNNI. El paquete se cuantiza ahora con `reduce_range` (recomendado para
+ese caso; calidad igual aquí) y el CI exige 3 semillas entre 4 y 11 s. En la app, si una frase sale mucho
+más larga de lo esperado para su texto, se reintenta una vez y si no se da un error claro (no se usa ese audio).
+El teléfono es ARM (otros núcleos de cálculo): sólo la prueba física dirá cómo se comporta allí.
 
 **No verificado:** velocidad, memoria, temperatura y calidad en el 2303ERA42L. El teléfono es más lento que
 este PC; hasta hacer la «Prueba de 15 s» no se sabe si narrar un video tarda segundos o minutos.

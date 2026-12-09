@@ -82,24 +82,32 @@ class ChatterboxProvider(private val context: Context) : VoiceProvider {
                 val d = request.direction
                 val ctx = currentCoroutineContext()
                 val text = request.text.replace("*", "").trim()
-                val r = withContext(Dispatchers.Default) {
-                    try {
-                        engine.synthesize(text, voice, ChatterboxEngine.Params(
-                            exaggeration = d.exaggeration.coerceIn(0.25f, 1.2f),
-                            cfgWeight = d.cfgWeight.coerceIn(0f, 1f),
-                            flowSteps = steps,
-                            seed = text.hashCode().toLong(),
-                            maxSeconds = (text.length / 7f + 8f).coerceIn(8f, 40f),
-                        ), cancelled = { !ctx.isActive })
-                    } catch (e: ChatterboxEngine.Cancelled) {
-                        throw VoiceException("Cancelado", VoiceException.Kind.CANCELLED, e)
-                    } catch (e: OutOfMemoryError) {
-                        throw VoiceException("Chatterbox se quedó sin memoria en esta frase.", cause = e)
-                    } catch (e: VoiceException) { throw e } catch (e: Throwable) {
-                        throw VoiceException("Chatterbox falló: ${e.message ?: e.javaClass.simpleName}", cause = e)
+                // Una narración en español va a ≈ 12–16 caracteres/s: si el modelo se alarga mucho más
+                // (pausas o balbuceo), se reintenta una vez con otra semilla y, si no, se avisa.
+                val limit = (text.length / 9f + 2.5f).coerceIn(4f, 40f)
+                var r: ChatterboxEngine.Result? = null
+                for (attempt in 0..1) {
+                    r = withContext(Dispatchers.Default) {
+                        try {
+                            engine.synthesize(text, voice, ChatterboxEngine.Params(
+                                exaggeration = d.exaggeration.coerceIn(0.25f, 1.2f),
+                                cfgWeight = d.cfgWeight.coerceIn(0f, 1f),
+                                flowSteps = steps,
+                                seed = text.hashCode().toLong() + attempt * 7919L,
+                                maxSeconds = limit,
+                            ), cancelled = { !ctx.isActive })
+                        } catch (e: ChatterboxEngine.Cancelled) {
+                            throw VoiceException("Cancelado", VoiceException.Kind.CANCELLED, e)
+                        } catch (e: OutOfMemoryError) {
+                            throw VoiceException("Chatterbox se quedó sin memoria en esta frase.", cause = e)
+                        } catch (e: VoiceException) { throw e } catch (e: Throwable) {
+                            throw VoiceException("Chatterbox falló: ${e.message ?: e.javaClass.simpleName}", cause = e)
+                        }
                     }
+                    if (!r.hitLimit) break
                 }
-                if (r.hitLimit) throw VoiceException("Chatterbox no terminó la frase dentro del límite de duración (posible repetición). Prueba otra vez o acorta la frase.")
+                r!!
+                if (r.hitLimit) throw VoiceException("Chatterbox alargó la frase más de lo normal (%.0f s para %d caracteres) dos veces; no se usa ese audio. Prueba otra vez, otra voz o acorta la frase.".format(limit, text.length))
                 return SpokenScene(Pcm(r.sampleRate, r.samples), null)
             }
             override fun close() = engine.close()

@@ -42,16 +42,19 @@ jobs:
           java-version: "17"
       - name: Probar el paquete con el motor Kotlin de la app
         run: |
+          grep -m1 "model name" /proc/cpuinfo; grep -o -w "avx512_vnni\|avx_vnni\|avx2" /proc/cpuinfo | sort | uniq -c
           d="$RUNNER_TEMP/cb/pkg/chatterbox-latam-v1"
           printf '%s' "¿Sabías que tu corazón late unas cien mil veces al día? Y nunca descansa, ni siquiera mientras duermes." > "$RUNNER_TEMP/t.txt"
-          ./gradlew -q --no-daemon -PvoiceProbe :tools:voice-probe:run --args="$d $RUNNER_TEMP/prueba.wav es_mx_f1 10 4 @$RUNNER_TEMP/t.txt" | tee "$RUNNER_TEMP/probe.log"
-          python - "$RUNNER_TEMP/prueba.wav" <<'PY'
+          SEEDS=1,2,3 ./gradlew -q --no-daemon -PvoiceProbe :tools:voice-probe:run --args="$d $RUNNER_TEMP/prueba.wav es_mx_f1 10 2 @$RUNNER_TEMP/t.txt" | tee "$RUNNER_TEMP/probe.log"
+          # La frase dura ≈ 7–8,5 s en PC (8 semillas); más de 11 s indica pausas o balbuceo.
+          python - "$RUNNER_TEMP" <<'PY'
           import sys, soundfile as sf, numpy as np
-          a, sr = sf.read(sys.argv[1]); d = len(a) / sr; peak = float(np.abs(a).max())
-          print(f"duración {d:.1f} s, pico {peak:.2f}")
-          assert sr == 24000 and 3 < d < 20 and peak > 0.05, "La prueba de síntesis no produjo voz válida"
+          for s in (1, 2, 3):
+              a, sr = sf.read(f"{sys.argv[1]}/prueba-{s}.wav"); d = len(a) / sr; peak = float(np.abs(a).max())
+              print(f"semilla {s}: duración {d:.1f} s, pico {peak:.2f}")
+              assert sr == 24000 and 4 < d < 11 and peak > 0.05, "La prueba de síntesis no produjo voz válida"
           PY
-          cp "$RUNNER_TEMP/prueba.wav" "$RUNNER_TEMP/cb/pkg/prueba-pc.wav"
+          cp "$RUNNER_TEMP/prueba-1.wav" "$RUNNER_TEMP/cb/pkg/prueba-pc.wav"
       - name: Guardar artefacto
         uses: actions/upload-artifact@v4
         with:

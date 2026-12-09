@@ -45,7 +45,7 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER I
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Conversión (Viral Studio AI, tools/chatterbox-export): pesos t3_es_mx_latam.safetensors y s3gen_v3.pt
-exportados a ONNX (opset 17) y cuantizados a int8 dinámico (MatMul/Gemm, por canal) con onnxruntime.
+exportados a ONNX (opset 17) y cuantizados a int8 dinámico (MatMul/Gemm, por canal, reduce_range) con onnxruntime.
 Las voces .cbv son condicionamientos precalculados a partir de los audios de referencia de la demo oficial.
 El audio generado por esta conversión NO lleva la marca de agua Perth del paquete original.
 ''')
@@ -60,7 +60,7 @@ for root, _, fs in os.walk(d):
 manifest = {
     'format': 1, 'id': name, 'model': 'ResembleAI/Chatterbox-Multilingual-es-mx-latam',
     'language': 'es', 'sampleRate': 24000, 'tokenRate': 25,
-    'quantization': 'LM, codificador y estimador int8 dinámico; vocoder float32; tablas float16',
+    'quantization': 'LM, codificador y estimador int8 dinámico (por canal, reduce_range); vocoder float32; tablas float16',
     'tables': tables, 'voices': [{'id': v, 'label': l, 'description': ds} for v, l, ds in VOICES],
     'files': files,
 }
