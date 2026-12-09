@@ -21,6 +21,9 @@ echo "$BADGING" | grep -E "^package:|minSdkVersion|targetSdkVersion|uses-permiss
 echo "$BADGING" | grep -q "targetSdkVersion:'35'" || fail "targetSdk debe ser 35 (Android 15)"
 echo "$BADGING" | grep -q "minSdkVersion:'29'" || fail "minSdk esperado 29"
 echo "$BADGING" | grep -q "android.permission.INTERNET" && fail "la app no debe pedir INTERNET"
+for perm in ACCESS_NETWORK_STATE RECEIVE_BOOT_COMPLETED; do
+  echo "$BADGING" | grep -q "android.permission.$perm" && fail "permiso $perm no esperado (lo añade una dependencia)"
+done
 echo "$BADGING" | grep -q "FOREGROUND_SERVICE_MEDIA_PROCESSING" || fail "falta FOREGROUND_SERVICE_MEDIA_PROCESSING"
 echo "$BADGING" | grep -q "launchable-activity" || fail "sin actividad lanzable"
 

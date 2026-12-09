@@ -6,9 +6,17 @@
 |---|---|---|
 | AndroidX Core, Activity, Lifecycle | 1.17.0 / 1.11.0 / 2.9.4 | Apache License 2.0 |
 | Jetpack Compose (BOM) + Material 3 + Material Icons Extended | BOM 2025.10.01 | Apache License 2.0 |
-| Kotlin Standard Library | 2.2.21 | Apache License 2.0 |
+| Kotlin Standard Library (+ kotlin-reflect, requerido por LiteRT-LM) | 2.4.21 | Apache License 2.0 |
+| LiteRT-LM (`com.google.ai.edge.litertlm:litertlm-android`) | 0.20.1 | Apache License 2.0 |
+| LiteRT (`com.google.ai.edge.litert:litert`, `litert-api`) | 2.4.1 | Apache License 2.0 |
+| Gson (dependencia de LiteRT-LM) | — | Apache License 2.0 |
+| Play AI Delivery / Asset Delivery / Core Common, Play Services Tasks/Basement, WorkManager (dependencias transitivas de LiteRT; no se usan) | 0.1.1-alpha01 / 2.3.0 / 2.0.4 / 18.x / 2.9.1 | Play Core Software Development Kit Terms of Service / Android SDK License / Apache License 2.0 |
 | kotlinx.serialization (JSON) | 1.9.0 | Apache License 2.0 |
 | kotlinx.coroutines | 1.10.2 | Apache License 2.0 |
+
+LiteRT-LM y LiteRT incluyen las librerías nativas `liblitertlm_jni.so`, `libLiteRt.so`,
+`libLiteRtClGlAccelerator.so` y `liblitert_jni.so` (arm64-v8a; LiteRT también armeabi-v7a),
+alineadas a 16 KiB. Sus avisos de terceros (`THIRD_PARTY_NOTICE.txt` del AAR) se aplican.
 
 Compose incluye la librería nativa `libandroidx.graphics.path.so` (androidx.graphics:graphics-path,
 Apache License 2.0), alineada a 16 KiB (verificado con `scripts/verify-apk.sh`).
@@ -19,7 +27,7 @@ MediaCodec, MediaMuxer, MediaExtractor, MediaStore.
 **Recursos gráficos:** ninguno de terceros. La biblioteca 3D (`assets/library/*.json`) y los
 modelos `robot.glb`, `persona.glb` y `esqueleto.glb` son originales, generados por código en
 este repositorio (`GlbWriter`, prueba `ProjectHarnessExportTest`). No se incluye ningún modelo
-de lenguaje. Los archivos que el usuario importa desde su teléfono son responsabilidad suya y
+de lenguaje (el usuario importa el suyo; su licencia es la del modelo elegido). Los archivos que el usuario importa desde su teléfono son responsabilidad suya y
 no se redistribuyen. El planeta, las nubes, las luces de ciudades, la
 nebulosa, las estrellas y las partículas se generan proceduralmente en los shaders y en
 Kotlin. Los íconos de la app son vectores propios. Los títulos usan la tipografía del sistema

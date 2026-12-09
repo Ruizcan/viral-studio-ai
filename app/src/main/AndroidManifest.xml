@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- OpenGL ES 3.0 es obligatorio para el motor de render. -->
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
@@ -10,6 +11,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Sin permiso INTERNET: la app funciona 100 % sin conexión. -->
+    <!-- LiteRT arrastra Play Asset Delivery/WorkManager (descarga de modelos por Play, que no
+         usamos): se retiran los permisos que añaden. El modelo se importa a mano. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
 
     <application
         android:allowBackup="false"

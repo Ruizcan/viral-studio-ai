@@ -57,7 +57,7 @@ class ProjectHarnessExportTest {
         val libCats = System.getProperty("preview.library")?.split(',')?.map { it.trim() }?.toSet()
         val projects = if (libCats != null) {
             TestAssets.library.categories.filter { it.category in libCats }.flatMap { it.items }.map { LibraryPreview.item(it) }
-        } else TestAssets.projectFiles().map { ProjectJson.decodeFromString(VideoProject.serializer(), it.readText()) }
+        } else (System.getProperty("preview.file")?.let { listOf(File(it)) } ?: TestAssets.projectFiles()).map { ProjectJson.decodeFromString(VideoProject.serializer(), it.readText()) }
         val libEvery = if (libCats != null) 1000 else every
         for (project in projects) {
             if (only != null && project.id != only) continue

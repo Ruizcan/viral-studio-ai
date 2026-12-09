@@ -1,16 +1,78 @@
-# Generación local de proyectos con un modelo de lenguaje (investigación)
+# IA local: guion compacto + compilador determinista (LiteRT-LM)
 
-Estado en la app: **no hay ningún modelo de lenguaje integrado.** La pestaña «Proyectos» ofrece:
+## Estado (Fase 3, etapa 4)
 
-| Opción | ¿Es IA? | Qué hace realmente |
+| Pieza | Estado | Dónde |
 |---|---|---|
-| Borrador por plantilla | **No** | Estructura fija de 4 escenas; sólo elige objetos 3D por palabras clave de la idea. Textos de relleno marcados con ✏️. |
-| Paquete para asistente externo | La IA es la del asistente que elija el usuario | Copia instrucciones + reglas del esquema + catálogo de la biblioteca. El usuario pega la respuesta JSON y la app la valida. Sin conexión desde la app. |
-| Modelo de lenguaje local | — | Declarado **no disponible** (`LocalLlmGenerator.available = false`). |
+| Motor de inferencia **LiteRT-LM 0.20.1** (Apache-2.0, CPU, sin red) | Integrado y compilado; **no probado en teléfono** | `ai/LocalLlm.kt` |
+| Importación del modelo `.litertlm` desde el teléfono (selector de archivos) | Implementado; **no probado en teléfono** | `ai/ModelStore.kt` |
+| Lenguaje intermedio «guion compacto» | Implementado y probado (JVM) | `narrative/script/Guion.kt` |
+| Compilador narrativo guion → proyecto 2D/2.5D | Implementado y probado, render revisado | `narrative/script/NarrativeCompiler.kt` |
+| Compilador médico guion → proyecto 3D estilo médico | Implementado y probado, render revisado | `generator/MedicalCompiler.kt` |
+| Base de conocimiento médica con fuentes | 3 temas verificados a mano | `assets/knowledge/medico.json` |
+| Instrucciones (prompts) con catálogo cerrado | Implementado | `generator/ScriptPrompts.kt` |
+| Orquestación con reintento por errores | Implementado y probado con un modelo de prueba | `generator/ScriptGenerator.kt` |
+| Pantalla para elegir modelo y generar | **Pendiente (etapa 5, fábrica)** | — |
 
-La arquitectura está preparada: `generator/ProjectGenerator.kt` define la interfaz
-(`usesLanguageModel`, `available`, `generate(request, library)`) y todo lo que produzca un
-generador pasa por `ProjectLoader.validate` antes de llegar al renderer.
+**No se declara verificado** el rendimiento, el consumo de RAM ni la calidad de los guiones de la
+IA local: requiere probar la APK con un modelo real en el teléfono.
+
+## Cómo funciona
+
+```
+idea ─► LiteRT-LM (modelo importado) ─► guion compacto (texto, ~300–800 tokens)
+     ─► compilador determinista ─► proyecto válido (JSON) ─► voz ─► subtítulos ─► render MP4
+```
+
+1. **Guion compacto.** Una instrucción por línea (`TITULO:`, `GENERO:`, `REPARTO:`, `ESCENA:`,
+   `ACCION:`, `OBJETO:`, `TEXTO:`, `NARRA:`; en médico `TEMA:` y `EXTRA:`). Es 10–20 veces más
+   corto que el JSON del proyecto, que es lo que hace viable un modelo de 1–2 B parámetros.
+2. **Salida restringida.** Se pide a LiteRT-LM `ResponseFormat.regex(Guion.RESPONSE_REGEX)` para
+   que sólo produzca líneas `CLAVE: texto`. Si el modelo no admite la restricción, se reintenta
+   sin ella (el compilador valida igualmente).
+3. **Compilador determinista.** Cada palabra se resuelve contra el catálogo real: exacta →
+   sinónimo → plural/femenino → errata de una letra. Si no hay un recurso coherente se usa una
+   alternativa neutra **y se avisa** en `meta.warnings` (o se omite el elemento). Nunca se
+   emite un id inexistente: el resultado pasa siempre por el validador.
+4. **Retención.** Dos escenas seguidas con el mismo lugar y cámara se re-encuadran.
+5. **Reintento.** Si el guion no compila, se devuelven los errores al modelo una vez. Si
+   vuelve a fallar se informa al usuario; **no** se sustituye en silencio por una plantilla.
+
+### Contenido médico: sin datos inventados
+
+- Sólo temas de `assets/knowledge/medico.json` (cada uno con fuentes revisadas). Si la idea no
+  coincide con ningún tema, **no se llama al modelo** y se explica la limitación.
+- El prompt incluye los hechos verificados; el modelo debe redactar a partir de ellos.
+- Toda frase con una cifra (en dígitos o en palabras) que no aparezca en esos hechos **se
+  elimina** de la narración y se avisa.
+- El proyecto lleva en `meta` las fuentes, los hechos, las hipótesis y el aviso educativo, y
+  la advertencia «Narración redactada por la IA a partir de hechos verificados; revísala».
+- El compilador no puede comprobar el sentido de cada frase: por eso el aviso de revisión.
+
+## Modelo recomendado (lo importa el usuario; no va en la APK)
+
+- **Qwen2.5-1.5B-Instruct** convertido a `.litertlm` (repositorio `litert-community/Qwen2.5-1.5B-Instruct`,
+  Apache-2.0). Alternativa más ligera: Qwen2.5-0.5B-Instruct (peor calidad en español).
+- Gemma 3 1B int4 también funciona con LiteRT-LM, pero su licencia (Gemma Terms of Use) añade
+  restricciones de uso que el usuario debe aceptar.
+- Tamaño admitido por la importación: 50 MB – 3 GB. La app no tiene permiso INTERNET: el
+  archivo se descarga en el ordenador o el navegador del teléfono y se importa.
+
+### Memoria
+
+`LocalLlm` se crea para escribir los guiones de un pedido y se cierra **antes** de la voz y del
+render. Nunca coinciden en memoria IA, TTS y gráficos.
+
+### Dependencias que añade LiteRT
+
+`litert-api` depende de Play AI Delivery / Asset Delivery y WorkManager (para descargar modelos
+desde Google Play, que no usamos). Se mantienen para no romper la carga de clases, pero se
+retiran sus permisos `ACCESS_NETWORK_STATE` y `RECEIVE_BOOT_COMPLETED` en el manifiesto;
+`scripts/verify-apk.sh` lo comprueba. Las bibliotecas x86/x86_64 se excluyen (sólo emuladores).
+La APK release pasa de ~3 MB a ~32 MB por las bibliotecas nativas de LiteRT (arm64 y armeabi-v7a).
+La IA local sólo funciona en arm64-v8a (LiteRT-LM no publica armeabi-v7a).
+
+## Investigación previa (fase 2)
 
 ## Teléfono de referencia
 
@@ -57,7 +119,7 @@ por proyecto, con riesgo de JSON inválido. Diseño recomendado para la integrac
 
 Tiempo estimado (sin medir): 1–2 minutos por idea con el modelo de 1,5 B en el G96.
 
-## Requisitos para activarlo (pendiente)
+## Requisitos para activarlo (histórico: resuelto con LiteRT-LM en lugar de llama.cpp)
 
 - Descarga opcional del modelo por el usuario (la app no tiene permiso `INTERNET`: habría que
   importarlo con el selector de archivos, o añadir ese permiso de forma explícita y opcional).
@@ -74,4 +136,5 @@ Tiempo estimado (sin medir): 1–2 minutos por idea con el modelo de 1,5 B en el
 - Qwen2.5-1.5B en llama.cpp, Debug vs Release (Pixel 4): https://www.techbloat.com/phone-llm-37x-too-slow-check-the-effective-cmake-build-type.html
 - Tabla por chip (S20 FE): https://huggingface.co/datasets/dispatchAI/per-chip-benchmark-matrix
 - Estudio de LLM en móviles comerciales: https://arxiv.org/html/2410.03613v5
+- LiteRT-LM Qwen2.5-1.5B-Instruct (Apache-2.0): https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct
 - Modelo del teléfono (2303ERA42L = Redmi Note 12S): https://deviceatlas.com/device-data/devices/redmi/2303era42l/72462767

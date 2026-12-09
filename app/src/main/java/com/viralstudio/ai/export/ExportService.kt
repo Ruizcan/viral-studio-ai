@@ -165,8 +165,9 @@ class ExportService : Service() {
                         lastUi = now
                         val fps = f * 1000f / (now - t0).coerceAtLeast(1)
                         ExportController.update(ExportState.Running(i + 1, count, f, total, fps, "Renderizando"))
+                        val videoNo: Int = i + 1; val videoCount: Int = count; val frameNo: Int = f; val frameTotal: Int = total
                         notify(
-                            getString(R.string.export_progress, i + 1, count, f, total),
+                            getString(R.string.export_progress, videoNo, videoCount, frameNo, frameTotal),
                             f, total,
                         )
                     }

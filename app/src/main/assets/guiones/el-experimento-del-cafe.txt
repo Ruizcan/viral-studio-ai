@@ -1,0 +1,19 @@
+TITULO: El experimento del café
+GENERO: humor
+REPARTO: tomas=hombre_adulto; abuela=abuela
+ESCENA: lugar=cocina; hora=dia; animo=humor; plano=medio; mov=acercar; fx=chispas
+ACCION: tomas; en=centro; hace=beber; cara=feliz
+OBJETO: cafe; capa=pantalla; anim=aparecer
+TEXTO: gancho | Día 1 sin dormir
+NARRA: Tomás decidió terminar su proyecto en una sola noche, con *mucho* café.
+ESCENA: lugar=aula; hora=noche; animo=humor; plano=medio; mov=paneo_der; trans=barrido
+ACCION: tomas; en=escritorio; hace=escribir; cara=curioso
+OBJETO: reloj_arena; capa=pantalla; anim=girar
+NARRA: Taza número dos. Taza número tres. Su teclado ya escribía *solo*.
+ESCENA: lugar=estudio; hora=noche; animo=humor; plano=primer_plano; mov=temblor; fx=chispas; trans=zoom
+ACCION: tomas; en=centro; hace=agotado; cara=cansado; luego=0.5 sorpresa sorpresa
+NARRA: A las cinco de la mañana descubrió que había guardado todo… en la carpeta equivocada.
+ESCENA: lugar=sala; hora=dia; animo=calido; plano=general; mov=acercar; fx=rayos; trans=destello
+ACCION: abuela; en=centro; hace=hablar; cara=feliz
+ACCION: tomas; en=sofa; hace=dormir
+NARRA: Su abuela solo dijo: mijo, la próxima vez, duerme primero.

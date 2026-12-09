@@ -48,6 +48,10 @@ android {
     }
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        // La IA local (LiteRT-LM) sólo se usa en teléfonos arm64: no se empaquetan sus
+        // bibliotecas x86_64 (~12 MB) que sólo servirían en emuladores.
+        jniLibs.excludes += "lib/x86_64/**"
+        jniLibs.excludes += "lib/x86/**"
     }
 }
 
@@ -75,7 +79,7 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", robolectricJarsDir.absolutePath)
     // Opciones de la exportación de vistas previas (-Ppreview.library=histologia, etc.)
-    listOf("preview.every", "preview.project", "preview.quality", "preview.library").forEach { k ->
+    listOf("preview.every", "preview.project", "preview.quality", "preview.library", "preview.file").forEach { k ->
         providers.gradleProperty(k).orNull?.let { systemProperty(k, it) }
     }
 }
@@ -95,6 +99,9 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // IA local en el dispositivo (Apache-2.0). El modelo .litertlm NO va en la APK: el usuario
+    // lo importa desde su almacenamiento (docs/LOCAL_LLM.md). Sin permiso INTERNET.
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")

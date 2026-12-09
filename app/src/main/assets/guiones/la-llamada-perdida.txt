@@ -1,0 +1,21 @@
+TITULO: La llamada perdida
+GENERO: terror
+REPARTO: sofia=chica_joven
+ESCENA: lugar=dormitorio; hora=noche; animo=terror; plano=primer_plano; mov=acercar; fx=grano,vineta
+ACCION: sofia; en=cama; hace=dormir; luego=0.5 despertar sorpresa
+OBJETO: telefono; capa=pantalla; anim=latir
+TEXTO: gancho | 1 llamada perdida
+NARRA: Sofía despertó por la vibración de su teléfono. Tenía *una* llamada perdida.
+ESCENA: lugar=dormitorio; hora=noche; animo=misterio; plano=medio; mov=paneo_der; fx=vineta; trans=negro
+ACCION: sofia; en=centro; hace=usar_telefono; cara=curioso
+NARRA: El número que la había llamado… era el *suyo*.
+ESCENA: lugar=pasillo; hora=noche; animo=terror; plano=general; mov=acercar; fx=parpadeo,grano; trans=corte
+ACCION: sofia; en=izquierda; hace=caminar; hacia=derecha; luego=0.6 quieto miedo
+NARRA: Entonces escuchó su propio tono de llamada… sonando al final del pasillo.
+ESCENA: lugar=pasillo; hora=noche; animo=terror; plano=primer_plano; mov=temblor; fx=sombra,grano; trans=destello
+ACCION: sofia; en=centro; hace=miedo; cara=miedo
+NARRA: Pero su teléfono seguía en su mano.
+ESCENA: lugar=dormitorio; hora=noche; animo=misterio; plano=general; mov=alejar; fx=vineta; trans=fundido
+ACCION: sofia; en=cama; hace=acostarse; cara=miedo
+OBJETO: interrogacion
+NARRA: ¿Contestarías la llamada? Escríbelo en los comentarios.

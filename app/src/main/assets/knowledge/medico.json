@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "nota": "Base de conocimiento verificada a mano. Cada tema lista sus fuentes. El compilador médico sólo acepta temas de esta lista y elimina de la narración cualquier cifra que no aparezca en 'hechos'. Ampliar = añadir un tema con fuentes revisadas.",
+  "temas": [
+    {
+      "id": "cicatrizacion",
+      "titulo": "¿Cómo cicatriza una herida?",
+      "claves": ["cicatriz", "cicatrizacion", "cicatriza", "herida", "corte", "costra", "sanar", "curar herida"],
+      "fuentes": [
+        "StatPearls: Wound Healing Phases (NBK470443), NCBI Bookshelf",
+        "StatPearls: Physiology, Wound Healing (NBK535406), NCBI Bookshelf"
+      ],
+      "hechos": [
+        "La cicatrización tiene cuatro fases que se solapan: hemostasia, inflamación, proliferación y remodelación.",
+        "En la hemostasia, las plaquetas se adhieren a la zona dañada y la fibrina forma un coágulo que frena el sangrado.",
+        "En la inflamación llegan neutrófilos y macrófagos, que limpian restos y combaten microbios.",
+        "En la proliferación, los fibroblastos producen colágeno nuevo y se forma tejido de granulación; los bordes se acercan.",
+        "La remodelación empieza hacia el día 21 y puede durar hasta 1 año: el colágeno se reorganiza.",
+        "Una cicatriz madura recupera alrededor del 80 % de la resistencia de la piel original.",
+        "La costra protege la herida mientras se forma tejido nuevo debajo."
+      ],
+      "recursos": ["histologia.piel_corte", "histologia.piel_mitad", "histologia.plaquetas", "histologia.fibrina", "histologia.coagulo", "histologia.neutrofilos", "histologia.macrofago", "histologia.fibroblasto", "histologia.colageno", "histologia.costra", "histologia.globulos_rojos", "instrumental.aposito"],
+      "hipotesis": "Ninguna: descripción educativa general; los tiempos varían según la persona y la herida.",
+      "aviso": "Contenido educativo; no es consejo médico. Si una herida es profunda o se infecta, consulta a un profesional."
+    },
+    {
+      "id": "foliculitis",
+      "titulo": "¿Qué ocurre cuando se inflama un folículo piloso?",
+      "claves": ["foliculo", "foliculitis", "pelo encarnado", "granito", "grano", "vello", "pustula", "pelo"],
+      "fuentes": [
+        "StatPearls: Folliculitis (NBK547754), NCBI Bookshelf",
+        "MSD Manual Professional: Folliculitis"
+      ],
+      "hechos": [
+        "Cada pelo nace en un folículo piloso, asociado a una glándula sebácea.",
+        "La foliculitis es la inflamación o infección del folículo, que forma una pápula o una pústula alrededor del pelo.",
+        "La causa más frecuente de la foliculitis bacteriana superficial es Staphylococcus aureus.",
+        "El roce, el afeitado o pequeñas lesiones de la piel favorecen que se irrite el folículo.",
+        "En el folículo inflamado se acumulan neutrófilos; ese cúmulo forma el pus.",
+        "Los casos leves suelen resolverse solos en pocos días.",
+        "Hay otras causas, como hongos, Pseudomonas o pelos encarnados."
+      ],
+      "recursos": ["histologia.foliculo", "histologia.piel_corte", "histologia.bacterias", "histologia.neutrofilos", "histologia.macrofago", "histologia.capilar"],
+      "hipotesis": "Ninguna. La forma de bacterias y células es ilustrativa, no a escala.",
+      "aviso": "Contenido educativo; no es diagnóstico ni tratamiento. Si se extiende, duele mucho o se repite, consulta a un profesional."
+    },
+    {
+      "id": "regeneracion_nerviosa",
+      "titulo": "¿Cómo se regenera un nervio lesionado?",
+      "claves": ["nervio", "nervios", "axon", "regenera", "regeneracion", "neurona", "mielina", "lesion nerviosa", "schwann"],
+      "fuentes": [
+        "StatPearls: Peripheral Nerve Injury (NBK562304 / NBK559108), NCBI Bookshelf",
+        "Gordon T. Neurotherapeutics 2016, doi 10.1007/s13311-015-0415-1",
+        "Jessen KR, Mirsky R. J Physiol 2016 (PMC4061866)"
+      ],
+      "hechos": [
+        "Un nervio periférico está formado por muchos axones, prolongaciones de neuronas, muchos envueltos en mielina.",
+        "Tras un corte, el segmento separado de la neurona degenera: es la degeneración walleriana.",
+        "Macrófagos y células de Schwann retiran los restos de mielina.",
+        "Las células de Schwann se alinean y forman las bandas de Büngner, que guían los nuevos brotes del axón.",
+        "Desde el extremo vivo crece un cono de crecimiento que avanza aproximadamente de 1 a 3 milímetros por día, según la zona.",
+        "Cuanto más tiempo pasa sin reinervación, peor suele ser la recuperación.",
+        "En el cerebro y la médula espinal la regeneración es mucho más limitada que en los nervios periféricos."
+      ],
+      "recursos": ["histologia.nervio", "histologia.axon_mielina", "histologia.axon_lesionado", "histologia.bandas_bungner", "histologia.cono_crecimiento", "histologia.macrofago", "anatomia.cerebro"],
+      "hipotesis": "Ninguna presentada como hecho. La velocidad es una aproximación clínica que varía entre fuentes.",
+      "aviso": "Contenido educativo; no es consejo médico."
+    }
+  ]
+}

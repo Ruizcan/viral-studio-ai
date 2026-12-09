@@ -59,7 +59,28 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
 - [x] CI: validación del esquema y hojas de contactos de las 4 demos con los shaders reales.
 - [ ] **Prueba en el teléfono** del renderer GLES v2 (ver TEST_RESULTS.md).
 
-## Próximas fases (propuestas)
+## Fase 3 — fábrica de videos narrativos 2D/2.5D y médicos 3D (en curso)
+
+- [x] **Etapa 1** (`3ce2709`): motor narrativo 2D/2.5D por capas (personajes modulares con
+      ropa, expresiones, brazos y piernas articulados; 13 escenarios; muebles, objetos,
+      vehículos y naturaleza; 20+ acciones con parpadeo, respiración y boca; cámaras, paralaje,
+      transiciones, luz, partículas, sombras y efectos de terror). 3 demos narrativas.
+- [x] **Etapa 2** (`0d17f5d`): narración con el TTS del sistema (voz/tono/velocidad), la voz
+      fija la duración de cada escena, subtítulos narrativos sincronizados, música y efectos
+      procedurales, mezcla y pista AAC en el MP4. Evaluación de voces en `docs/VOICE.md`.
+- [x] **Etapa 3** (`beeef4a`): biblioteca histológica (24), instrumental (9) y anatomía
+      ampliada; texturas de tejido; estilo «medico» (turquesa, estudio, macro); subtítulo
+      médico; 3 demos médicas con fuentes (cicatrización, foliculitis, nervio).
+- [x] **Etapa 4**: IA local con LiteRT-LM (CPU, modelo importado por el usuario), «guion
+      compacto», compiladores deterministas narrativo y médico con alternativas y avisos,
+      base de conocimiento médica con fuentes y filtro de cifras no verificadas. Ver
+      `docs/LOCAL_LLM.md`. Kotlin actualizado a 2.4.21 (lo exige LiteRT-LM).
+- [ ] **Etapa 5**: pantalla «Fábrica» (tipo, idea, duración, voz, calidad, cantidad ≤ 10) que
+      ejecuta todo el proceso idea → MP4; selección/importación del modelo; control de
+      temperatura y almacenamiento entre videos.
+- [ ] **Prueba física** de TTS, AAC, subtítulos, render médico/narrativo e IA local en el teléfono.
+
+## Próximas fases (propuestas, histórico de la fase 2)
 
 1. **Prueba en dispositivo** y ajuste de rendimiento (medir fps de exportación; si el
    codificador del dispositivo no soporta 1080×1920, informar y ofrecer 720×1280).
