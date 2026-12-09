@@ -18,6 +18,13 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        getByName("debug") {
+            // En CI: la clave de desarrollo persistente (caché o secreto). Nunca en el repositorio.
+            System.getenv("VIRAL_DEV_KEYSTORE")?.takeIf { file(it).isFile }?.let { storeFile = file(it) }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"

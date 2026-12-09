@@ -58,6 +58,21 @@ jobs:
         if: env.KS != ''
         run: mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore
 
+      # Si no hubo secreto ni caché, se crea AQUÍ la clave (antes la creaba Gradle en otra
+      # ruta y la caché no encontraba ~/.android/debug.keystore: cada run firmaba con una
+      # clave distinta). Gradle firma siempre con este archivo (VIRAL_DEV_KEYSTORE).
+      - name: Clave de firma de desarrollo (crear si falta)
+        run: |
+          KS="$HOME/.android/debug.keystore"
+          if [ ! -s "$KS" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -genkeypair -keystore "$KS" -storepass android -keypass android -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            echo "::warning::Clave de desarrollo NUEVA (no había secreto ni caché)."
+          fi
+          echo "VIRAL_DEV_KEYSTORE=$KS" >> "$GITHUB_ENV"
+          keytool -list -v -keystore "$KS" -storepass android | grep -m1 "SHA256"
+
       - name: Validar shaders GLSL ES 3.00
         run: bash scripts/validate-shaders.sh
 
