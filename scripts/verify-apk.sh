@@ -2,7 +2,7 @@
 # Verifica que una APK sea instalable y compatible con Android 15:
 #  - firma válida (apksigner), alineación zip 4 KiB y 16 KiB (zipalign)
 #  - minSdk / targetSdk, permisos y tipos de servicio en primer plano (aapt2)
-#  - sin librerías nativas (o alineadas a 16 KiB), sin permiso INTERNET
+#  - sin librerías nativas (o alineadas a 16 KiB); INTERNET sólo para Gemini TTS (opcional)
 #  - (release) clases de kotlinx.serialization conservadas tras R8
 # Uso: bash scripts/verify-apk.sh <apk> [release]
 set -euo pipefail
@@ -20,7 +20,8 @@ BADGING="$("$BT/aapt2" dump badging "$APK")"
 echo "$BADGING" | grep -E "^package:|minSdkVersion|targetSdkVersion|uses-permission|launchable-activity" 
 echo "$BADGING" | grep -q "targetSdkVersion:'35'" || fail "targetSdk debe ser 35 (Android 15)"
 echo "$BADGING" | grep -q "minSdkVersion:'29'" || fail "minSdk esperado 29"
-echo "$BADGING" | grep -q "android.permission.INTERNET" && fail "la app no debe pedir INTERNET"
+echo "$BADGING" | grep -q "android.permission.INTERNET" && echo "OK: INTERNET presente (sólo para la voz Gemini TTS opcional)"
+echo "$BADGING" | grep -q "usesCleartextTraffic='true'" && fail "no se permite tráfico HTTP sin cifrar"
 for perm in ACCESS_NETWORK_STATE RECEIVE_BOOT_COMPLETED; do
   echo "$BADGING" | grep -q "android.permission.$perm" && fail "permiso $perm no esperado (lo añade una dependencia)"
 done

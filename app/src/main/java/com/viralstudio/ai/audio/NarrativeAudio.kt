@@ -11,6 +11,8 @@ class SpokenScene(
     val pcm: Pcm,
     /** Tiempo (s, relativo al inicio del audio) en que empieza cada palabra, o null. */
     val wordStarts: List<Float>?,
+    /** Silencio natural después de la frase (s), decidido por el director de narración. */
+    val pauseAfter: Float = 0f,
 )
 
 /**
@@ -38,7 +40,7 @@ object NarrativeAudio {
                 est.copy(duration = maxOf(min ?: 0f, if (text.isBlank()) (min ?: 2f) else est.duration + extra.getOrElse(i) { 0f }))
             } else {
                 val speech = sp.pcm.seconds
-                val dur = maxOf(min ?: 0f, LEAD + speech + TAIL + extra.getOrElse(i) { 0f })
+                val dur = maxOf(min ?: 0f, LEAD + speech + TAIL + sp.pauseAfter + extra.getOrElse(i) { 0f })
                 val ws = Narration.words(text)
                 val exact = sp.wordStarts != null && sp.wordStarts.size == ws.size
                 val words = if (exact) {

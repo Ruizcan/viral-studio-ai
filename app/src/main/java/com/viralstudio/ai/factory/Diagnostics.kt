@@ -64,7 +64,7 @@ object Diagnostics {
         appendLine("--- Lote ${batch.id} (${fmt.format(Date(batch.createdAt))}) ---")
         val r = batch.request
         appendLine("Tipo ${r.kind} · ${r.count} video(s) · ${r.seconds} s · género ${r.genre} · calidad ${r.quality} · subtítulos ${r.subtitleStyle} y=${r.subtitleY}")
-        appendLine("Voz: ${r.voice.name ?: "predeterminada"} · ${r.voice.locale} · tono ${r.voice.pitch} · velocidad ${r.voice.rate} · música ${r.music}")
+        appendLine("Voz: motor ${r.voice.engine} · ${r.voice.name ?: "predeterminada"} · estilo ${r.voice.style ?: "automático"} · ${r.voice.locale} · tono ${r.voice.pitch} · ritmo ${r.voice.rate} · expresividad ${r.voice.expressiveness} · música ${r.music}")
         appendLine("Ideas: ${if (r.autoIdeas) "automáticas (${batch.ideasSource})" else "escritas por el usuario"}")
         appendLine("Modelo usado: ${batch.model ?: "—"} · carga ${ms(batch.modelLoadMs)}")
         batch.llmMemory?.let { appendLine("Memoria durante la IA: $it") }
@@ -77,6 +77,7 @@ object Diagnostics {
             if (it.timings.isNotEmpty()) appendLine("  Tiempos: " + it.timings.entries.joinToString(" · ") { (k, v) -> "$k ${ms(v)}" })
             it.outputName?.let { n -> appendLine("  Archivo: $n") }
             it.notes.forEach { n -> appendLine("  Nota: $n") }
+            if (it.voiceReport.isNotBlank()) it.voiceReport.lines().filter { l -> l.isNotBlank() }.forEach { l -> appendLine("  Voz: $l") }
             if (it.warnings.isNotEmpty()) appendLine("  Avisos del compilador (${it.warnings.size}): " + it.warnings.take(8).joinToString(" | "))
             it.error?.let { e -> appendLine("  ERROR en «${it.failedStage ?: "?"}»: $e") }
         }

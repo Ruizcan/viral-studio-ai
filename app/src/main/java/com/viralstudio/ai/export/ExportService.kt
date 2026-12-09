@@ -296,6 +296,7 @@ class ExportService : Service() {
                 subtitleStyle = r.subtitleStyle, subtitleY = r.subtitleY,
             )
             val exporter = VideoExporter(assets)
+            var voicePaused: String? = null
             for (it in batch.items) {
                 if (it.status != com.viralstudio.ai.factory.BatchItem.SCRIPTED) continue
                 if (ExportController.cancelRequested) throw CancellationException()
@@ -319,7 +320,9 @@ class ExportService : Service() {
                     }) { f, tot, v -> frame = f; total = tot; fps = v; detail = "Frame $f de $tot"; publish() }
                     doneVideos += video
                     it.status = com.viralstudio.ai.factory.BatchItem.DONE
+                    it.error = null; it.failedStage = null
                     it.outputUri = video.uri.toString(); it.outputName = video.displayName
+                    it.voiceReport = prepared.voiceReport
                     it.notes = prepared.notes + listOfNotNull(video.audio?.let { a -> "Audio AAC verificado: %.1f s (video %.1f s)".format(a.audioSeconds, a.videoSeconds) })
                     it.timings = it.timings + mapOf("voz" to prepared.ttsMs, "render" to times.renderMs, "audio" to times.audioMs, "guardado" to times.saveMs,
                         "total_video" to SystemClock.elapsedRealtime() - tv)
@@ -330,6 +333,22 @@ class ExportService : Service() {
                     batch.addLog("Video ${it.index + 1}: listo ${video.displayName}")
                 } catch (e: CancellationException) {
                     throw e
+                } catch (e: com.viralstudio.ai.voice.VoiceException) {
+                    // Cuota agotada, sin conexión o sin autorización: el guion y las escenas se
+                    // conservan y el video queda pendiente de voz; el lote se pausa (no se cambia
+                    // a otra voz ni a un servicio de pago). Lo ya narrado queda en la caché.
+                    val pause = e.kind in setOf(com.viralstudio.ai.voice.VoiceException.Kind.QUOTA,
+                        com.viralstudio.ai.voice.VoiceException.Kind.NETWORK, com.viralstudio.ai.voice.VoiceException.Kind.CONSENT)
+                    it.failedStage = failedStage
+                    it.error = e.message ?: "Error de voz"
+                    if (pause) {
+                        batch.addLog("Video ${it.index + 1}: voz en pausa: ${it.error}")
+                        voicePaused = it.error
+                        save()
+                        break
+                    }
+                    it.status = com.viralstudio.ai.factory.BatchItem.ERROR
+                    batch.addLog("Video ${it.index + 1}: error en $failedStage: ${it.error}")
                 } catch (e: Throwable) {
                     Log.e(TAG, "Fallo en el video ${it.index + 1}", e)
                     it.status = com.viralstudio.ai.factory.BatchItem.ERROR
@@ -341,10 +360,11 @@ class ExportService : Service() {
                     save()
                 }
             }
-            batch.finished = true
+            batch.finished = voicePaused == null
             save()
-            stage = 0; detail = "Terminado"
-            val msg = "Lote terminado: ${batch.done} video(s) listos" + if (batch.failed > 0) ", ${batch.failed} con error" else ""
+            stage = 0; detail = if (voicePaused == null) "Terminado" else "En pausa"
+            val msg = if (voicePaused != null) "Lote en pausa: ${batch.done} video(s) listos. Voz: $voicePaused Los guiones, escenas y narraciones ya generadas se conservan: pulsa «Continuar el lote» más tarde o elige otro motor de voz."
+            else "Lote terminado: ${batch.done} video(s) listos" + if (batch.failed > 0) ", ${batch.failed} con error" else ""
             publish(running = false, finished = msg)
             notifyFinal(msg)
         } catch (e: CancellationException) {

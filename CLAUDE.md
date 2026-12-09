@@ -20,7 +20,9 @@ MediaCodec. Interfaz y documentación en **español**.
   reloj del sistema ni `Math.random()` en evaluación/render; usar `SeededRandom`.
 - Mantener `core`, `engine.scene` y `skills` libres de dependencias Android (se prueban en JVM).
 - Nada de funciones simuladas, botones decorativos ni resultados falsos.
-- Sin secretos en el repositorio, sin servicios de pago, sin permiso `INTERNET`.
+- Sin secretos en el repositorio, sin servicios de pago. `INTERNET` existe SÓLO para la voz
+  Gemini TTS opcional (pide autorización, envía sólo el texto narrado, nunca activa pagos).
+  Nada más en la app usa la red; la clave de Gemini nunca va en el código, la APK ni el CI.
 - Toda Skill nueva: registrar en `SkillRegistry` + pruebas JVM como `EarthCinematicSkillTest`.
 - Si cambias shaders: validar con glslang y revisar el render headless.
 - Si cambias la Skill de la Tierra, regenera `skills/viral-studio-3d/examples/earth-cinematic.json`

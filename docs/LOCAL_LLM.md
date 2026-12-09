@@ -139,7 +139,7 @@ Cambios:
   Apache-2.0). Alternativa más ligera: Qwen2.5-0.5B-Instruct (peor calidad en español).
 - Gemma 3 1B int4 también funciona con LiteRT-LM, pero su licencia (Gemma Terms of Use) añade
   restricciones de uso que el usuario debe aceptar.
-- Tamaño admitido por la importación: 50 MB – 3 GB. La app no tiene permiso INTERNET: el
+- Tamaño admitido por la importación: 50 MB – 3 GB. La app sólo tiene permiso INTERNET para la voz Gemini opcional; el
   archivo se descarga en el ordenador o el navegador del teléfono y se importa.
 
 ### Memoria

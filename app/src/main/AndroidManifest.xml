@@ -10,7 +10,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- Sin permiso INTERNET: la app funciona 100 % sin conexión. -->
+    <!-- INTERNET sólo para la voz Gemini TTS, OPCIONAL y con autorización explícita del usuario
+         (pestaña Voz). Todo lo demás (guion con Qwen, render, Chatterbox, Android TTS) es local.
+         Sólo HTTPS: el tráfico sin cifrar está prohibido por defecto (targetSdk 35). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- LiteRT arrastra Play Asset Delivery/WorkManager (descarga de modelos por Play, que no
          usamos): se retiran los permisos que añaden. El modelo se importa a mano. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />

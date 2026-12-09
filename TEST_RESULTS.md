@@ -1,11 +1,23 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-09 (fase 3, etapa 5.2: velocidad de la IA local en el teléfono).
+Última actualización: 2026-12-09 (voz profesional, etapas A/B/D).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
 
 ## Fase 1 en el teléfono (informado por el usuario, 2303ERA42L)
 ✅ Exportación 1080×1920 · 30 FPS · 12 s · 360/360 frames verificados · render 52,6 s ·
 ≈17,7 MB · vista previa correcta.
+
+## Voz profesional — etapas A, B y D
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| `VoicePipelineTest` (director, texto Gemini, posproceso, limitador, pausas, división de narración importada, petición/respuesta/errores/voces de Gemini, caché) | local | ✅ 12/12 |
+| Regresión completa app + `narrative-jvm` | local | ✅ 124/124 |
+| `lintDebug` · `assembleRelease` + `verify-apk.sh` | local | ✅ 0 errores (49 avisos) · 32 741 477 bytes · OK (INTERNET permitido, sin tráfico en claro) |
+| Proxy `tools/gemini-proxy/worker.js` con Gemini simulado en node (token inválido / válido / modelo no permitido / ruta no permitida / voces) | local | ✅ 401 · 200 · 400 · 404 · 200 |
+| Llamada real a Gemini TTS | — | ⛔ No probada: aquí no hay clave (y no debe haberla). **Pendiente en el teléfono** |
+| Calidad y naturalidad de cualquier voz | — | ⛔ Sólo se puede juzgar escuchando en el teléfono |
+| Chatterbox LATAM en Android | — | ⛔ Etapa C en curso; el motor aparece como «No instalado» |
 
 ## Etapa 5.2 — velocidad de la IA local en el teléfono
 

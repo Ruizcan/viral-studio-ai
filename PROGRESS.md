@@ -106,6 +106,17 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
       - la auditoría registra los hilos, la pantalla, el plano, el estado térmico y la CPU;
       - selector de hilos de CPU (Auto/2/4/6);
       - prompt con frases afirmativas (antes salía casi todo preguntas).
+- [x] **Voz profesional — etapas A, B y D** (`docs/VOZ.md`). Proveedores modulares
+      (`voice/`): Android TTS, Gemini TTS (en línea, opcional), Chatterbox LATAM (sin
+      conexión: investigación en curso, todavía no instalable) y narración importada
+      (WAV/MP3/M4A). Pestaña **Voz** para probar voces sin generar video, con prueba de
+      15 s medida. Director de narración con 5 estilos. Posproceso: recorte de silencios,
+      normalización y limitador. Caché de narraciones. Si se agota la cuota, la fábrica se
+      pausa y se puede seguir con otro motor; nunca se cambia de voz en silencio. Proxy
+      opcional Cloudflare Worker (`tools/gemini-proxy`) para que la clave no vaya en la APK.
+      Permiso `INTERNET` sólo para Gemini (HTTPS). **Sin probar en el teléfono.**
+- [ ] **Voz — etapa C (Chatterbox LATAM en Android)**: exportación ONNX de los pesos
+      `es-mx-latam`, cuantización, paquete descargable y prueba de 15 s en el teléfono.
 - [ ] **Prueba física** de TTS, AAC, subtítulos, render médico/narrativo e IA local en el teléfono.
 
 ## Próximas fases (propuestas, histórico de la fase 2)

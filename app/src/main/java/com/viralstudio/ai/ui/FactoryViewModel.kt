@@ -77,6 +77,8 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         val errors: List<String>,
         val audit: String,
         val projectPath: String?,
+        /** Duración (s) de la narración importada para este guion, si la hay. */
+        val importedSeconds: Float? = null,
     )
     private val _scriptPreview = MutableStateFlow<ScriptPreview?>(null)
     val scriptPreview: StateFlow<ScriptPreview?> = _scriptPreview.asStateFlow()
@@ -146,6 +148,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         val errs = r.validate()
         if (errs.isNotEmpty()) { _message.value = errs.joinToString("\n"); return }
         if (store.selected() == null) { _message.value = "Instala primero el modelo de IA local (botón «Modelo de IA»)."; return }
+        engineProblem(r.voice.engine)?.let { _message.value = it; return }
         archiveBatch()
         val id = SimpleDateFormat("MMdd-HHmmss", Locale.US).format(Date())
         val b = FactoryBatch.create(id, System.currentTimeMillis(), r)
@@ -194,6 +197,28 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         val b = FactoryBatch.load(batchFile) ?: return
         b.finished = false
         b.save(batchFile)
+        ExportService.startFactory(ctx, batchFile)
+    }
+
+    val voiceRegistry = com.viralstudio.ai.voice.VoiceRegistry(app)
+
+    /** null si el motor puede usarse; si no, el motivo (nunca se cambia de motor en silencio). */
+    fun engineProblem(engine: String): String? {
+        if (engine == "importado") return "La narración importada se usa desde «Probar solo el guion» (un audio por video), no en lotes automáticos."
+        val p = voiceRegistry.get(engine)
+        val a = p.availability()
+        return if (a.ready) null else "${p.title}: ${a.status} ${a.action ?: ""}".trim()
+    }
+
+    /** Continúa un lote en pausa cambiando el motor de voz (p. ej. si se agotó la cuota de Gemini). */
+    fun resumeWithEngine(engine: String) {
+        if (running()) return
+        engineProblem(engine)?.let { _message.value = it; return }
+        val b = FactoryBatch.load(batchFile) ?: return
+        val nb = b.copy(request = b.request.copy(voice = b.request.voice.copy(engine = engine, name = null)))
+        nb.finished = false
+        nb.save(batchFile)
+        _lastBatch.value = nb
         ExportService.startFactory(ctx, batchFile)
     }
 
@@ -380,7 +405,9 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         val p = _scriptPreview.value ?: return
         val path = p.projectPath ?: return
         if (running()) { _message.value = "Ya hay una generación en curso."; return }
-        val r = _request.value
+        val r0 = _request.value
+        val r = if (p.importedSeconds != null) r0.copy(voice = r0.voice.copy(engine = "importado")) else r0
+        if (p.importedSeconds == null) engineProblem(r.voice.engine)?.let { _message.value = it; return }
         archiveBatch()
         val id = SimpleDateFormat("MMdd-HHmmss", Locale.US).format(Date())
         val b = FactoryBatch.create(id, System.currentTimeMillis(), r.copy(autoIdeas = false, ideas = listOf(p.title), count = 1))
@@ -394,6 +421,23 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         _scriptPreview.value = null
         FactoryController.clear()
         ExportService.startFactory(ctx, batchFile)
+    }
+
+    /** Importa una narración grabada (WAV/MP3/M4A) para el guion de la prueba. */
+    fun importNarration(uri: Uri) {
+        val p = _scriptPreview.value ?: return
+        val path = p.projectPath ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val text = File(path).readText()
+                val id = if (_request.value.kind == "medico") ProjectJson.decodeFromString(VideoProject.serializer(), text).id else NarrativeCatalog.parse(text).id
+                val secs = voiceRegistry.imported.import(id, uri)
+                _scriptPreview.value = p.copy(importedSeconds = secs)
+                _message.value = "Narración importada (%.1f s). Al renderizar, las escenas se adaptan a su duración real.".format(secs)
+            } catch (e: Throwable) {
+                _message.value = e.message ?: "No se pudo importar la narración"
+            }
+        }
     }
 
     // ---------------------------------------------------------------- voz

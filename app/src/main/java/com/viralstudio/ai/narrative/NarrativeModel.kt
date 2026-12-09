@@ -122,11 +122,17 @@ data class SubtitleSpec(
 
 @Serializable
 data class VoiceSpec(
-    /** Nombre de voz del motor TTS del sistema (null = la predeterminada en español). */
+    /** Voz del motor elegido (null = la predeterminada de ese motor y estilo). */
     val name: String? = null,
     val locale: String = "es-US",
     val pitch: Float = 1f,
     val rate: Float = 1f,
+    /** Motor: android | gemini | chatterbox | importado. */
+    val engine: String = "android",
+    /** Estilo de narración (curiosidad, medico, terror, historia, humor); null = automático. */
+    val style: String? = null,
+    /** Expresividad 0–1 (0,5 = normal); sólo en motores que la admiten. */
+    val expressiveness: Float = 0.5f,
 )
 
 @Serializable

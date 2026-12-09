@@ -68,6 +68,8 @@ data class BatchItem(
     var attempts: Int = 0,
     /** Auditoría completa de la IA (prompts, respuestas, tokens, analizador, compilador). */
     var auditPath: String? = null,
+    /** Informe de la voz: motor, modelo, voz, tiempos, memoria y formato (sin credenciales). */
+    var voiceReport: String = "",
 ) {
     companion object {
         const val PENDING = "pendiente"

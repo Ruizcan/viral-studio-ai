@@ -111,7 +111,13 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, modifier: Modifi
                     Column(Modifier.padding(12.dp)) {
                         Text("Lote interrumpido: ${b.done} de ${b.items.size} videos terminados", fontWeight = FontWeight.Bold)
                         Text("Los guiones escritos y los videos terminados se conservan.", style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = vm::resume, modifier = Modifier.padding(top = 6.dp)) { Text("Continuar lote") }
+                        Button(onClick = vm::resume, modifier = Modifier.padding(top = 6.dp)) { Text("Continuar lote (motor ${b.request.voice.engine})") }
+                        b.items.firstOrNull { it.status == BatchItem.SCRIPTED && it.error != null }?.let { p -> Text("Pausa de voz: ${p.error}", style = MaterialTheme.typography.bodySmall) }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("android" to "Android", "gemini" to "Gemini", "chatterbox" to "Chatterbox").filter { it.first != b.request.voice.engine }.forEach { (id, name) ->
+                                OutlinedButton(onClick = { vm.resumeWithEngine(id) }) { Text("Seguir con $name") }
+                            }
+                        }
                     }
                 }
             }
@@ -213,14 +219,43 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, modifier: Modifi
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun VoiceSection(vm: FactoryViewModel, enabled: Boolean, help: () -> Unit) {
     val r by vm.request.collectAsState()
     val voices by vm.voices.collectAsState()
     val status by vm.voiceStatus.collectAsState()
     var open by remember { mutableStateOf(false) }
-    Text("Voz en español", fontWeight = FontWeight.Bold)
+    Text("Voz", fontWeight = FontWeight.Bold)
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf("android" to "Android", "gemini" to "Gemini", "chatterbox" to "Chatterbox").forEach { (id, name) ->
+            FilterChip(selected = r.voice.engine == id, enabled = enabled, onClick = { vm.update { it.copy(voice = it.voice.copy(engine = id, name = null)) } }, label = { Text(name) })
+        }
+    }
+    val problem = vm.engineProblem(r.voice.engine)
+    Text(problem?.let { "⛔ $it" } ?: "✅ ${vm.voiceRegistry.get(r.voice.engine).availability().status}", style = MaterialTheme.typography.bodySmall,
+        color = if (problem != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+    Text("Estilo de narración", style = MaterialTheme.typography.labelMedium)
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(selected = r.voice.style == null, enabled = enabled, onClick = { vm.update { it.copy(voice = it.voice.copy(style = null)) } }, label = { Text("Automático") })
+        com.viralstudio.ai.voice.NarrationDirector.Style.values().forEach { st ->
+            FilterChip(selected = r.voice.style == st.id, enabled = enabled, onClick = { vm.update { it.copy(voice = it.voice.copy(style = st.id)) } }, label = { Text(st.label) })
+        }
+    }
+    val caps = vm.voiceRegistry.get(r.voice.engine).capabilities
+    if (caps.expressiveness) {
+        Text("Expresividad: ${"%.2f".format(r.voice.expressiveness)} (0,5 = normal)", style = MaterialTheme.typography.bodySmall)
+        Slider(r.voice.expressiveness, onValueChange = { v -> vm.update { it.copy(voice = it.voice.copy(expressiveness = (v * 20).toInt() / 20f)) } }, valueRange = 0f..1f, enabled = enabled)
+    }
+    if (r.voice.engine != "android") {
+        Text("La voz de cada estilo se elige y se escucha en la pestaña Voz.", style = MaterialTheme.typography.bodySmall)
+        if (caps.rate) {
+            Text("Ritmo: ${"%.2f".format(r.voice.rate)}×", style = MaterialTheme.typography.bodySmall)
+            Slider(r.voice.rate, onValueChange = { v -> vm.update { it.copy(voice = it.voice.copy(rate = (v * 20).toInt() / 20f)) } }, valueRange = 0.8f..1.25f, enabled = enabled)
+        }
+        return
+    }
+    Text("Voz del sistema", style = MaterialTheme.typography.labelMedium)
     Text(status, style = MaterialTheme.typography.bodySmall)
     ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it && enabled }) {
         val label = voices.firstOrNull { it.name == r.voice.name }?.label ?: "Predeterminada (la mejor voz latinoamericana sin conexión)"
@@ -372,7 +407,13 @@ private fun ScriptPreviewScreen(p: FactoryViewModel.ScriptPreview, vm: FactoryVi
             color = if (p.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
         if (p.summary.isNotBlank()) Text(p.summary, style = MaterialTheme.typography.bodySmall)
         Button(onClick = { vm.copyText("Auditoría del guion", p.audit) }, modifier = Modifier.fillMaxWidth()) { Text("Copiar auditoría completa") }
-        if (p.ok && p.projectPath != null) OutlinedButton(onClick = vm::renderPreview, modifier = Modifier.fillMaxWidth()) { Text("Renderizar este guion como video") }
+        if (p.ok && p.projectPath != null) {
+            val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::importNarration) }
+            OutlinedButton(onClick = vm::renderPreview, modifier = Modifier.fillMaxWidth()) {
+                Text(if (p.importedSeconds != null) "Renderizar con la narración importada (%.1f s)".format(p.importedSeconds) else "Renderizar este guion como video")
+            }
+            OutlinedButton(onClick = { importer.launch(arrayOf("audio/*")) }, modifier = Modifier.fillMaxWidth()) { Text("Importar mi narración para este guion (WAV, MP3, M4A)") }
+        }
         p.errors.forEach { Text("Error: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         if (p.scenes.isNotEmpty()) Text("Escenas compiladas (${p.scenes.size})", fontWeight = FontWeight.Bold)
         p.scenes.forEach { sc -> Card(Modifier.fillMaxWidth()) { Text(sc, Modifier.padding(10.dp), style = MaterialTheme.typography.bodySmall) } }

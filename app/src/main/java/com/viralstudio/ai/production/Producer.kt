@@ -17,7 +17,6 @@ import com.viralstudio.ai.export.ProjectSource
 import com.viralstudio.ai.render.ProjectAssets
 import com.viralstudio.ai.render2d.CaptionedSource
 import com.viralstudio.ai.render2d.NarrativeSource
-import com.viralstudio.ai.voice.SystemTts
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -57,6 +56,8 @@ class PreparedVideo(
     val source: FrameSource, val audio: Pcm?, val name: String, val notes: List<String>,
     /** Tiempo real de síntesis de voz (ms) y segundos de audio narrado: para el diagnóstico. */
     val ttsMs: Long = 0, val speechSeconds: Float = 0f,
+    /** Informe de la voz (motor, modelo, tiempos, memoria, formato) para el diagnóstico. */
+    val voiceReport: String = "",
 )
 
 /**
@@ -66,6 +67,7 @@ class PreparedVideo(
  */
 class Producer(private val context: Context, private val cacheDir: File) {
     private var ttsMs = 0L
+    private var voiceReport = ""
 
     fun prepare(order: ProductionOrder, item: OrderItem, index: Int, phase: (String) -> Unit): PreparedVideo = when (item.kind) {
         "narrativo" -> prepareNarrative(order, item, index, phase)
@@ -86,7 +88,7 @@ class Producer(private val context: Context, private val cacheDir: File) {
         val errors = NarrativeCatalog.validate(project)
         if (errors.isNotEmpty()) throw ExportException("Proyecto no válido: ${errors.take(5).joinToString("; ")}")
         val notes = ArrayList<String>()
-        val spoken: List<SpokenScene?> = if (order.withVoice) narrate(project, index, phase, notes) else {
+        val spoken: List<SpokenScene?> = if (order.withVoice) narrate(project.scenes.map { it.narration }, "narrativo", project.genre, project.id, order.voice, phase, notes) else {
             notes += "Sin voz: duraciones estimadas por sílabas, subtítulos con tiempos aproximados."
             project.scenes.map { null }
         }
@@ -95,7 +97,7 @@ class Producer(private val context: Context, private val cacheDir: File) {
         phase("Mezclando audio")
         val audio = if (order.withVoice || order.music) NarrativeAudio.mix(project, timeline, spoken, music = order.music) else null
         val id = project.id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
-        return PreparedVideo(NarrativeSource(timeline), audio, "ViralStudio_${id}_${index + 1}", notes, ttsMs, speech(spoken))
+        return PreparedVideo(NarrativeSource(timeline), audio, "ViralStudio_${id}_${index + 1}", notes, ttsMs, speech(spoken), voiceReport)
     }
 
     /** Proyecto 3D (anatomía): voz → duraciones → evaluador v2 + subtítulos médicos + audio. */
@@ -107,7 +109,7 @@ class Producer(private val context: Context, private val cacheDir: File) {
         }
         val notes = ArrayList<String>()
         val narrations = loaded.scenes.map { it.narration }
-        val spoken = if (order.withVoice) narrate(narrations, order.voice, index, phase, notes) else {
+        val spoken = if (order.withVoice) narrate(narrations, "medico", null, loaded.id, order.voice, phase, notes) else {
             notes += "Sin voz: duraciones del proyecto y subtítulos con tiempos estimados."
             narrations.map { null }
         }
@@ -123,37 +125,26 @@ class Producer(private val context: Context, private val cacheDir: File) {
         val audio = if (order.withVoice || order.music) MedicalPlan.mix(plan, spoken, order.music) else null
         val id = loaded.id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
         val source = CaptionedSource(ProjectSource(evaluator, pa), plan.captions)
-        return PreparedVideo(source, audio, "ViralStudio_${id}_${index + 1}", notes, ttsMs, speech(spoken))
+        return PreparedVideo(source, audio, "ViralStudio_${id}_${index + 1}", notes, ttsMs, speech(spoken), voiceReport)
     }
 
     private fun speech(spoken: List<SpokenScene?>) = spoken.sumOf { (it?.pcm?.seconds ?: 0f).toDouble() }.toFloat()
 
-    private fun narrate(project: NarrativeProject, index: Int, phase: (String) -> Unit, notes: MutableList<String>): List<SpokenScene?> =
-        narrate(project.scenes.map { it.narration }, project.voice, index, phase, notes)
-
-    private fun narrate(narrations: List<String>, voice: VoiceSpec, index: Int, phase: (String) -> Unit, notes: MutableList<String>): List<SpokenScene?> = runBlocking {
-        phase("Iniciando voz del sistema")
+    /**
+     * Voz con el motor elegido ([com.viralstudio.ai.voice.Narrator]). Si el motor no está
+     * disponible o falla, el error sube tal cual: nunca se cambia en silencio a otra voz.
+     */
+    private fun narrate(narrations: List<String>, kind: String, genre: String?, projectId: String, voice: VoiceSpec,
+                        phase: (String) -> Unit, notes: MutableList<String>): List<SpokenScene?> = runBlocking {
         val t0 = android.os.SystemClock.elapsedRealtime()
-        val tts = SystemTts.create(context)
         try {
-            val dir = File(cacheDir, "tts").apply { mkdirs() }
-            var exact = 0
-            val out = narrations.mapIndexed { i, text ->
-                if (text.isBlank()) null else {
-                    phase("Narrando escena ${i + 1}/${narrations.size}")
-                    tts.speak(text, File(dir, "v${index}_$i.wav"), voice.name, voice.locale, voice.pitch, voice.rate)
-                        .also { if (it.wordStarts != null) exact++ }
-                }
-            }
-            val spokenCount = out.count { it != null }
-            notes += "Voz: motor ${tts.engine}" + (voice.name?.let { " · $it" } ?: " · voz predeterminada en español")
-            notes += if (exact == spokenCount) "Subtítulos: tiempos por palabra informados por el motor de voz."
-            else "Subtítulos: duración real de cada frase; reparto por palabra aproximado en ${spokenCount - exact} de $spokenCount escenas (el motor no informó el tiempo de cada palabra)."
-            out
+            val r = com.viralstudio.ai.voice.Narrator(context).narrate(narrations, kind, genre, voice, projectId, File(cacheDir, "tts"), phase)
+            voiceReport = r.report.text()
+            notes += "Voz: ${r.report.engine} · ${r.report.model} · ${r.report.voice} · estilo ${r.report.style}"
+            notes += r.report.notes
+            r.spoken
         } finally {
-            tts.shutdown()
             ttsMs = android.os.SystemClock.elapsedRealtime() - t0
-            File(cacheDir, "tts").listFiles()?.forEach { it.delete() }
         }
     }
 }
