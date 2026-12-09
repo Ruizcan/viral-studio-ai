@@ -17,6 +17,7 @@ Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → si
 | Nuevo prompt (frases afirmativas) con el modelo real, 3 ideas | PC | ✅ 3/3 válidos, 6 escenas cada uno; narración en lugar de preguntas |
 | Pruebas app (regresión completa) | local | ✅ 95/95 |
 | `lintDebug` · `assembleRelease` + `verify-apk.sh` | local | ✅ 0 errores (35 avisos) · 32 643 141 bytes · OK |
+| Firma estable en CI: el run de `996d8ba` no guardaba la clave (Gradle no la creaba en `~/.android/debug.keystore` del runner: «Path Validation Error»); ahora la crea el propio workflow y Gradle firma con ella | GitHub Actions | ✅ «Cache saved with key: android-debug-keystore-v2-publish» (certificado `d9d738809bdb4531…`) |
 | **Velocidad con pantalla encendida + *wake lock* y video completo en el teléfono** | — | ⛔ **Pendiente de la prueba física del usuario** |
 
 ## Etapa 5.1 — fallo «El guion no contiene escenas utilizables»
