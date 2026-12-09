@@ -125,7 +125,9 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
       informe completo (excepción, cadena de causas, etapa, versión, commit, memoria), botón «Reiniciar la
       app» tras un fallo de inicialización, Chatterbox no se carga si Qwen sigue abierto, comprobación de
       entradas/salidas de los modelos y de las voces, APK de diagnóstico sin ofuscar y `mapping.txt` como
-      artefacto privado en CI. Pendiente: que la prueba física genere y reproduzca audio.
+      artefacto privado en CI. En el teléfono pasaron A–F; en G el proceso murió sin excepción Java →
+      añadido registro paso a paso en G y lectura del motivo de cierre de Android (y del tombstone nativo).
+      Pendiente: que la prueba física genere y reproduzca audio.
 - [ ] **Voz — etapa C en el teléfono**: prueba de 15 s (carga, velocidad, memoria, temperatura, escucha).
 - [ ] **Prueba física** de TTS, AAC, subtítulos, render médico/narrativo e IA local en el teléfono.
 

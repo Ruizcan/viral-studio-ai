@@ -163,6 +163,11 @@ falla guarda la clase, el mensaje, la traza, las causas (también `getException(
 `ExceptionInInitializerError`) y la etapa exacta. El informe se guarda antes de cada etapa, así que si la
 app se cierra durante una etapa, al volver se ve en cuál («Ver último informe»). «Copiar informe» lo copia.
 
+Dentro de G se anota cada paso (carga de cada modelo, prellenado, cada 25 tokens, codificador, cada paso del
+decodificador, vocoder) con la memoria. Si el proceso muere, al volver a abrir la app el informe muestra el
+último paso y lo que Android registró del cierre (`ApplicationExitInfo`): motivo (memoria baja, fallo
+nativo, señal…), PSS/RSS en ese momento y, en un fallo nativo, la señal y la pila del hilo que falló.
+
 Si el motor falla al inicializar una clase o una biblioteca nativa, Android no deja reintentarlo en el
 mismo proceso: la app lo detecta y muestra **Reiniciar la app**.
 

@@ -72,7 +72,7 @@ class ChatterboxEngine private constructor(
         val hit = tokens.size >= maxTokens(p)
         if (tokens.isEmpty()) throw IllegalStateException("El modelo no generó voz para «${text.take(40)}»")
         progress("Decodificando ${tokens.size} tokens de voz…")
-        val wav = decode(tokens, v, p, cancelled)
+        val wav = decode(tokens, v, p, cancelled, progress)
         val t2 = System.nanoTime()
         return Result(wav, manifest.sampleRate, tokens.size, ids.size, (t1 - t0) / 1e9, (t2 - t1) / 1e9, hit)
     }
@@ -110,7 +110,9 @@ class ChatterboxEngine private constructor(
         try {
             for (step in 0 until max) {
                 if (cancelled()) throw Cancelled()
+                if (step == 0) progress("modelo de lenguaje: prellenado de $seq posiciones")
                 val res = lm.run(past + ("inputs_embeds" to input!!))
+                if (step == 0) progress("modelo de lenguaje: prellenado listo, generando tokens")
                 input.close(); input = null
                 if (prev == null) past.values.forEach { it.close() } else prev.close()
                 prev = res
@@ -134,7 +136,8 @@ class ChatterboxEngine private constructor(
         return out.toIntArray()
     }
 
-    private fun decode(tokens: IntArray, v: CbVoice, p: Params, cancelled: () -> Boolean): FloatArray {
+    private fun decode(tokens: IntArray, v: CbVoice, p: Params, cancelled: () -> Boolean, progress: (String) -> Unit): FloatArray {
+        progress("codificador s3gen (${v.promptTokens.size} + ${tokens.size} tokens)")
         val all = LongArray(v.promptTokens.size + tokens.size)
         System.arraycopy(v.promptTokens, 0, all, 0, v.promptTokens.size)
         for (i in tokens.indices) all[v.promptTokens.size + i] = tokens[i].toLong()
@@ -167,6 +170,7 @@ class ChatterboxEngine private constructor(
             val x2 = FloatArray(2 * n)
             for (k in 0 until steps) {
                 if (cancelled()) throw Cancelled()
+                progress("decodificador: paso ${k + 1} de $steps ($m tramas)")
                 System.arraycopy(x, 0, x2, 0, n); System.arraycopy(x, 0, x2, n, n)
                 OnnxTensor.createTensor(env, FloatBuffer.wrap(x2), shape3).use { xT ->
                     OnnxTensor.createTensor(env, FloatBuffer.wrap(floatArrayOf(ts[k], ts[k])), longArrayOf(2)).use { tT ->
@@ -184,6 +188,7 @@ class ChatterboxEngine private constructor(
         val m2 = m - skip
         val feat = FloatArray(bins * m2)
         for (c in 0 until bins) System.arraycopy(x, c * m + skip, feat, c * m2, m2)
+        progress("vocoder HiFT ($m2 tramas)")
         val wav = OnnxTensor.createTensor(env, FloatBuffer.wrap(feat), longArrayOf(1, bins.toLong(), m2.toLong())).use { fT ->
             vocoder.run(mapOf("speech_feat" to fT)).use { r -> floats(r.get("waveform").get() as OnnxTensor) }
         }
@@ -230,7 +235,7 @@ class ChatterboxEngine private constructor(
         }
 
         /** Carga el paquete de [dir]. Lanza IllegalStateException con el motivo si no se puede. */
-        fun load(dir: File, threads: Int): ChatterboxEngine {
+        fun load(dir: File, threads: Int, trace: (String) -> Unit = {}): ChatterboxEngine {
             val problems = CbPackage.problems(dir)
             check(problems.isEmpty()) { problems.joinToString("; ") }
             val t0 = System.nanoTime()
@@ -242,7 +247,7 @@ class ChatterboxEngine private constructor(
             }
             val opened = ArrayList<AutoCloseable>()
             try {
-                fun s(name: String) = env.createSession(File(dir, name).path, opts).also { opened += it }
+                fun s(name: String): OrtSession { trace("cargando $name"); return env.createSession(File(dir, name).path, opts).also { opened += it } }
                 val lm = s("t3_lm_int8.onnx").also { checkIo("t3_lm_int8.onnx", it) }
                 val enc = s("s3gen_encoder_int8.onnx").also { checkIo("s3gen_encoder_int8.onnx", it) }
                 val est = s("s3gen_estimator_int8.onnx").also { checkIo("s3gen_estimator_int8.onnx", it) }

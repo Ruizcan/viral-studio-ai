@@ -17,7 +17,11 @@ después «k6.f».
 | Regresión completa app + `narrative-jvm` | local | ✅ 128/128 |
 | `lintDebug` · `assembleRelease` · `assembleDiagnostic` + `verify-apk.sh` | local | ✅ release 69 396 795 bytes · diagnóstico sin ofuscar 117 183 607 bytes · mismo `applicationId`, `versionCode` y certificado (se instala encima sin perder datos) |
 | Motor Kotlin con el tokenizador nuevo y el paquete de CI, frase de prueba de la app | PC, 4 hilos | ✅ es_m1 6,6 s de audio · es_mx_f1 7,2 s · Whisper transcribe la frase completa en las dos |
-| **Carga, síntesis y reproducción en el 2303ERA42L** | — | ⛔ **Pendiente: «Prueba por etapas» en la pestaña Voz** |
+| Prueba por etapas en el 2303ERA42L (commit d8990e7) | teléfono | ✅ A bibliotecas 0,01 s · B ORT 1.32.0 · C 9 archivos íntegros 1,5 s · D tokenizador 37 ids idénticos · E 4 modelos 8,9 s · F 2 voces · ❌ **G: el proceso murió sin excepción Java** (fallo nativo o cierre por el sistema, sin dato de cuál) |
+| Memoria nativa de ORT con el paquete (PC, 6 hilos, Python ORT 1.32) | PC | pico ≈ 1,44 GB (4 sesiones ≈ 1,0 GB + caché KV + decodificador); sin arena 1,44 GB; sin preempaquetado 1,42 GB (sin mejora demostrable) · JVM+ORT con el motor Kotlin: 1,8 GB |
+| Lectura del motivo de cierre (ApplicationExitInfo) y del tombstone nativo: `TombstoneTest` | local | ✅ 2/2 |
+| Regresión completa app + `narrative-jvm` | local | ✅ 130/130 · lint, release y diagnóstico verificados |
+| **Síntesis y reproducción en el 2303ERA42L** | — | ⛔ **Pendiente: repetir «Prueba por etapas» con la nueva APK para saber por qué murió el proceso** |
 
 ## Fase 1 en el teléfono (informado por el usuario, 2303ERA42L)
 ✅ Exportación 1080×1920 · 30 FPS · 12 s · 360/360 frames verificados · render 52,6 s ·

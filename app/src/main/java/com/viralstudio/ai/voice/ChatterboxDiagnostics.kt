@@ -47,18 +47,31 @@ class ChatterboxDiagnostics(private val context: Context, private val provider: 
         reportFile.writeText((lines + listOfNotNull(extra)).joinToString("\n") + "\n")
     }
 
+    private var current: String? = null
+    private var currentT0 = 0L
+
+    /** Anota en disco el paso concreto dentro de la etapa en curso (si el proceso muere, queda el último). */
+    private fun pulse(step: String) {
+        val c = current ?: return
+        save("$c\n      último paso: $step · %.1f s desde el inicio de la etapa · %s".format((SystemClock.elapsedRealtime() - currentT0) / 1000.0, mem()))
+    }
+
     private fun <T> stage(id: String, name: String, needsPrevious: Boolean = true, block: () -> T): T? {
         if (failed && needsPrevious) { lines += "[$id] $name: OMITIDA (falló una etapa anterior)"; save(); return null }
-        save("[$id] $name: EN CURSO… (si la app se cierra aquí, el fallo es nativo en esta etapa)")
+        current = "[$id] $name: EN CURSO… (si la app se cierra aquí, el fallo es nativo en esta etapa)"
+        save(current)
         val before = mem()
         val t0 = SystemClock.elapsedRealtime()
+        currentT0 = t0
         return try {
             val r = block()
             lines += "[$id] $name: OK en %.2f s · antes: %s · después: %s".format((SystemClock.elapsedRealtime() - t0) / 1000.0, before, mem()) +
                 ((r as? String)?.let { "\n      $it" } ?: "")
+            current = null
             save(); r
         } catch (e: Throwable) {
             failed = true
+            current = null
             ChatterboxProvider.record(e)
             val full = ErrorReport.full(e)
             if (firstError == null) firstError = "Etapa $id ($name):\n$full"
@@ -78,6 +91,7 @@ class ChatterboxDiagnostics(private val context: Context, private val provider: 
         lines += "Qwen cargado ahora: ${LocalLlm.OPEN.get()} · hilos para Chatterbox: ${provider.threads()} · pasos: ${provider.flowSteps}"
         ChatterboxProvider.processFatal?.let { lines += "AVISO: este proceso ya tuvo un fallo de inicialización ($it). Reinicia la app para una prueba limpia." }
         lines += "Memoria inicial: ${mem()}"
+        previousRun()?.let { lines += ""; lines += "--- Prueba anterior (interrumpida) ---"; lines += it; lines += "" }
         lines += ""
         save()
 
@@ -141,8 +155,9 @@ class ChatterboxDiagnostics(private val context: Context, private val provider: 
         stage("G", "Cargar el motor completo y sintetizar (sin Internet)") {
             val m = manifest!!
             val voice = voiceId?.takeIf { v -> m.voices.any { it.id == v } } ?: m.voices.first().id
-            ChatterboxEngine.load(dir, provider.threads()).use { e ->
-                val r = e.synthesize(text, voice, ChatterboxEngine.Params(flowSteps = provider.flowSteps, seed = 1, maxSeconds = (text.length / 9f + 2.5f).coerceIn(4f, 40f))) { onStage("G · $it") }
+            ChatterboxEngine.load(dir, provider.threads()) { pulse(it); onStage("G · $it") }.use { e ->
+                pulse("motor cargado en %.1f s".format(e.loadSeconds))
+                val r = e.synthesize(text, voice, ChatterboxEngine.Params(flowSteps = provider.flowSteps, seed = 1, maxSeconds = (text.length / 9f + 2.5f).coerceIn(4f, 40f))) { pulse(it); onStage("G · $it") }
                 check(!r.hitLimit) { "La frase superó la duración esperada (posible repetición)" }
                 pcm = Pcm(r.sampleRate, r.samples)
                 val secs = r.samples.size.toDouble() / r.sampleRate
@@ -165,6 +180,66 @@ class ChatterboxDiagnostics(private val context: Context, private val provider: 
         firstError?.let { lines += ""; lines += "--- PRIMER ERROR (traza completa) ---"; lines += it }
         save()
         return Result(!failed, lines.joinToString("\n"), wav)
+    }
+
+    /**
+     * Si la última prueba quedó a medias (el proceso murió), devuelve en qué etapa y paso iba y lo que
+     * Android registró al terminar el proceso (motivo, memoria y, si fue un fallo nativo, la pila).
+     */
+    fun previousRun(): String? {
+        if (!reportFile.isFile) return null
+        val text = reportFile.readText()
+        if ("EN CURSO" !in text) return null
+        val at = text.lines().dropWhile { "EN CURSO" !in it }.take(2).joinToString("\n")
+        return "Se cortó en:\n$at\n" + exitHistory(reportFile.lastModified() - 5_000)
+    }
+
+    /** Informe guardado, con el motivo de cierre si la prueba se interrumpió. */
+    fun savedReport(): String? {
+        if (!reportFile.isFile) return null
+        val text = reportFile.readText()
+        return if ("EN CURSO" in text) text.trimEnd() + "\n\n--- Cómo terminó el proceso (registro de Android) ---\n" + exitHistory(reportFile.lastModified() - 5_000) else text
+    }
+
+    /** Motivos de cierre que Android guardó para esta app desde [since] (ms epoch). Android 11+. */
+    fun exitHistory(since: Long): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return "Android ${Build.VERSION.RELEASE} no guarda el motivo de cierre de las apps."
+        val all = runCatching { am.getHistoricalProcessExitReasons(context.packageName, 0, 8) }.getOrElse { return "No se pudo leer el registro de cierres: ${ErrorReport.short(it)}" }
+        val list = all.filter { it.timestamp >= since }
+        if (list.isEmpty()) return "Android no registró ningún cierre de la app después de esa prueba."
+        val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+        return list.joinToString("\n\n") { x ->
+            val head = "${fmt.format(Date(x.timestamp))} · proceso ${x.processName} · motivo: ${reasonName(x.reason)} · estado ${x.status} · " +
+                "importancia ${x.importance} · PSS ${x.pss shr 10} MB · RSS ${x.rss shr 10} MB" + (x.description?.let { " · «$it»" } ?: "")
+            val trace = when (x.reason) {
+                android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> runCatching {
+                    x.traceInputStream?.use { s -> s.readBytes() }?.let { Tombstone.summarize(it) ?: "(tombstone de ${it.size} bytes sin formato reconocible)" }
+                }.getOrNull()
+                android.app.ApplicationExitInfo.REASON_ANR -> runCatching {
+                    x.traceInputStream?.bufferedReader()?.use { r -> r.lineSequence().take(80).joinToString("\n") }
+                }.getOrNull()
+                else -> null
+            }
+            head + (trace?.let { "\n$it" } ?: "")
+        }
+    }
+
+    private fun reasonName(r: Int): String = when (r) {
+        android.app.ApplicationExitInfo.REASON_LOW_MEMORY -> "MEMORIA BAJA (Android cerró la app para liberar RAM)"
+        android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "FALLO NATIVO (código C/C++)"
+        android.app.ApplicationExitInfo.REASON_CRASH -> "excepción Java no capturada"
+        android.app.ApplicationExitInfo.REASON_ANR -> "la app dejó de responder (ANR)"
+        android.app.ApplicationExitInfo.REASON_SIGNALED -> "terminada por una señal del sistema"
+        android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "uso excesivo de recursos"
+        android.app.ApplicationExitInfo.REASON_USER_REQUESTED -> "cerrada por el usuario o por «Reiniciar la app»"
+        android.app.ApplicationExitInfo.REASON_USER_STOPPED -> "forzada a detenerse por el usuario"
+        android.app.ApplicationExitInfo.REASON_EXIT_SELF -> "la app se cerró a sí misma"
+        android.app.ApplicationExitInfo.REASON_FREEZER -> "congelada por el sistema"
+        android.app.ApplicationExitInfo.REASON_OTHER -> "otro motivo del sistema"
+        android.app.ApplicationExitInfo.REASON_PERMISSION_CHANGE -> "cambio de permisos"
+        android.app.ApplicationExitInfo.REASON_DEPENDENCY_DIED -> "murió un proceso del que dependía"
+        android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "fallo de inicialización"
+        else -> "desconocido ($r)"
     }
 
     /** Marca el resultado de la reproducción (etapa I, la hace la pantalla). */

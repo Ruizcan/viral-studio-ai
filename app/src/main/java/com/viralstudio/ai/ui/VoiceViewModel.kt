@@ -286,7 +286,9 @@ class VoiceViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun showStageReport() { _cbReport.value = cbDiag.reportFile.takeIf { it.isFile }?.readText() ?: "Todavía no se ha hecho ninguna prueba por etapas." }
+    fun showStageReport() {
+        viewModelScope.launch(Dispatchers.IO) { _cbReport.value = cbDiag.savedReport() ?: "Todavía no se ha hecho ninguna prueba por etapas." }
+    }
     fun closeStageReport() { _cbReport.value = null }
     fun copyStageReport() {
         val t = _cbReport.value ?: return
