@@ -90,12 +90,17 @@ descarga `ViralStudioAI-release.apk`. Cada `push` actualiza esta pre-release.
 **Opción B — artefacto de Actions:** [Actions → Android build](https://github.com/Ruizcan/viral-studio-ai/actions/workflows/android-build.yml),
 ejecución más reciente → artefacto `viral-studio-ai-apk` (ZIP con las dos APK y `SHA256SUMS.txt`).
 
-- `ViralStudioAI-release.apk` (≈2,5 MB, R8): la recomendada. Id `com.viralstudio.ai`.
+- `ViralStudioAI-release.apk` (≈32 MB con el motor de IA, R8): la recomendada. Id `com.viralstudio.ai`.
 - `ViralStudioAI-debug.apk` (≈60 MB, depurable). Id `com.viralstudio.ai.debug`; convive con la anterior.
 
 Firma: clave de desarrollo generada en CI y conservada en la caché de GitHub Actions (no en el
-repositorio), para poder actualizar sin desinstalar. Si la caché expira (7 días sin uso) se
-genera otra clave y habrá que desinstalar una vez. No es una firma válida para Google Play.
+repositorio), para poder actualizar sin desinstalar. Hasta el 2026-12-09 la caché se compartía
+con la ejecución de la PR y casi nunca se conservaba: cada APK salía con una clave distinta
+(«No se instaló la app debido a un conflicto con un paquete»). Ahora sólo la usan las
+ejecuciones que publican. Si aun así cambia (p. ej. la caché expira tras 7 días sin uso), las
+notas de `apk-dev` lo dicen y hay que desinstalar una vez. Para una clave permanente: guarda un
+keystore en base64 en el secreto cifrado de Actions `ANDROID_DEV_KEYSTORE_B64` (nunca en el
+repositorio). No es una firma válida para Google Play.
 
 Requisitos: Android 10+ (API 29) con OpenGL ES 3.0; `targetSdk` 35 (Android 15).
 

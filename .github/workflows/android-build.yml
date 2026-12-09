@@ -38,13 +38,25 @@ jobs:
       - name: Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      # La clave de firma de depuración se conserva entre ejecuciones (caché de GitHub, no el
-      # repositorio) para que cada APK nueva se instale encima de la anterior sin desinstalar.
+      # Clave de firma de desarrollo estable entre compilaciones, para que cada APK nueva se
+      # instale encima de la anterior. Nunca está en el repositorio:
+      #  1. Si existe el secreto cifrado ANDROID_DEV_KEYSTORE_B64 (keystore en base64), se usa.
+      #  2. Si no, la caché de Actions, SÓLO en las ejecuciones que publican (push/manual) y con
+      #     su propia clave: antes la compartían con la ejecución de la PR, que corría a la vez;
+      #     las dos cachés no se ven entre sí y la de push nunca llegaba a guardarse (cada APK
+      #     salía firmada con una clave nueva → «conflicto con un paquete» al instalar).
       - name: Clave de firma de desarrollo (caché)
+        if: github.event_name != 'pull_request'
         uses: actions/cache@v5
         with:
           path: ~/.android/debug.keystore
-          key: android-debug-keystore-v1
+          key: android-debug-keystore-v2-publish
+
+      - name: Clave de firma de desarrollo (secreto, si existe)
+        env:
+          KS: ${{ secrets.ANDROID_DEV_KEYSTORE_B64 }}
+        if: env.KS != ''
+        run: mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore
 
       - name: Validar shaders GLSL ES 3.00
         run: bash scripts/validate-shaders.sh
@@ -171,8 +183,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # ¿Cambió la firma respecto de la APK publicada antes? Si cambió, Android no la instala
+          # encima («conflicto con un paquete»): se avisa en las notas en vez de ocultarlo.
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
+          BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
+          cert() { "$BT/apksigner" verify --print-certs "$1" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1; }
+          NEW=$(cert dist/ViralStudioAI-release.apk)
+          OLD=""
+          mkdir -p prev && gh release download apk-dev -p ViralStudioAI-release.apk -D prev 2>/dev/null && OLD=$(cert prev/ViralStudioAI-release.apk) || true
+          NOTE="Certificado de firma (SHA-256): ${NEW}."
+          if [ -n "$OLD" ] && [ "$OLD" != "$NEW" ]; then
+            NOTE="$NOTE ⚠️ La firma CAMBIÓ respecto de la compilación anterior (${OLD:0:16}…): desinstala la versión instalada antes de instalar esta (se borran sus datos, incluido el modelo importado)."
+            echo "::warning::La firma de la APK cambió respecto de apk-dev anterior."
+          fi
           gh release delete apk-dev --cleanup-tag --yes || true
           gh release create apk-dev dist/ViralStudioAI-release.apk dist/ViralStudioAI-debug.apk dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" --prerelease \
             --title "Viral Studio AI — compilación de desarrollo (${GITHUB_REF_NAME}, ${GITHUB_SHA::7})" \
-            --notes "APK generada automáticamente por GitHub Actions (run ${GITHUB_RUN_ID}). Instala ViralStudioAI-release.apk. Firmada con clave de desarrollo: no apta para Google Play."
+            --notes "APK generada automáticamente por GitHub Actions (run ${GITHUB_RUN_ID}). Instala ViralStudioAI-release.apk. Firmada con clave de desarrollo: no apta para Google Play. ${NOTE}"
