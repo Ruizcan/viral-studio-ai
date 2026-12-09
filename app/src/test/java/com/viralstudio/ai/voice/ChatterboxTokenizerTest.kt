@@ -31,6 +31,19 @@ class ChatterboxTokenizerTest {
             val expected = o["ids"]!!.jsonArray.map { it.jsonPrimitive.int }
             assertEquals("ids de «$text»", expected, tok.encode(text, "es").toList())
         }
+        // La autocomprobación que se ejecuta en el teléfono debe pasar con el archivo original.
+        assertEquals(null, tok.selfTest())
+    }
+
+    @Test
+    fun noRegexFlagsUnsupportedOnAndroid() {
+        // Android no admite Pattern.UNICODE_CHARACTER_CLASS (fallo real en el 2303ERA42L): el motor
+        // Chatterbox no debe usar expresiones regulares con flags de la JVM.
+        val dir = java.io.File("src/main/java/com/viralstudio/ai/voice/chatterbox")
+        val src = dir.listFiles()!!.filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
+        assertTrue(src.isNotEmpty())
+        assertTrue("UNICODE_CHARACTER_CLASS" !in src.replace("`Pattern.UNICODE_CHARACTER_CLASS`", ""))
+        assertTrue("Pattern.compile" !in src)
     }
 
     @Test

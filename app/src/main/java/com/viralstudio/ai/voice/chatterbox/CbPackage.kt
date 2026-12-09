@@ -116,6 +116,19 @@ class CbVoice(
     val promptFeat: FloatArray, val featFrames: Int, val melBins: Int,
     val embedding: FloatArray,
 ) {
+    /** Problemas de forma de los tensores de la voz frente al modelo (vacío = correcta). */
+    fun problems(modelDim: Int): List<String> {
+        val out = ArrayList<String>()
+        if (dim != modelDim) out += "dimensión $dim ≠ $modelDim del modelo"
+        if (cond.size != condRows * dim || condRows != 33) out += "condicionamiento de $condRows filas (se esperan 33)"
+        if (promptTokens.isEmpty() || promptTokens.any { it !in 0L..6560L }) out += "tokens de referencia fuera de rango"
+        if (melBins != 80 || promptFeat.size != featFrames * melBins) out += "mel de referencia ${featFrames}×$melBins (se esperan ×80)"
+        if (kotlin.math.abs(featFrames - 2 * promptTokens.size) > 2) out += "mel ($featFrames) no corresponde a 2× tokens (${promptTokens.size})"
+        if (embedding.size != 192) out += "x-vector de ${embedding.size} valores (se esperan 192)"
+        if ((cond.asSequence() + promptFeat.asSequence() + embedding.asSequence()).any { !it.isFinite() }) out += "valores no finitos"
+        return out
+    }
+
     companion object {
         fun read(file: File): CbVoice {
             val bytes = file.readBytes()

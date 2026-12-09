@@ -16,6 +16,9 @@ android {
         versionCode = 3
         versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Commit de la compilación (en CI) para el diagnóstico: permite elegir el mapping.txt correcto.
+        buildConfigField("String", "GIT_SHA", "\"${System.getenv("GITHUB_SHA")?.take(10) ?: "local"}\"")
+        buildConfigField("boolean", "MINIFIED", "false")
     }
 
     signingConfigs {
@@ -37,6 +40,17 @@ android {
             // Firmado con la clave de depuración local para obtener una APK instalable
             // sin almacenar secretos en el repositorio. NO apta para Google Play.
             signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("boolean", "MINIFIED", "true")
+        }
+        // Diagnóstico: igual que release (mismo applicationId y firma: se instala ENCIMA sin perder
+        // modelos ni proyectos) pero sin R8, para descartar fallos causados por la ofuscación.
+        create("diagnostic") {
+            initWith(getByName("release"))
+            isMinifyEnabled = false
+            isShrinkResources = false
+            versionNameSuffix = "-sin-ofuscar"
+            matchingFallbacks += "release"
+            buildConfigField("boolean", "MINIFIED", "false")
         }
     }
 

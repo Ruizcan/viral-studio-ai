@@ -214,6 +214,21 @@ class ChatterboxEngine private constructor(
         const val CFG_RATE = 0.7f
         private val pastNames = (0 until LAYERS).flatMap { listOf("past.$it.key", "past.$it.value") }
 
+        /** Entradas y salidas que este motor usa de cada grafo del paquete (formato 1). */
+        val EXPECTED_IO: Map<String, Pair<List<String>, List<String>>> = mapOf(
+            "t3_lm_int8.onnx" to (listOf("inputs_embeds") + pastNames to listOf("logits") + pastNames.map { it.replace("past.", "present.") }),
+            "s3gen_encoder_int8.onnx" to (listOf("speech_tokens", "speaker_embeddings", "speaker_features") to listOf("mu", "spks", "cond")),
+            "s3gen_estimator_int8.onnx" to (listOf("x", "mask", "mu", "t", "spks", "cond") to listOf("dphi")),
+            "hift.onnx" to (listOf("speech_feat") to listOf("waveform")),
+        )
+
+        /** Comprueba que el grafo exportado tiene las entradas/salidas que usa el motor. */
+        fun checkIo(file: String, s: OrtSession) {
+            val (ins, outs) = EXPECTED_IO.getValue(file)
+            val missIn = ins - s.inputNames; val missOut = outs - s.outputNames
+            check(missIn.isEmpty() && missOut.isEmpty()) { "$file no es compatible con este motor: faltan entradas $missIn / salidas $missOut" }
+        }
+
         /** Carga el paquete de [dir]. Lanza IllegalStateException con el motivo si no se puede. */
         fun load(dir: File, threads: Int): ChatterboxEngine {
             val problems = CbPackage.problems(dir)
@@ -228,10 +243,10 @@ class ChatterboxEngine private constructor(
             val opened = ArrayList<AutoCloseable>()
             try {
                 fun s(name: String) = env.createSession(File(dir, name).path, opts).also { opened += it }
-                val lm = s("t3_lm_int8.onnx")
-                val enc = s("s3gen_encoder_int8.onnx")
-                val est = s("s3gen_estimator_int8.onnx")
-                val voc = s("hift.onnx")
+                val lm = s("t3_lm_int8.onnx").also { checkIo("t3_lm_int8.onnx", it) }
+                val enc = s("s3gen_encoder_int8.onnx").also { checkIo("s3gen_encoder_int8.onnx", it) }
+                val est = s("s3gen_estimator_int8.onnx").also { checkIo("s3gen_estimator_int8.onnx", it) }
+                val voc = s("hift.onnx").also { checkIo("hift.onnx", it) }
                 val tables = CbTables(File(dir, "tables.f16"), manifest)
                 val tok = CbTokenizer(File(dir, "tokenizer.json").readText())
                 return ChatterboxEngine(dir, manifest, tok, tables, env, lm, enc, est, voc, (System.nanoTime() - t0) / 1e9, threads)

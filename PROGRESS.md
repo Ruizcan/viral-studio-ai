@@ -119,6 +119,13 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
       oficiales `es-mx-latam` a ONNX + int8 (`tools/chatterbox-export`), paquete importable de ≈ 810 MB
       con SHA-256, motor Kotlin + ONNX Runtime (`voice/chatterbox`), tokenizador idéntico al original,
       importación y calidad (10/6 pasos) en la pestaña Voz. Probado en PC con `tools/voice-probe`.
+- [x] **Chatterbox en el teléfono — corrección del primer fallo físico** («ExceptionInInitializerError» /
+      «k6.f»). Retrace: `k6.f` = `CbTokenizer`, cuyo regex usaba `UNICODE_CHARACTER_CLASS`, no admitido en
+      Android. Tokenizador reescrito sin regex (mismos ids), «Prueba por etapas» A–I en la pestaña Voz con
+      informe completo (excepción, cadena de causas, etapa, versión, commit, memoria), botón «Reiniciar la
+      app» tras un fallo de inicialización, Chatterbox no se carga si Qwen sigue abierto, comprobación de
+      entradas/salidas de los modelos y de las voces, APK de diagnóstico sin ofuscar y `mapping.txt` como
+      artefacto privado en CI. Pendiente: que la prueba física genere y reproduzca audio.
 - [ ] **Voz — etapa C en el teléfono**: prueba de 15 s (carga, velocidad, memoria, temperatura, escucha).
 - [ ] **Prueba física** de TTS, AAC, subtítulos, render médico/narrativo e IA local en el teléfono.
 

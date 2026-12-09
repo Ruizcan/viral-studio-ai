@@ -167,10 +167,10 @@ class VoiceViewModel(app: Application) : AndroidViewModel(app) {
                 play(_takes.value.first())
             } catch (e: VoiceException) {
                 _message.value = e.message
-                log("ERROR (${e.kind}): ${e.message}")
+                log("ERROR (${e.kind}): ${e.message}" + (e.cause?.let { "\n" + com.viralstudio.ai.voice.ErrorReport.full(it) } ?: ""))
             } catch (e: Throwable) {
-                _message.value = "La prueba falló: ${e.message ?: e.javaClass.simpleName}"
-                log("ERROR: ${e.message ?: e}")
+                _message.value = "La prueba falló: ${com.viralstudio.ai.voice.ErrorReport.short(e)}"
+                log("ERROR: ${com.viralstudio.ai.voice.ErrorReport.full(e)}")
             } finally {
                 mem.close()
                 if (wl.isHeld) wl.release()
@@ -242,6 +242,66 @@ class VoiceViewModel(app: Application) : AndroidViewModel(app) {
     fun uninstallChatterbox() { chatterbox.uninstall(); _message.value = "Paquete Chatterbox borrado."; bump() }
     fun setChatterboxSteps(n: Int) { chatterbox.flowSteps = n; bump() }
 
+    // ---- Prueba de Chatterbox por etapas (sin PC ni ADB)
+    private val _cbReport = MutableStateFlow<String?>(null)
+    val cbReport: StateFlow<String?> = _cbReport.asStateFlow()
+    private val cbDiag get() = com.viralstudio.ai.voice.ChatterboxDiagnostics(ctx, chatterbox)
+
+    /** Informe de una prueba anterior que quedó a medias (el proceso murió durante una etapa). */
+    fun interruptedReport(): String? = cbDiag.reportFile.takeIf { it.isFile }?.readText()?.takeIf { "EN CURSO" in it }
+
+    fun runChatterboxStages() {
+        if (job?.isActive == true) return
+        if (busyElsewhere()) { _message.value = "Espera a que termine la Fábrica o la exportación: no se cargan dos motores pesados a la vez."; return }
+        stop()
+        job = viewModelScope.launch(Dispatchers.Default) {
+            val wl = ctx.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ViralStudio:voz-etapas")
+                .apply { setReferenceCounted(false); acquire(30 * 60 * 1000L) }
+            try {
+                val d = cbDiag
+                val r = d.run(CHATTERBOX_TEST, _ui.value.voice) { _busy.value = "Prueba por etapas · $it" }
+                val wav = r.wav
+                if (wav != null) {
+                    val pcmSeconds = (wav.length() - 44) / 2f / 24000f
+                    val t = Take(System.currentTimeMillis(), "Chatterbox · prueba por etapas", wav, pcmSeconds, "Ver el informe de la prueba por etapas", "chatterbox", _ui.value.voice, _ui.value.style)
+                    _takes.value = (listOf(t) + _takes.value).take(8)
+                    val playback = runCatching {
+                        play(t)
+                        Thread.sleep(400)
+                        val p = player ?: error("el reproductor no se creó")
+                        check(p.isPlaying) { "el reproductor no está sonando" }
+                        "OK: reproduciendo %.1f s (escúchala y comprueba la calidad)".format(p.duration / 1000f)
+                    }.getOrElse { "ERROR: " + com.viralstudio.ai.voice.ErrorReport.short(it) }
+                    d.appendPlayback(playback)
+                } else d.appendPlayback("OMITIDA (no hay audio)")
+                _cbReport.value = d.reportFile.readText()
+                log("PRUEBA POR ETAPAS ${if (r.ok) "OK" else "CON ERRORES"}\n" + _cbReport.value)
+            } catch (e: Throwable) {
+                _cbReport.value = (runCatching { cbDiag.reportFile.readText() }.getOrDefault("") + "\nERROR inesperado:\n" + com.viralstudio.ai.voice.ErrorReport.full(e))
+            } finally {
+                if (wl.isHeld) wl.release()
+                System.gc()
+                _busy.value = null; bump()
+            }
+        }
+    }
+
+    fun showStageReport() { _cbReport.value = cbDiag.reportFile.takeIf { it.isFile }?.readText() ?: "Todavía no se ha hecho ninguna prueba por etapas." }
+    fun closeStageReport() { _cbReport.value = null }
+    fun copyStageReport() {
+        val t = _cbReport.value ?: return
+        ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Prueba Chatterbox", t))
+        _message.value = "Informe copiado (${t.length} caracteres)."
+    }
+
+    /** Reinicia el proceso de la app (necesario tras un fallo de inicialización estática o nativa). */
+    fun restartApp() {
+        val launch = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: return
+        val restart = android.content.Intent.makeRestartActivityTask(launch.component)
+        ctx.startActivity(restart.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        Runtime.getRuntime().exit(0)
+    }
+
     fun toggleFavorite(v: VoiceOption) {
         val e = _ui.value.engine
         val favs = prefs.favorites
@@ -289,12 +349,14 @@ class VoiceViewModel(app: Application) : AndroidViewModel(app) {
         appendLine("Motor seleccionado: ${provider().title} · voz ${_ui.value.voice ?: "predeterminada"} · estilo ${_ui.value.style}")
         appendLine("Dispositivo: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} · Android ${android.os.Build.VERSION.RELEASE} · ${DeviceState.cpu()}")
         appendLine("Estado: ${DeviceState.snapshot(ctx)}")
+        appendLine("App: ${com.viralstudio.ai.BuildConfig.VERSION_NAME} · ${com.viralstudio.ai.BuildConfig.BUILD_TYPE} · commit ${com.viralstudio.ai.BuildConfig.GIT_SHA} · ofuscada: ${if (com.viralstudio.ai.BuildConfig.MINIFIED) "sí" else "no"} · ABI ${android.os.Build.SUPPORTED_ABIS.joinToString()}")
         registry.all.forEach { p -> appendLine("- ${p.title}: ${p.availability().status}") }
         registry.gemini.diagnostics().forEach { appendLine(it) }
         appendLine("Voces predeterminadas por estilo: " + prefs.defaults.entries.joinToString(" · ") { "${it.key}=${it.value.label}" }.ifEmpty { "ninguna" })
         val c = com.viralstudio.ai.voice.VoiceCache(File(ctx.filesDir, "voice-cache"))
         appendLine("Caché de narraciones: ${c.count()} frases · ${c.sizeBytes() / 1024} KB")
         appendLine()
+        com.viralstudio.ai.voice.ChatterboxProvider.firstFailure?.let { appendLine("--- Chatterbox: PRIMER error de este proceso ---"); appendLine(it) }
         appendLine("--- Pruebas recientes ---")
         append(runCatching { logFile.readText().takeLast(12_000) }.getOrDefault("(ninguna)"))
     }.replace(Regex("AIza[0-9A-Za-z_-]{10,}"), "[clave oculta]")
@@ -312,6 +374,7 @@ class VoiceViewModel(app: Application) : AndroidViewModel(app) {
     companion object {
         const val SAMPLE_SHORT = "¿Sabías que tu cerebro sigue trabajando mientras duermes? Ordena recuerdos, limpia desechos y prepara el día siguiente."
         /** ≈ 15 s de narración: para la prueba de rendimiento de un motor local. */
+        const val CHATTERBOX_TEST = "¿Sabías que tu corazón late unas cien mil veces al día? Y nunca descansa, ni siquiera mientras duermes."
         const val SAMPLE_15S = "Esa noche, Laura escuchó un ruido en la cocina. Pensó que era el gato, pero el gato dormía a su lado. " +
             "Bajó las escaleras despacio, con el corazón acelerado. La luz del refrigerador estaba encendida... y la puerta, abierta. " +
             "Entonces vio una nota sobre la mesa, escrita con su propia letra."

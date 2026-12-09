@@ -93,16 +93,29 @@ jobs:
         run: ./gradlew --no-daemon lintDebug
 
       - name: Compilar APK debug y release
-        run: ./gradlew --no-daemon assembleDebug assembleRelease
+        run: ./gradlew --no-daemon assembleDebug assembleRelease assembleDiagnostic
 
       - name: Verificar APK (firma, Android 15, permisos, 16 KiB, R8)
         run: |
           bash scripts/verify-apk.sh app/build/outputs/apk/debug/app-debug.apk debug
           bash scripts/verify-apk.sh app/build/outputs/apk/release/app-release.apk release
+          bash scripts/verify-apk.sh app/build/outputs/apk/diagnostic/app-diagnostic.apk
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/ViralStudioAI-release.apk
           cp app/build/outputs/apk/debug/app-debug.apk dist/ViralStudioAI-debug.apk
+          cp app/build/outputs/apk/diagnostic/app-diagnostic.apk dist/ViralStudioAI-diagnostico-sin-ofuscar.apk
           sha256sum dist/*.apk | tee dist/SHA256SUMS.txt
+          mkdir -p mapping && cp app/build/outputs/mapping/release/mapping.txt "mapping/mapping-release-${GITHUB_SHA::10}.txt"
+
+      # mapping.txt de la APK release de ESTE commit (para traducir trazas ofuscadas con R8 retrace).
+      # Artefacto privado del repositorio: NO se publica en la release.
+      - name: Guardar mapping.txt (privado)
+        uses: actions/upload-artifact@v5
+        with:
+          name: mapping-release-${{ github.sha }}
+          path: mapping/
+          retention-days: 90
+          if-no-files-found: error
 
       - name: Render de verificación visual (WebGL2 headless con los shaders reales)
         run: |
@@ -212,7 +225,7 @@ jobs:
             echo "::warning::La firma de la APK cambió respecto de apk-dev anterior."
           fi
           gh release delete apk-dev --cleanup-tag --yes || true
-          gh release create apk-dev dist/ViralStudioAI-release.apk dist/ViralStudioAI-debug.apk dist/SHA256SUMS.txt \
+          gh release create apk-dev dist/ViralStudioAI-release.apk dist/ViralStudioAI-diagnostico-sin-ofuscar.apk dist/ViralStudioAI-debug.apk dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" --prerelease \
             --title "Viral Studio AI — compilación de desarrollo (${GITHUB_REF_NAME}, ${GITHUB_SHA::7})" \
-            --notes "APK generada automáticamente por GitHub Actions (run ${GITHUB_RUN_ID}). Instala ViralStudioAI-release.apk. Firmada con clave de desarrollo: no apta para Google Play. ${NOTE}"
+            --notes "APK generada automáticamente por GitHub Actions (run ${GITHUB_RUN_ID}). Instala ViralStudioAI-release.apk. ViralStudioAI-diagnostico-sin-ofuscar.apk es la misma app sin R8 (mismo identificador y firma: se instala encima sin perder modelos ni proyectos). Firmada con clave de desarrollo: no apta para Google Play. ${NOTE}"

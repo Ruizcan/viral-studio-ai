@@ -155,6 +155,26 @@ es ARM (otros núcleos int8): sólo la prueba física dirá cómo se comporta al
 **No verificado:** velocidad, memoria, temperatura y calidad en el 2303ERA42L. El teléfono es más lento que
 este PC; hasta hacer la «Prueba de 15 s» no se sabe si narrar un video tarda segundos o minutos.
 
+### Prueba por etapas (sin Internet, sin PC)
+Pestaña **Voz** → motor Chatterbox → **Prueba por etapas**. Ejecuta y anota tiempo y memoria de cada etapa:
+A bibliotecas nativas · B runtime ONNX · C manifiesto y SHA-256 · D tokenizador (autoprueba) · E los 4
+modelos y sus entradas/salidas · F voces · G síntesis real de una frase · H WAV · I reproducción. Si algo
+falla guarda la clase, el mensaje, la traza, las causas (también `getException()` de
+`ExceptionInInitializerError`) y la etapa exacta. El informe se guarda antes de cada etapa, así que si la
+app se cierra durante una etapa, al volver se ve en cuál («Ver último informe»). «Copiar informe» lo copia.
+
+Si el motor falla al inicializar una clase o una biblioteca nativa, Android no deja reintentarlo en el
+mismo proceso: la app lo detecta y muestra **Reiniciar la app**.
+
+**Fallo del 2303ERA42L (corregido en código):** `k6.f` en la APK ofuscada era `CbTokenizer`. Su expresión
+regular usaba `Pattern.UNICODE_CHARACTER_CLASS`, que Android no admite (lanza una excepción). El tokenizador
+ya no usa expresiones regulares. El paquete de 812 MB no estaba dañado y no hay que volver a descargarlo
+(la etapa C vuelve a comprobar su SHA-256).
+
+**APK de diagnóstico:** la release de desarrollo incluye `ViralStudioAI-diagnostico-sin-ofuscar.apk`, con el
+mismo nombre de paquete y la misma firma: se instala encima de la normal sin perder modelos ni proyectos.
+El `mapping.txt` de cada release se guarda como artefacto privado de la ejecución de Actions.
+
 ### Cómo instalarlo en el teléfono
 1. El paquete lo genera GitHub Actions (flujo «Paquete de voz Chatterbox LATAM»,
    `.github/workflows/voice-package.yml`) desde los pesos oficiales con revisiones fijadas, lo prueba con

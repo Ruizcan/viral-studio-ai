@@ -3,6 +3,7 @@ package com.viralstudio.ai.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -216,7 +217,36 @@ private fun ChatterboxConfig(vm: VoiceViewModel, idle: Boolean) {
                 Text("Usa «Prueba de 15 s» para medir en tu teléfono carga, velocidad, memoria y temperatura, y escucha el resultado.",
                     style = MaterialTheme.typography.labelSmall)
             }
+            if (installed || cb.manifestPresent()) {
+                Text("Prueba por etapas (sin Internet)", style = MaterialTheme.typography.labelMedium)
+                Text("Comprueba una a una: bibliotecas nativas, runtime, manifiesto y SHA-256, tokenizador, modelos, voz, síntesis, WAV y reproducción. Anota tiempo y memoria de cada etapa y guarda el error completo si algo falla.",
+                    style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = vm::runChatterboxStages, enabled = idle) { Text("Prueba por etapas") }
+                    OutlinedButton(onClick = vm::showStageReport) { Text("Ver último informe") }
+                }
+                remember(refresh) { vm.interruptedReport() }?.let {
+                    Text("La última prueba por etapas se interrumpió (la app se cerró durante una etapa). Pulsa «Ver último informe» para ver en cuál.",
+                        color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            if (com.viralstudio.ai.voice.ChatterboxProvider.processFatal != null) {
+                Text("Chatterbox falló al inicializarse en este proceso y Android no permite reintentarlo sin reiniciar la app.",
+                    color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Button(onClick = vm::restartApp) { Text("Reiniciar la app") }
+            }
         }
+    }
+    val report by vm.cbReport.collectAsState()
+    report?.let { r ->
+        AlertDialog(onDismissRequest = vm::closeStageReport,
+            confirmButton = { TextButton(onClick = vm::copyStageReport) { Text("Copiar informe") } },
+            dismissButton = { TextButton(onClick = vm::closeStageReport) { Text("Cerrar") } },
+            title = { Text("Prueba por etapas · Chatterbox") },
+            text = {
+                Text(r, Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace))
+            })
     }
     if (confirm) AlertDialog(onDismissRequest = { confirm = false },
         confirmButton = { TextButton(onClick = { confirm = false; vm.uninstallChatterbox() }) { Text("Borrar") } },

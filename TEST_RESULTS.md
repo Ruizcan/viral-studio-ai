@@ -1,7 +1,23 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-09 (voz profesional, etapas A–D; Chatterbox LATAM convertido).
+Última actualización: 2026-12-09 (corrección de Chatterbox en Android: tokenizador, prueba por etapas).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
+
+## Chatterbox en el teléfono — fallo físico y corrección
+
+Informe del usuario (2303ERA42L, Android 15): «No se pudo cargar Chatterbox: ExceptionInInitializerError» y
+después «k6.f».
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| Retrace con `mapping.txt` de la release | local | `k6.f` = `com.viralstudio.ai.voice.chatterbox.CbTokenizer` |
+| Causa | — | Su inicializador estático hacía `Pattern.compile(…, Pattern.UNICODE_CHARACTER_CLASS)`. Android no admite ese indicador, así que la clase falló al inicializarse y el segundo intento dio `NoClassDefFoundError`. Las 4 sesiones ONNX ya se habían creado: ONNX Runtime funcionaba |
+| Auditoría nativa (`readelf` NEEDED) | local | ✅ sin `libc++_shared.so` (todo enlaza libc++ estática) · ORT sólo usa libs del sistema · sin conflicto con LiteRT-LM · alineación de 16 KiB correcta |
+| Tokenizador sin regex: mismos ids que el original (7 frases + autoprueba) y prueba que prohíbe `UNICODE_CHARACTER_CLASS`/`Pattern.compile` en el motor | local | ✅ |
+| Regresión completa app + `narrative-jvm` | local | ✅ 128/128 |
+| `lintDebug` · `assembleRelease` · `assembleDiagnostic` + `verify-apk.sh` | local | ✅ release 69 396 795 bytes · diagnóstico sin ofuscar 117 183 607 bytes · mismo `applicationId`, `versionCode` y certificado (se instala encima sin perder datos) |
+| Motor Kotlin con el tokenizador nuevo y el paquete de CI, frase de prueba de la app | PC, 4 hilos | ✅ es_m1 6,6 s de audio · es_mx_f1 7,2 s · Whisper transcribe la frase completa en las dos |
+| **Carga, síntesis y reproducción en el 2303ERA42L** | — | ⛔ **Pendiente: «Prueba por etapas» en la pestaña Voz** |
 
 ## Fase 1 en el teléfono (informado por el usuario, 2303ERA42L)
 ✅ Exportación 1080×1920 · 30 FPS · 12 s · 360/360 frames verificados · render 52,6 s ·

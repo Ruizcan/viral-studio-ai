@@ -78,9 +78,13 @@ class LocalLlm private constructor(
         return if (constrained == null || constrained.trim().length < 20) run(false) else constrained
     }
 
-    override fun close() = engine.close()
+    private val closed = java.util.concurrent.atomic.AtomicBoolean(false)
+    override fun close() { if (closed.compareAndSet(false, true)) { try { engine.close() } finally { OPEN.decrementAndGet() } } }
 
     companion object {
+        /** Modelos Qwen cargados ahora en este proceso (Chatterbox no se carga mientras haya alguno). */
+        val OPEN = java.util.concurrent.atomic.AtomicInteger(0)
+
         /** Carga el modelo (puede tardar decenas de segundos). Lanza excepción si no es válido. */
         fun load(model: File, cacheDir: File, maxTokens: Int = 4096, threads: Int? = null, conditions: (() -> String)? = null): LocalLlm {
             require(model.isFile) { "No se encontró el modelo ${model.name}" }
@@ -97,6 +101,7 @@ class LocalLlm private constructor(
             try {
                 engine = Engine(EngineConfig(model.absolutePath, Backend.CPU(threads?.takeIf { it > 0 }), null, null, maxTokens, null, cacheDir.absolutePath))
                 engine.initialize()
+                OPEN.incrementAndGet()
                 return LocalLlm(engine, (SystemClock.elapsedRealtime() - t0) / 1000.0, model.name, threads?.takeIf { it > 0 }, conditions)
             } catch (e: Throwable) { // incluye UnsatisfiedLinkError / falta de memoria
                 runCatching { engine?.close() }

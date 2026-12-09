@@ -50,9 +50,11 @@ class ChatterboxProvider(private val context: Context) : VoiceProvider {
     )
 
     fun packageProblems(): List<String> = CbPackage.problems(dir)
+    fun manifestPresent(): Boolean = File(dir, CbPackage.MANIFEST).isFile
     fun installedBytes(): Long = dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
 
     override fun availability(): Availability {
+        processFatal?.let { return Availability(false, "Chatterbox falló al inicializarse en este proceso ($it).", "Reinicia la app (botón «Reiniciar la app» en la pestaña Voz).") }
         val p = packageProblems()
         if (p.isEmpty()) {
             val m = CbPackage.read(dir)!!
@@ -68,10 +70,12 @@ class ChatterboxProvider(private val context: Context) : VoiceProvider {
     override suspend fun open(): VoiceSession = withContext(Dispatchers.Default) {
         val av = availability()
         if (!av.ready) throw VoiceException("Chatterbox LATAM: ${av.status} ${av.action ?: ""}".trim())
-        val threads = ModelStore(context).threads().takeIf { it > 0 } ?: Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
+        if (com.viralstudio.ai.ai.LocalLlm.OPEN.get() > 0)
+            throw VoiceException("Qwen sigue cargado en memoria: espera a que termine el guion antes de cargar Chatterbox (no se cargan los dos a la vez).")
+        val threads = threads()
         val engine = try { ChatterboxEngine.load(dir, threads) }
-        catch (e: OutOfMemoryError) { throw VoiceException("No hay memoria suficiente para cargar Chatterbox. Cierra otras apps y vuelve a intentarlo.", cause = e) }
-        catch (e: Throwable) { throw VoiceException("No se pudo cargar Chatterbox: ${e.message ?: e.javaClass.simpleName}", cause = e) }
+        catch (e: OutOfMemoryError) { record(e); throw VoiceException("No hay memoria suficiente para cargar Chatterbox. Cierra otras apps y vuelve a intentarlo.", cause = e) }
+        catch (e: Throwable) { record(e); throw VoiceException("No se pudo cargar Chatterbox: ${ErrorReport.short(e)}", cause = e) }
         val steps = flowSteps
         val firstVoice = engine.manifest.voices.first().id
         object : VoiceSession {
@@ -101,7 +105,8 @@ class ChatterboxProvider(private val context: Context) : VoiceProvider {
                         } catch (e: OutOfMemoryError) {
                             throw VoiceException("Chatterbox se quedó sin memoria en esta frase.", cause = e)
                         } catch (e: VoiceException) { throw e } catch (e: Throwable) {
-                            throw VoiceException("Chatterbox falló: ${e.message ?: e.javaClass.simpleName}", cause = e)
+                            record(e)
+                            throw VoiceException("Chatterbox falló: ${ErrorReport.short(e)}", cause = e)
                         }
                     }
                     if (!r.hitLimit) break
@@ -113,6 +118,8 @@ class ChatterboxProvider(private val context: Context) : VoiceProvider {
             override fun close() = engine.close()
         }
     }
+
+    fun threads(): Int = ModelStore(context).threads().takeIf { it > 0 } ?: Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
 
     /** Clave de caché: cambia si cambia el paquete o la calidad. */
     fun cacheModel(): String = "${CbPackage.read(dir)?.id ?: "?"}/$flowSteps"
@@ -184,4 +191,19 @@ class ChatterboxProvider(private val context: Context) : VoiceProvider {
     }
 
     fun uninstall() { dir.deleteRecursively() }
+
+    companion object {
+        /** Fallo de inicialización estática o de biblioteca nativa en ESTE proceso (no se reintenta: hay que reiniciar). */
+        @Volatile var processFatal: String? = null
+        /** PRIMER error completo de este proceso (no lo pisan los errores posteriores). */
+        @Volatile var firstFailure: String? = null
+        @Volatile var lastFailure: String? = null
+
+        fun record(e: Throwable) {
+            val full = ErrorReport.full(e)
+            if (firstFailure == null) firstFailure = full
+            lastFailure = full
+            if (ErrorReport.isProcessFatal(e) && processFatal == null) processFatal = ErrorReport.short(e)
+        }
+    }
 }
