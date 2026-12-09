@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "ViralStudioAI"
 include(":app")
+include(":narrative-jvm")

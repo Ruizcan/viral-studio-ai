@@ -1,0 +1,73 @@
+{
+  "id": "bostezo-contagioso",
+  "title": "¿Por qué se contagia el bostezo?",
+  "genre": "curiosidad",
+  "seed": 21,
+  "cast": {
+    "sofi": { "preset": "nina" },
+    "abuelo": { "preset": "abuelo" },
+    "doctora": { "preset": "doctora" }
+  },
+  "scenes": [
+    {
+      "id": "gancho", "set": "parque", "time": "dia", "mood": "calido",
+      "narration": "¿Te ha pasado? Alguien bosteza… y segundos después, *tú también*.",
+      "actors": [
+        { "id": "abuelo", "at": "banco", "action": "sentarse", "facing": "derecha",
+          "beats": [ { "at": 0.55, "action": "bostezar" } ] },
+        { "id": "sofi", "x": 260, "facing": "izquierda", "action": "bostezar" }
+      ],
+      "camera": { "shot": "general", "focus": "sofi", "move": "acercar" },
+      "caption": { "text": "¿Por qué se contagia el bostezo?", "style": "gancho", "y": 0.19 }
+    },
+    {
+      "id": "misterio", "set": "estudio", "mood": "neutral", "transition": "zoom",
+      "narration": "La ciencia todavía *no tiene una respuesta definitiva*, pero hay dos hipótesis muy estudiadas.",
+      "actors": [ { "id": "doctora", "x": -200, "action": "pensar", "expression": "pensativo" } ],
+      "props": [ { "id": "interrogacion", "layer": "pantalla", "x": 0.72, "y": 0.33, "scale": 1.0, "anim": "aparecer", "appear": 0.1 } ],
+      "camera": { "shot": "medio", "focus": "doctora", "move": "acercar" },
+      "caption": { "text": "Hipótesis, no certezas", "style": "etiqueta", "y": 0.15 }
+    },
+    {
+      "id": "hipotesis-1", "set": "estudio", "mood": "neutral", "transition": "barrido",
+      "narration": "La primera: bostezar ayudaría a *enfriar el cerebro*, como un pequeño ventilador.",
+      "actors": [ { "id": "doctora", "x": -220, "action": "senalar", "expression": "curioso", "speaking": true } ],
+      "props": [
+        { "id": "icono_cerebro", "layer": "pantalla", "x": 0.66, "y": 0.36, "scale": 1.0, "anim": "aparecer", "appear": 0.15 },
+        { "id": "flecha", "layer": "pantalla", "x": 0.5, "y": 0.42, "scale": 0.6, "anim": "flotar", "appear": 0.35 }
+      ],
+      "camera": { "shot": "general", "focus": "doctora", "move": "paneo_der" },
+      "caption": { "text": "Hipótesis 1", "style": "etiqueta", "y": 0.15 }
+    },
+    {
+      "id": "hipotesis-2", "set": "sala", "time": "tarde", "mood": "calido", "transition": "barrido",
+      "narration": "La segunda: el contagio tendría que ver con la *conexión social*. Se ha observado que ocurre más entre familiares y amigos que entre desconocidos.",
+      "actors": [
+        { "id": "abuelo", "at": "sofa", "action": "sentarse", "beats": [ { "at": 0.45, "action": "bostezar" } ] },
+        { "id": "sofi", "x": 220, "facing": "izquierda", "action": "quieto", "beats": [ { "at": 0.6, "action": "bostezar" }, { "at": 0.85, "action": "feliz", "expression": "feliz" } ] }
+      ],
+      "camera": { "shot": "general", "focus": "sofi", "move": "acercar" },
+      "caption": { "text": "Hipótesis 2", "style": "etiqueta", "y": 0.15 },
+      "fx": ["corazones"]
+    },
+    {
+      "id": "cierre", "set": "parque", "time": "tarde", "mood": "calido", "transition": "destello",
+      "narration": "Así que, si bostezaste viendo este video… quizá tu cerebro solo está *conectando* con el mío.",
+      "actors": [ { "id": "sofi", "x": 0, "action": "saludar", "expression": "feliz" } ],
+      "camera": { "shot": "medio", "focus": "sofi", "move": "acercar" },
+      "caption": { "text": "¿Bostezaste?", "style": "gancho", "y": 0.2 }
+    }
+  ],
+  "subtitles": { "style": "narrativo", "y": 0.7 },
+  "meta": {
+    "generator": "demo",
+    "notes": [
+      "Las dos explicaciones se presentan como hipótesis: el mecanismo del bostezo contagioso no está establecido.",
+      "El cierre es un recurso narrativo, no una afirmación científica."
+    ],
+    "sources": [
+      "Gallup A.C. & Gallup G.G. (2007). Yawning as a brain cooling mechanism. Evolutionary Psychology 5(1).",
+      "Norscia I. & Palagi E. (2011). Yawn contagion and empathy in Homo sapiens. PLoS ONE 6(12): e28472."
+    ]
+  }
+}

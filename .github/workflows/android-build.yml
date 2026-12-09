@@ -57,6 +57,11 @@ jobs:
       - name: Pruebas unitarias (JVM + Robolectric Android 15)
         run: ./gradlew --no-daemon testDebugUnitTest
 
+      # Motor narrativo 2D: mismas fuentes que la app compiladas en un módulo JVM puro;
+      # valida las demos y dibuja hojas de contactos con Java2D (app/build/narrative-preview).
+      - name: Motor narrativo (pruebas JVM y hojas de contactos)
+        run: ./gradlew --no-daemon :narrative-jvm:test
+
       - name: Lint
         run: ./gradlew --no-daemon lintDebug
 
@@ -109,6 +114,7 @@ jobs:
           path: |
             build/preview-earth-cinematic.mp4
             build/preview-v2/*-hoja.png
+            app/build/narrative-preview/*.png
             app/build/reports/
           if-no-files-found: warn
 

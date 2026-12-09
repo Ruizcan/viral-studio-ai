@@ -1,0 +1,82 @@
+{
+  "id": "sin-dormir-nunca",
+  "title": "¿Qué pasaría si nunca pudieras dormir?",
+  "genre": "hipotetico",
+  "seed": 7,
+  "cast": {
+    "ana": { "preset": "mujer_adulta" },
+    "randy": { "preset": "chico_joven", "hair": "corto", "top": "camisa", "topColor": "#c9b37a" }
+  },
+  "scenes": [
+    {
+      "id": "gancho", "set": "dormitorio", "time": "noche", "mood": "misterio",
+      "narration": "¿Qué pasaría si, a partir de esta noche, *nunca* más pudieras dormir?",
+      "actors": [ { "id": "ana", "at": "cama", "action": "acostarse", "expression": "cansado" } ],
+      "camera": { "shot": "primer_plano", "focus": "ana", "move": "acercar", "auto": false },
+      "caption": { "text": "¿Y si nunca más pudieras dormir?", "style": "gancho", "y": 0.2 },
+      "fx": ["polvo"]
+    },
+    {
+      "id": "noche-1", "set": "sala", "time": "noche", "mood": "calido", "transition": "barrido",
+      "narration": "La primera noche parece fácil: series, teléfono y café.",
+      "actors": [ { "id": "ana", "at": "sofa", "action": "usar_telefono", "hold": "telefono", "expression": "neutral",
+                    "beats": [ { "at": 0.55, "action": "beber", "hold": "cafe" } ] } ],
+      "camera": { "shot": "medio", "focus": "ana", "move": "paneo_der" },
+      "caption": { "text": "Noche 1", "style": "contador", "y": 0.17 }
+    },
+    {
+      "id": "dia-1", "set": "calle", "time": "dia", "mood": "neutral", "transition": "barrido",
+      "narration": "Pero al día siguiente tu *atención* falla y reaccionas más lento.",
+      "actors": [ { "id": "ana", "x": -500, "action": "caminar", "to": 60, "expression": "cansado",
+                    "beats": [ { "at": 0.7, "action": "bostezar" } ] } ],
+      "props": [ { "id": "bateria", "layer": "pantalla", "x": 0.78, "y": 0.3, "scale": 0.8, "value": 0.25, "anim": "aparecer", "appear": 0.2 } ],
+      "camera": { "shot": "general", "focus": "ana", "move": "paneo_der" }
+    },
+    {
+      "id": "microsuenos", "set": "aula", "time": "tarde", "mood": "neutral", "transition": "zoom",
+      "narration": "Con más horas despierto llegan los *microsueños*: tu cerebro se desconecta unos segundos sin que lo notes.",
+      "actors": [ { "id": "ana", "at": "escritorio", "action": "escribir", "expression": "cansado",
+                    "beats": [ { "at": 0.4, "action": "sentarse", "expression": "dormido" }, { "at": 0.75, "action": "sorpresa", "expression": "sorpresa" } ] } ],
+      "props": [ { "id": "icono_cerebro", "layer": "pantalla", "x": 0.76, "y": 0.34, "scale": 0.9, "anim": "latir", "appear": 0.15 } ],
+      "camera": { "shot": "medio", "focus": "ana", "move": "acercar" },
+      "caption": { "text": "Microsueños", "style": "etiqueta", "y": 0.16 }
+    },
+    {
+      "id": "record", "set": "estudio", "mood": "misterio", "transition": "destello",
+      "narration": "En 1964, el estudiante Randy Gardner estuvo *11 días* despierto y acabó con problemas de *concentración*, *memoria* y hasta *alucinaciones*.",
+      "actors": [ { "id": "randy", "x": -160, "action": "agotado", "expression": "cansado",
+                    "beats": [ { "at": 0.6, "action": "miedo", "expression": "miedo" } ] } ],
+      "props": [ { "id": "calendario", "layer": "pantalla", "x": 0.72, "y": 0.3, "scale": 1.0, "value": 11, "anim": "aparecer", "appear": 0.2 } ],
+      "camera": { "shot": "medio", "focus": "randy", "move": "acercar" },
+      "caption": { "text": "Caso documentado", "style": "etiqueta", "y": 0.15 },
+      "fx": ["grano"]
+    },
+    {
+      "id": "reparacion", "set": "dormitorio", "time": "noche", "mood": "calido", "transition": "fundido",
+      "narration": "Dormir no es tiempo perdido: mientras duermes, tu cerebro *ordena recuerdos* y tu cuerpo se *recupera*.",
+      "actors": [ { "id": "ana", "at": "cama", "action": "dormir" } ],
+      "camera": { "shot": "general", "focus": "ana", "move": "acercar" },
+      "fx": ["luciernagas"]
+    },
+    {
+      "id": "cierre", "set": "dormitorio", "time": "dia", "mood": "calido", "transition": "destello",
+      "narration": "Así que esta noche, apaga la pantalla. Y cuéntame: ¿cuántas horas dormiste tú?",
+      "actors": [ { "id": "ana", "at": "cama", "action": "despertar",
+                    "beats": [ { "at": 0.55, "action": "feliz", "expression": "feliz" } ] } ],
+      "camera": { "shot": "medio", "focus": "ana", "move": "alejar" },
+      "caption": { "text": "¿Cuántas horas dormiste tú?", "style": "gancho", "y": 0.2 }
+    }
+  ],
+  "subtitles": { "style": "narrativo", "y": 0.7 },
+  "meta": {
+    "generator": "demo",
+    "notes": [
+      "Escenario hipotético: nadie puede dejar de dormir por completo de forma voluntaria; se usa como recurso narrativo.",
+      "Los efectos descritos (peor atención, reacción más lenta, microsueños) son los que describen las fuentes; no se dan cifras inventadas."
+    ],
+    "sources": [
+      "NHLBI (NIH) — Sleep Deprivation and Deficiency: https://www.nhlbi.nih.gov/health/sleep-deprivation",
+      "Caso Randy Gardner (1964), observado por William C. Dement; resumen en Stanford Medicine / literatura sobre privación de sueño."
+    ]
+  }
+}
