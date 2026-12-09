@@ -23,6 +23,13 @@ Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → si
 | **Renderer GLES v2 en Android** (vista previa y exportación de proyectos) | — | ⛔ **No ejecutado**: requiere el teléfono |
 | Importación de archivos (SAF), rasterizado de textos con `StaticLayout`, MSAA/sombras en la GPU Mali, control térmico, memoria y tiempos reales | — | ⏳ **Pendiente de prueba física** |
 
+CI de la fase 2 (commit `b49892b`): [push 48202016744](https://github.com/Ruizcan/viral-studio-ai/actions/runs/48202016744)
+✅ todos los pasos (shaders, esquema, 70 pruebas, lint, APK, verificación, renders v1 y v2).
+Releases: [`v0.1.0-fase1`](https://github.com/Ruizcan/viral-studio-ai/releases/tag/v0.1.0-fase1)
+conserva los binarios exactos probados en el teléfono (release 2 514 300 bytes, SHA256
+comprobado) y [`apk-dev`](https://github.com/Ruizcan/viral-studio-ai/releases/tag/apk-dev)
+contiene la fase 2 (`ViralStudioAI-release.apk`, 3 154 613 bytes).
+
 Qué cubren las pruebas nuevas: carga y validación de proyectos (errores con ruta JSON),
 determinismo por frame, cámaras/keyframes/easings, secuencias anidadas y transiciones,
 duraciones 15/30/60/90 s, catálogo completo de la biblioteca, modelos GLB con esqueleto y
