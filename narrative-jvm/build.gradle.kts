@@ -13,7 +13,7 @@ sourceSets {
     main {
         kotlin {
             srcDir("../app/src/main/java")
-            include("com/viralstudio/ai/narrative/**", "com/viralstudio/ai/core/**")
+            include("com/viralstudio/ai/narrative/**", "com/viralstudio/ai/core/**", "com/viralstudio/ai/audio/**")
         }
     }
 }

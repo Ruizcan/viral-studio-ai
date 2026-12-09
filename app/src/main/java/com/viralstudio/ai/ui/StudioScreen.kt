@@ -358,6 +358,13 @@ internal fun ResultList(title: String?, videos: List<ExportedVideo>, onAck: () -
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            v.audio?.let { a ->
+                Text(
+                    String.format(Locale.US, "Audio AAC leído del MP4: %d Hz · %.1f s de audio · %.1f s de video", a.sampleRate, a.audioSeconds, a.videoSeconds),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            v.notes.forEach { n -> Text("• $n", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (st.timings.renderMs > 0) {
                 Text("Tiempos: " + st.timings.summary(st.framesRendered), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -311,7 +311,7 @@ private fun ProjectEditor(vm: ProjectsViewModel) {
         }
         when (val s = state) {
             is ExportState.Running -> {
-                Text("Video ${s.videoIndex} de ${s.videoCount} · frame ${s.frame} / ${s.totalFrames}")
+                Text("Video ${s.videoIndex} de ${s.videoCount} · " + if (s.totalFrames == 0 && s.phase.isNotEmpty()) s.phase else "frame ${s.frame} / ${s.totalFrames}")
                 LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
                 Text(String.format(Locale.US, "Velocidad de render: %.1f frames/s", s.renderFps), style = MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick = { vm.cancelExport() }) { Text("Cancelar") }

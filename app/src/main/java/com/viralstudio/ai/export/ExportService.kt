@@ -17,9 +17,12 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.viralstudio.ai.MainActivity
 import com.viralstudio.ai.R
+import com.viralstudio.ai.audio.Pcm
 import com.viralstudio.ai.engine.project.ProjectEvaluator
 import com.viralstudio.ai.engine.project.ProjectJson
 import com.viralstudio.ai.engine.project.VideoProject
+import com.viralstudio.ai.production.Producer
+import com.viralstudio.ai.production.ProductionOrder
 import com.viralstudio.ai.render.ProjectAssets
 import com.viralstudio.ai.skills.SkillParams
 import com.viralstudio.ai.skills.SkillRegistry
@@ -55,7 +58,8 @@ class ExportService : Service() {
         val skillId = intent?.getStringExtra(EXTRA_SKILL)
         val paramsJson = intent?.getStringExtra(EXTRA_PARAMS)
         val projectPath = intent?.getStringExtra(EXTRA_PROJECT_FILE)
-        if (projectPath == null && (skillId == null || paramsJson == null)) {
+        val orderPath = intent?.getStringExtra(EXTRA_ORDER_FILE)
+        if (orderPath == null && projectPath == null && (skillId == null || paramsJson == null)) {
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
@@ -65,9 +69,18 @@ class ExportService : Service() {
         ExportController.resetCancel()
         ExportController.update(ExportState.Running(1, count, 0, 0, 0f))
         val quality = intent.getStringExtra(EXTRA_QUALITY)
+        val order = orderPath?.let {
+            runCatching { ProductionOrder.json.decodeFromString(ProductionOrder.serializer(), File(it).readText()) }
+                .getOrElse { e ->
+                    ExportController.update(ExportState.Failed("Pedido de producción ilegible: ${e.message}", emptyList()))
+                    stopForeground(STOP_FOREGROUND_REMOVE); stopSelf()
+                    return START_NOT_STICKY
+                }
+        }
         worker = Thread({
-            if (projectPath != null) runExport(count) { i -> projectJob(File(projectPath), quality, i) }
-            else runExport(count) { i -> skillJob(skillId!!, paramsJson!!, i) }
+            if (order != null) runExport(order.items.size.coerceAtMost(ProductionOrder.MAX_ITEMS)) { i, phase -> orderJob(order, i, phase) }
+            else if (projectPath != null) runExport(count) { i, _ -> projectJob(File(projectPath), quality, i) }
+            else runExport(count) { i, _ -> skillJob(skillId!!, paramsJson!!, i) }
         }, "viral-export").also { it.start() }
         return START_NOT_STICKY
     }
@@ -93,7 +106,13 @@ class ExportService : Service() {
     }
 
     /** Un video del lote: qué renderizar y con qué nombre guardarlo. */
-    private class Job(val source: FrameSource, val name: String)
+    private class Job(val source: FrameSource, val name: String, val audio: Pcm? = null, val notes: List<String> = emptyList())
+
+    /** Un video del pedido de producción: narración + tiempos + audio antes del render. */
+    private fun orderJob(order: ProductionOrder, i: Int, phase: (String) -> Unit): Job {
+        val p = Producer(this, File(cacheDir, "produce")).prepare(order, order.items[i], i, phase)
+        return Job(p.source, "${p.name}_${stamp()}.mp4", p.audio, p.notes)
+    }
 
     private fun stamp() = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
 
@@ -118,7 +137,7 @@ class ExportService : Service() {
         return Job(ProjectSource(evaluator, pa), "ViralStudio_${id}_${stamp()}_s${project.seed}.mp4")
     }
 
-    private fun runExport(count: Int, job: (Int) -> Job) {
+    private fun runExport(count: Int, job: (Int, (String) -> Unit) -> Job) {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ViralStudio:export")
         wakeLock.acquire(2 * 60 * 60 * 1000L)
@@ -126,7 +145,12 @@ class ExportService : Service() {
         try {
             val exporter = VideoExporter(assets)
             for (i in 0 until count) {
-                val j = job(i)
+                if (ExportController.cancelRequested) throw CancellationException()
+                checkStorage()
+                val j = job(i) { ph ->
+                    ExportController.update(ExportState.Running(i + 1, count, 0, 0, 0f, ph))
+                    notify("${i + 1}/$count · $ph", 0, 0)
+                }
                 val tmp = File(cacheDir, "export/render_${System.currentTimeMillis()}.mp4")
                 var lastUi = 0L
                 val t0 = SystemClock.elapsedRealtime()
@@ -140,7 +164,7 @@ class ExportService : Service() {
                     if (now - lastUi > 250 || f == total) {
                         lastUi = now
                         val fps = f * 1000f / (now - t0).coerceAtLeast(1)
-                        ExportController.update(ExportState.Running(i + 1, count, f, total, fps))
+                        ExportController.update(ExportState.Running(i + 1, count, f, total, fps, "Renderizando"))
                         notify(
                             getString(R.string.export_progress, i + 1, count, f, total),
                             f, total,
@@ -148,9 +172,17 @@ class ExportService : Service() {
                     }
                 }
                 val name = j.name
-                val uri = GallerySaver.saveVideo(this, stats.file, name)
-                tmp.delete()
-                done += ExportedVideo(uri, name, stats)
+                var finalFile = stats.file
+                var audioCheck: AudioCheck? = null
+                if (j.audio != null) {
+                    ExportController.update(ExportState.Running(i + 1, count, total(stats), total(stats), 0f, "Añadiendo audio AAC"))
+                    val withAudio = File(cacheDir, "export/av_${System.currentTimeMillis()}.mp4")
+                    audioCheck = AudioMux.mux(stats.file, j.audio, withAudio)
+                    finalFile = withAudio
+                }
+                val uri = GallerySaver.saveVideo(this, finalFile, name)
+                tmp.delete(); if (finalFile != stats.file) finalFile.delete()
+                done += ExportedVideo(uri, name, stats, audioCheck, j.notes)
                 Log.i(TAG, "Exportado $name: $stats · ${stats.timings.summary(stats.framesRendered)}")
             }
             ExportController.update(ExportState.Finished(done.toList()))
@@ -169,6 +201,14 @@ class ExportService : Service() {
             stopForeground(STOP_FOREGROUND_DETACH)
             stopSelf()
         }
+    }
+
+    private fun total(s: ExportStats) = s.framesRendered
+
+    /** Comprueba espacio libre antes de cada video (render temporal + copia final). */
+    private fun checkStorage() {
+        val free = cacheDir.usableSpace
+        if (free < MIN_FREE_BYTES) throw ExportException("Espacio insuficiente: quedan ${free / (1024 * 1024)} MB libres; se necesitan al menos ${MIN_FREE_BYTES / (1024 * 1024)} MB.")
     }
 
     private fun createChannel() {
@@ -220,9 +260,17 @@ class ExportService : Service() {
         const val EXTRA_PARAMS = "params"
         const val EXTRA_COUNT = "count"
         const val EXTRA_PROJECT_FILE = "project_file"
+        const val EXTRA_ORDER_FILE = "order_file"
+        private const val MIN_FREE_BYTES = 400L * 1024 * 1024
         const val EXTRA_QUALITY = "quality"
 
         /** Exporta un proyecto JSON v2 guardado en [projectFile] (almacenamiento interno). */
+        /** Inicia un pedido de producción (lote de hasta 10 videos). */
+        fun startOrder(context: Context, orderFile: File) {
+            val i = Intent(context, ExportService::class.java).putExtra(EXTRA_ORDER_FILE, orderFile.absolutePath)
+            context.startForegroundService(i)
+        }
+
         fun startProject(context: Context, projectFile: File, quality: String?, count: Int) {
             val i = Intent(context, ExportService::class.java)
                 .putExtra(EXTRA_PROJECT_FILE, projectFile.absolutePath)

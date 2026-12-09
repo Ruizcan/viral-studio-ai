@@ -6,7 +6,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** Resultado de un video exportado y guardado en la galería. */
-data class ExportedVideo(val uri: Uri, val displayName: String, val stats: ExportStats)
+data class ExportedVideo(
+    val uri: Uri,
+    val displayName: String,
+    val stats: ExportStats,
+    /** Pista de audio comprobada en el archivo final (null = video sin audio). */
+    val audio: AudioCheck? = null,
+    /** Notas honestas del proceso (voz usada, tiempos exactos o aproximados, sustituciones). */
+    val notes: List<String> = emptyList(),
+)
 
 sealed interface ExportState {
     data object Idle : ExportState
@@ -16,6 +24,8 @@ sealed interface ExportState {
         val frame: Int,
         val totalFrames: Int,
         val renderFps: Float,
+        /** Paso actual del proceso (narración, render, audio…). */
+        val phase: String = "",
     ) : ExportState {
         val progress: Float get() = if (totalFrames == 0) 0f else frame.toFloat() / totalFrames
     }
