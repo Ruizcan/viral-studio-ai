@@ -1,11 +1,28 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-09 (fase 2).
+Última actualización: 2026-12-09 (fase 3, etapa 4).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
 
 ## Fase 1 en el teléfono (informado por el usuario, 2303ERA42L)
 ✅ Exportación 1080×1920 · 30 FPS · 12 s · 360/360 frames verificados · render 52,6 s ·
 ≈17,7 MB · vista previa correcta.
+
+## Fase 3 (etapas 1–4) — resumen
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| Pruebas app (JVM + Robolectric) | local | ✅ 78/78 |
+| Pruebas módulo JVM `:narrative-jvm` (motor narrativo, audio, subtítulos, compilador de guiones) | local | ✅ 16/16 |
+| Compilador narrativo con salida «ruidosa» (charla, erratas, recursos inexistentes) → proyecto válido + avisos | local | ✅ |
+| Compilador médico: tema sin fuentes rechazado; frases con cifras no verificadas eliminadas; proyecto resuelto y validado | local | ✅ |
+| Reintento del generador con errores (modelo de prueba con respuestas fijas, sólo en pruebas) | local | ✅ |
+| Guiones de ejemplo y proyecto médico compilado renderizados (Java2D / WebGL2) y revisados a ojo | local | ✅ |
+| `lintDebug` | local | ✅ 0 errores (30 avisos) |
+| `assembleRelease` + `verify-apk.sh` (16 KiB, sin INTERNET ni permisos extra) | local | ✅ 32 318 585 bytes |
+| Shaders (glslang) y proyectos contra el esquema | local | ✅ |
+| CI de la etapa 3 (`beeef4a`) | GitHub Actions | ✅ |
+| **IA local (carga del modelo, velocidad, RAM, calidad de guiones)** | — | ⛔ **No probado**: requiere el teléfono y un modelo `.litertlm` |
+| **TTS real, pista AAC, subtítulos sobre GL y render médico/narrativo en Android** | — | ⛔ **No probado en el teléfono** |
 
 ## Fase 2 — resumen
 
