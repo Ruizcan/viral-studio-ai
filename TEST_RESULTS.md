@@ -19,6 +19,8 @@ Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → si
 | `ChatterboxTokenizerTest`: ids idénticos al tokenizador original en 7 frases (acentos, ñ, ¿¡, «», etiquetas [laughter]) · muestreo · float16 · manifiesto | local | ✅ 3/3 |
 | Regresión completa app + `narrative-jvm` | local | ✅ 127/127 |
 | `lintDebug` · `assembleRelease` + `verify-apk.sh` | local | ✅ 0 errores · 69 364 027 bytes (ONNX Runtime arm64 +36 MB) · `libonnxruntime.so` alineada a 16 KiB |
+| Paquete generado en GitHub Actions desde pesos fijados (`voice-package.yml`) y prueba con el motor Kotlin | CI (AMD EPYC, 2 hilos) | ✅ 3 semillas: 7,1 / 7,0 / 8,2 s, mismos tokens que en el PC Intel; 20 tok/s; decodificador 35–41 s. Publicado en la pre-release `voz-chatterbox-latam-v1` |
+| Primera versión (int8 sin `reduce_range`) en el runner | CI | ❌ frase de ≈ 7 s salió de 14,7 s → corregido con `reduce_range` + reintento en la app |
 | Naturalidad de la voz | — | ⛔ Sólo escuchando (muestras enviadas al usuario) |
 | **Importación, velocidad, memoria y temperatura en el 2303ERA42L** | — | ⛔ **Pendiente de la prueba física** |
 

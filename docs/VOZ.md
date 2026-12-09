@@ -144,12 +144,13 @@ Verificado en PC (x86, 4 hilos, CPU):
   real) · decodificador 16 s · 12,5 s de audio · memoria de la JVM < 200 MB (los pesos los gestiona ONNX Runtime).
 - PyTorch original float32 en el mismo PC: RTF 3,6 y pico de 7,4 GB. La conversión int8 usa ≈ 2 GB.
 
-Hallazgo en CI: en el runner de GitHub (otra CPU x86) la primera versión del paquete alargó una frase de
-≈ 7 s a 14,7 s, mientras que aquí 8 semillas dieron 7,2–8,4 s. Causa probable: la saturación int8 conocida
-de ONNX Runtime en CPUs x86 sin VNNI. El paquete se cuantiza ahora con `reduce_range` (recomendado para
-ese caso; calidad igual aquí) y el CI exige 3 semillas entre 4 y 11 s. En la app, si una frase sale mucho
-más larga de lo esperado para su texto, se reintenta una vez y si no se da un error claro (no se usa ese audio).
-El teléfono es ARM (otros núcleos de cálculo): sólo la prueba física dirá cómo se comporta allí.
+Hallazgo en CI: en el runner de GitHub (AMD EPYC) la primera versión del paquete alargó una frase de
+≈ 7 s a 14,7 s, mientras que aquí (Intel Xeon) 8 semillas dieron 7,2–8,4 s: los núcleos int8 de cada CPU
+daban resultados distintos. Con la cuantización `reduce_range` (pesos de 7 bits, calidad igual aquí) ambas
+CPUs dan EXACTAMENTE los mismos tokens (179/177/205 → 7,1/7,0/8,2 s con las semillas 1–3), y el CI lo exige.
+La causa exacta no está confirmada. En la app, si una frase sale mucho más larga de lo esperado para su
+texto, se reintenta una vez y, si vuelve a pasar, se da un error claro (no se usa ese audio). El teléfono
+es ARM (otros núcleos int8): sólo la prueba física dirá cómo se comporta allí.
 
 **No verificado:** velocidad, memoria, temperatura y calidad en el 2303ERA42L. El teléfono es más lento que
 este PC; hasta hacer la «Prueba de 15 s» no se sabe si narrar un video tarda segundos o minutos.
