@@ -82,7 +82,7 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, modifier: Modifi
     LaunchedEffect(Unit) { if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }
     LaunchedEffect(progress?.running) { if (progress?.running == false) vm.refreshBatch() }
 
-    if (showModel) { ModelDialog(vm) { showModel = false; vm.refreshModels() }; return }
+    if (showModel) { ModelDialog(vm, modifier) { showModel = false; vm.refreshModels() }; return }
     if (showVoiceHelp) VoiceHelpDialog { showVoiceHelp = false }
     message?.let { m ->
         AlertDialog(onDismissRequest = vm::dismissMessage, confirmButton = { TextButton(onClick = vm::dismissMessage) { Text("Entendido") } }, text = { Text(m) })
@@ -274,14 +274,14 @@ private fun VoiceHelpDialog(close: () -> Unit) {
 }
 
 @Composable
-private fun ModelDialog(vm: FactoryViewModel, close: () -> Unit) {
+private fun ModelDialog(vm: FactoryViewModel, modifier: Modifier = Modifier, close: () -> Unit) {
     val models by vm.models.collectAsState()
     val selected by vm.selectedModel.collectAsState()
     val busy by vm.modelBusy.collectAsState()
     val bench by vm.benchmark.collectAsState()
     val ctx = LocalContext.current
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::importModel) }
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Modelo de IA local", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = close) { Text("Volver") }
@@ -290,10 +290,13 @@ private fun ModelDialog(vm: FactoryViewModel, close: () -> Unit) {
         busy?.let { Text(it); LinearProgressIndicator(Modifier.fillMaxWidth()) }
         Text("Velocidad medida en este teléfono: " + (bench ?: "sin medir (pulsa «Probar modelo»)"), style = MaterialTheme.typography.bodySmall)
 
+        Button(onClick = { pick.launch(arrayOf("*/*")) }, enabled = busy == null, modifier = Modifier.fillMaxWidth()) { Text("Importar archivo descargado (.litertlm)") }
+        Button(onClick = vm::benchmarkModel, enabled = busy == null && selected != null, modifier = Modifier.fillMaxWidth()) { Text("Probar modelo (mide tokens/s y memoria)") }
+
         Text("Instalar desde el teléfono (sin computador)", fontWeight = FontWeight.Bold)
         Text("1. Pulsa «Abrir página oficial»: se abre en tu navegador la lista de archivos del modelo en Hugging Face.\n" +
             "2. Descarga el archivo que termina en .litertlm (con Wi-Fi; ~1,6 GB). Queda en «Descargas».\n" +
-            "3. Vuelve aquí y pulsa «Importar archivo descargado». Elige ese archivo en Descargas.\n" +
+            "3. Vuelve aquí y pulsa «Importar archivo descargado» (botón de arriba). Elige ese archivo en Descargas.\n" +
             "4. Pulsa «Probar modelo» para medir su velocidad en tu teléfono.\n" +
             "5. Después puedes borrar el archivo de Descargas para liberar espacio (la app guarda su copia).",
             style = MaterialTheme.typography.bodySmall)
@@ -301,8 +304,6 @@ private fun ModelDialog(vm: FactoryViewModel, close: () -> Unit) {
 
         ModelCatalog.ALL.forEachIndexed { i, m -> ModelCard(m, recommended = i == 0) { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(m.pageUrl))) } }
 
-        Button(onClick = { pick.launch(arrayOf("*/*")) }, enabled = busy == null, modifier = Modifier.fillMaxWidth()) { Text("Importar archivo descargado (.litertlm)") }
-        Button(onClick = vm::benchmarkModel, enabled = busy == null && selected != null, modifier = Modifier.fillMaxWidth()) { Text("Probar modelo (mide tokens/s y memoria)") }
 
         if (models.isNotEmpty()) Text("Modelos instalados", fontWeight = FontWeight.Bold)
         models.forEach { m ->

@@ -21,6 +21,7 @@ Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → si
 | `assembleRelease` + `verify-apk.sh` | local | ✅ 32 593 989 bytes |
 | Shaders (glslang) y proyectos contra el esquema | local | ✅ |
 | CI de la etapa 4 (`bede54a`): compilación y pruebas del run de la PR | GitHub Actions | ✅ (el run de push se canceló al subir la etapa 5) |
+| Primera prueba en el teléfono (usuario): la pantalla «Modelo de IA» dejaba «Importar» y «Probar modelo» tapados por la barra inferior → corregido (se respeta el margen de la barra y los botones van arriba) | teléfono | 🔧 corregido, pendiente de reconfirmar |
 | **Idea → MP4 completo en el teléfono (IA local, voz, subtítulos, render, AAC)** | — | ⛔ **No probado**: no hay emulador en este entorno |
 
 ## Fase 3 (etapas 1–4) — resumen
