@@ -1,11 +1,23 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-09 (fase 3, etapa 5.1: corrección del guion de la IA).
+Última actualización: 2026-12-09 (fase 3, etapa 5.2: velocidad de la IA local en el teléfono).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
 
 ## Fase 1 en el teléfono (informado por el usuario, 2303ERA42L)
 ✅ Exportación 1080×1920 · 30 FPS · 12 s · 360/360 frames verificados · render 52,6 s ·
 ≈17,7 MB · vista previa correcta.
+
+## Etapa 5.2 — velocidad de la IA local en el teléfono
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| «Probar solo el guion» con Qwen2.5-1.5B q8 (idea «Qué pasa si duras 24 horas sin dormir») | teléfono (usuario) | ✅ guion válido, 5 escenas compiladas · pico PSS 2070 MB · mínimo libre 2448/7707 MB |
+| Velocidad en ese teléfono | teléfono (usuario) | ❌ 13,4 min: generación 2,1 → 0,8 tok/s; lectura 14–21 tok/s |
+| Hilos de CPU en PC x86 de 4 núcleos (generación / lectura, tok/s) | `tools/llm-probe` modo `speed` | 1 hilo 5,2/31 · 2 hilos 10,1/84 · 4 hilos 15,1/157 · automático 14,0/146 |
+| Nuevo prompt (frases afirmativas) con el modelo real, 3 ideas | PC | ✅ 3/3 válidos, 6 escenas cada uno; narración en lugar de preguntas |
+| Pruebas app (regresión completa) | local | ✅ 95/95 |
+| `lintDebug` · `assembleRelease` + `verify-apk.sh` | local | ✅ 0 errores (35 avisos) · 32 643 141 bytes · OK |
+| **Velocidad con pantalla encendida + *wake lock* y video completo en el teléfono** | — | ⛔ **Pendiente de la prueba física del usuario** |
 
 ## Etapa 5.1 — fallo «El guion no contiene escenas utilizables»
 

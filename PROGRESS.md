@@ -99,6 +99,13 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
       determinista), analizador tolerante, recuperación dirigida con reintentos limitados,
       auditoría completa por video, memoria máxima medida durante la inferencia, «Probar solo
       el guion» con vista de escenas y «Renderizar este guion». Herramienta `tools/llm-probe`.
+- [x] **Etapa 5.2 — velocidad de la IA en el teléfono.** El usuario confirmó que la IA ya
+      genera un guion válido en el 2303ERA42L: 5 escenas, pico de 2070 MB. Pero tardó 13 min:
+      la generación iba a 2,1 → 0,8 tok/s. Cambios:
+      - *wake lock* y pantalla encendida durante las pruebas de IA y la fábrica;
+      - la auditoría registra los hilos, la pantalla, el plano, el estado térmico y la CPU;
+      - selector de hilos de CPU (Auto/2/4/6);
+      - prompt con frases afirmativas (antes salía casi todo preguntas).
 - [ ] **Prueba física** de TTS, AAC, subtítulos, render médico/narrativo e IA local en el teléfono.
 
 ## Próximas fases (propuestas, histórico de la fase 2)

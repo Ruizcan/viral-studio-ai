@@ -15,6 +15,8 @@ data class LlmStats(
     val decodeTokensPerSecond: Double? = null,
     val outputChars: Int = 0,
     val constrained: Boolean = false,
+    /** Condiciones reales durante la llamada (hilos de CPU, pantalla, temperatura…). */
+    val device: String? = null,
 ) {
     fun summary(): String = buildString {
         append("%.1f s".format(seconds))
@@ -22,6 +24,7 @@ data class LlmStats(
         else append(" · %d caracteres (el motor no informó tokens)".format(outputChars))
         if (prefillTokensPerSecond != null) append(" · lectura del prompt %.0f tok/s (%d tokens)".format(prefillTokensPerSecond, prefillTokens ?: 0))
         append(if (constrained) " · formato restringido" else " · sin restricción de formato")
+        device?.let { append(" · ").append(it) }
     }
 }
 

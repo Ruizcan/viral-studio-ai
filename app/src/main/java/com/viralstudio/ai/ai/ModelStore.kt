@@ -30,6 +30,10 @@ class ModelStore(private val context: Context) {
     fun lastBenchmark(): String? = prefs.getString(KEY_BENCH, null)
     fun saveBenchmark(text: String) = prefs.edit().putString(KEY_BENCH, text).apply()
 
+    /** Hilos de CPU para la IA (0 = los que elige el motor). Se elige y se mide en «Probar modelo». */
+    fun threads(): Int = prefs.getInt(KEY_THREADS, 0)
+    fun saveThreads(n: Int) = prefs.edit().putInt(KEY_THREADS, n).apply()
+
     fun select(m: Model) = prefs.edit().putString(KEY_SELECTED, m.name).apply()
 
     fun delete(m: Model): Boolean = m.file.delete()
@@ -72,5 +76,6 @@ class ModelStore(private val context: Context) {
         const val MAX_BYTES = 3L * 1024 * 1024 * 1024
         private const val KEY_SELECTED = "selected"
         private const val KEY_BENCH = "benchmark"
+        private const val KEY_THREADS = "threads"
     }
 }

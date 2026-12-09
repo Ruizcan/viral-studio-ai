@@ -37,6 +37,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.viralstudio.ai.ai.ModelCatalog
@@ -79,6 +81,16 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, modifier: Modifi
     var showModel by rememberSaveable { mutableStateOf(false) }
     var showVoiceHelp by rememberSaveable { mutableStateOf(false) }
     val running = progress?.running == true
+    val modelBusy by vm.modelBusy.collectAsState()
+
+    // Mientras la IA o el render trabajan con la app visible, la pantalla no se apaga: con la
+    // pantalla apagada Android frena la CPU y la IA local va varias veces más lenta.
+    val view = LocalView.current
+    val keepOn = running || scriptBusy != null || modelBusy != null
+    DisposableEffect(keepOn) {
+        view.keepScreenOn = keepOn
+        onDispose { view.keepScreenOn = false }
+    }
 
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     LaunchedEffect(Unit) { if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }
@@ -298,7 +310,15 @@ private fun ModelDialog(vm: FactoryViewModel, modifier: Modifier = Modifier, clo
         Text("Velocidad medida en este teléfono: " + (bench ?: "sin medir (pulsa «Probar modelo»)"), style = MaterialTheme.typography.bodySmall)
 
         Button(onClick = { pick.launch(arrayOf("*/*")) }, enabled = busy == null, modifier = Modifier.fillMaxWidth()) { Text("Importar archivo descargado (.litertlm)") }
+        val threads by vm.threads.collectAsState()
+        Text("Hilos de CPU para la IA (compara con «Probar modelo» y deja el más rápido):", style = MaterialTheme.typography.bodySmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(0, 2, 4, 6).forEach { n ->
+                FilterChip(selected = threads == n, onClick = { vm.setThreads(n) }, enabled = busy == null, label = { Text(if (n == 0) "Auto" else "$n") })
+            }
+        }
         Button(onClick = vm::benchmarkModel, enabled = busy == null && selected != null, modifier = Modifier.fillMaxWidth()) { Text("Probar modelo (mide tokens/s y memoria)") }
+        Text("Mantén la app abierta durante la prueba: la pantalla no se apagará sola.", style = MaterialTheme.typography.bodySmall)
 
         Text("Instalar desde el teléfono (sin computador)", fontWeight = FontWeight.Bold)
         Text("1. Pulsa «Abrir página oficial»: se abre en tu navegador la lista de archivos del modelo en Hugging Face.\n" +

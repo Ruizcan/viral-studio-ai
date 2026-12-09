@@ -25,7 +25,14 @@ import java.io.File
  * teléfono (diagnóstico), no están verificados de antemano (ver docs/LOCAL_LLM.md).
  */
 @OptIn(com.google.ai.edge.litertlm.ExperimentalApi::class)
-class LocalLlm private constructor(private val engine: Engine, val loadSeconds: Double, val modelName: String) : TextModel, AutoCloseable {
+class LocalLlm private constructor(
+    private val engine: Engine,
+    val loadSeconds: Double,
+    val modelName: String,
+    /** Hilos de CPU pedidos al motor (null = los que elige LiteRT-LM). */
+    val threads: Int?,
+    private val conditions: (() -> String)?,
+) : TextModel, AutoCloseable {
 
     override val label: String = "IA local ($modelName)"
     override var lastStats: LlmStats? = null
@@ -61,6 +68,7 @@ class LocalLlm private constructor(private val engine: Engine, val loadSeconds: 
                     decodeTokensPerSecond = b?.lastDecodeTokensPerSecond?.takeIf { it > 0 },
                     outputChars = text.length,
                     constrained = constrained && regex != null,
+                    device = "hilos de CPU: ${threads ?: "los del motor"}" + (conditions?.let { c -> runCatching { " · " + c() }.getOrDefault("") } ?: ""),
                 )
                 return text
             }
@@ -74,7 +82,7 @@ class LocalLlm private constructor(private val engine: Engine, val loadSeconds: 
 
     companion object {
         /** Carga el modelo (puede tardar decenas de segundos). Lanza excepción si no es válido. */
-        fun load(model: File, cacheDir: File, maxTokens: Int = 4096): LocalLlm {
+        fun load(model: File, cacheDir: File, maxTokens: Int = 4096, threads: Int? = null, conditions: (() -> String)? = null): LocalLlm {
             require(model.isFile) { "No se encontró el modelo ${model.name}" }
             val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull()
             require(abi == "arm64-v8a") { "La IA local necesita un teléfono de 64 bits (arm64); este usa $abi." }
@@ -87,9 +95,9 @@ class LocalLlm private constructor(private val engine: Engine, val loadSeconds: 
                 com.google.ai.edge.litertlm.ExperimentalFlags.enableConversationConstrainedDecoding = true
             }
             try {
-                engine = Engine(EngineConfig(model.absolutePath, Backend.CPU(), null, null, maxTokens, null, cacheDir.absolutePath))
+                engine = Engine(EngineConfig(model.absolutePath, Backend.CPU(threads?.takeIf { it > 0 }), null, null, maxTokens, null, cacheDir.absolutePath))
                 engine.initialize()
-                return LocalLlm(engine, (SystemClock.elapsedRealtime() - t0) / 1000.0, model.name)
+                return LocalLlm(engine, (SystemClock.elapsedRealtime() - t0) / 1000.0, model.name, threads?.takeIf { it > 0 }, conditions)
             } catch (e: Throwable) { // incluye UnsatisfiedLinkError / falta de memoria
                 runCatching { engine?.close() }
                 throw IllegalStateException("No se pudo cargar ${model.name}: ${e.message ?: e.javaClass.simpleName}", e)

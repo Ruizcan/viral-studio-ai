@@ -4,10 +4,12 @@ import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.net.Uri
+import android.os.PowerManager
 import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.viralstudio.ai.ai.DeviceState
 import com.viralstudio.ai.ai.LocalLlm
 import com.viralstudio.ai.ai.ModelStore
 import com.viralstudio.ai.engine.project.ProjectJson
@@ -62,6 +64,8 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
     val modelBusy: StateFlow<String?> = _modelBusy.asStateFlow()
     private val _benchmark = MutableStateFlow<String?>(null)
     val benchmark: StateFlow<String?> = _benchmark.asStateFlow()
+    private val _threads = MutableStateFlow(store.threads())
+    val threads: StateFlow<Int> = _threads.asStateFlow()
 
     /** Resultado de «Probar solo el guion» (sin renderizar). */
     data class ScriptPreview(
@@ -249,17 +253,29 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         store.delete(m); refreshModels()
     }
 
-    /** Prueba real: carga el modelo, genera un mini guion y mide tiempos y tokens/s. */
+    /**
+     * Mantiene la CPU despierta durante una prueba de la IA (minutos de cálculo): sin esto, al
+     * apagarse la pantalla Android duerme o frena la CPU y la generación se vuelve varias veces
+     * más lenta. La pantalla se mantiene encendida desde la UI mientras la prueba está activa.
+     */
+    private fun awake(tag: String): PowerManager.WakeLock =
+        ctx.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ViralStudio:$tag")
+            .apply { setReferenceCounted(false); acquire(45 * 60 * 1000L) }
+
+    /** Hilos de CPU para la IA local (0 = automático). Se aplica al cargar el modelo. */
+    fun setThreads(n: Int) { store.saveThreads(n); _threads.value = n }
+
     /** Prueba real del modelo: carga, guion por etapas de 15 s, compilación y memoria máxima. */
     fun benchmarkModel() {
         val m = store.selected() ?: return
         if (_modelBusy.value != null || running()) return
         viewModelScope.launch(Dispatchers.Default) {
             _modelBusy.value = "Cargando el modelo (puede tardar un minuto)…"
+            val awake = awake("prueba-modelo")
             val mem = MemoryPeak(ctx)
             try {
                 val t0 = SystemClock.elapsedRealtime()
-                LocalLlm.load(m.file, File(ctx.cacheDir, "llm").apply { mkdirs() }).use { llm ->
+                LocalLlm.load(m.file, File(ctx.cacheDir, "llm").apply { mkdirs() }, threads = store.threads(), conditions = { DeviceState.snapshot(ctx) }).use { llm ->
                     val load = SystemClock.elapsedRealtime() - t0
                     _modelBusy.value = "Generando un guion de prueba por etapas…"
                     val o = ScriptGenerator.narrative(llm, "Un gato descubre que puede hablar", "humor", 15, "prueba", seed = 7)
@@ -267,7 +283,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
                     val tps = calls.mapNotNull { it.stats?.decodeTokensPerSecond }.takeIf { it.isNotEmpty() }?.average()
                     val pre = calls.mapNotNull { it.stats?.prefillTokensPerSecond }.takeIf { it.isNotEmpty() }?.average()
                     mem.close()
-                    val text = "${m.name}: carga ${"%.1f".format(load / 1000.0)} s · ${calls.size} llamadas · " +
+                    val text = "${m.name} · ${DeviceState.cpu()} · hilos: ${llm.threads ?: "los del motor"}: carga ${"%.1f".format(load / 1000.0)} s · ${calls.size} llamadas · " +
                         (tps?.let { "generación %.1f tok/s".format(it) } ?: "sin métricas de tokens") + (pre?.let { " · lectura %.0f tok/s".format(it) } ?: "") + " · " +
                         (if (o.project != null) "guion válido (${o.project.scenes.size} escenas, ${o.warnings.size} avisos)" else "guion NO válido: ${o.errors.take(2).joinToString("; ")}") +
                         " · memoria: ${mem.summary()} · ${SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())}"
@@ -280,6 +296,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
                 store.saveBenchmark(text); _benchmark.value = text
             } finally {
                 mem.close()
+                if (awake.isHeld) awake.release()
                 System.gc()
                 _modelBusy.value = null
             }
@@ -297,9 +314,10 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         val written = _ideasText.value.lines().map { it.trim() }.firstOrNull { it.isNotBlank() }
         viewModelScope.launch(Dispatchers.Default) {
             _scriptBusy.value = "Cargando la IA local…"
+            val awake = awake("prueba-guion")
             val mem = MemoryPeak(ctx)
             try {
-                LocalLlm.load(m.file, File(ctx.cacheDir, "llm").apply { mkdirs() }).use { llm ->
+                LocalLlm.load(m.file, File(ctx.cacheDir, "llm").apply { mkdirs() }, threads = store.threads(), conditions = { DeviceState.snapshot(ctx) }).use { llm ->
                     val knowledge = MedicalKnowledge.parse(ctx.assets.open("knowledge/medico.json").bufferedReader().use { it.readText() })
                     val idea = written ?: if (r.kind == "medico") knowledge.temas[r.seed.mod(knowledge.temas.size)].titulo else {
                         _scriptBusy.value = "La IA propone una idea…"
@@ -311,6 +329,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
                     else ScriptGenerator.narrative(llm, idea, r.genre, r.seconds, id, r.voice, r.seed)
                     mem.close()
                     o.audit.parser += "Memoria durante la IA: ${mem.summary()}"
+                    o.audit.parser += "CPU: ${DeviceState.cpu()} · hilos pedidos al motor: ${llm.threads ?: "los del motor"}"
                     val proj = File(dir, "projects").apply { mkdirs() }.let { File(it, "$id.json") }
                     val title = when (o) {
                         is ScriptGenerator.Narrative -> o.project?.let { proj.writeText(NarrativeCatalog.encode(it)); it.title }
@@ -329,6 +348,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
                 _scriptPreview.value = ScriptPreview(false, "Error", "", emptyList(), emptyList(), listOf(e.message ?: e.javaClass.simpleName), "La prueba falló: ${e.message ?: e}", null)
             } finally {
                 mem.close()
+                if (awake.isHeld) awake.release()
                 System.gc()
                 _scriptBusy.value = null
             }

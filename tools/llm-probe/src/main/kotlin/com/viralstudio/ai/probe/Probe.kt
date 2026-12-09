@@ -37,14 +37,22 @@ fun main(args: Array<String>) {
     ExperimentalFlags.enableConversationConstrainedDecoding = true
     println("Memoria antes de cargar: ${peakRss()}")
     val t0 = System.currentTimeMillis()
-    val engine = Engine(EngineConfig(model, Backend.CPU(), null, null, 4096, null, "/tmp"))
+    val threads = System.getenv("THREADS")?.toIntOrNull()
+    val engine = Engine(EngineConfig(model, if (threads == null) Backend.CPU() else Backend.CPU(threads), null, null, 4096, null, "/tmp"))
+    println("Hilos: ${threads ?: "predeterminado"} · núcleos ${Runtime.getRuntime().availableProcessors()}")
     engine.initialize()
     println("Carga: ${(System.currentTimeMillis() - t0) / 1000.0} s · ${peakRss()}")
     if (args.getOrNull(1) == "regex") { regexProbe(engine); engine.close(); return }
+    if (args.getOrNull(1) == "speed") {
+        val l = JvmLlm(engine)
+        repeat(2) { l.generate("Eres un narrador.", "Cuenta en 6 frases la historia de un gato que aprende a hablar.", null, 3, 120, 0.7) }
+        println("VELOCIDAD hilos=${threads ?: "pred"}: ${l.lastStats}")
+        engine.close(); return
+    }
     val llm = JvmLlm(engine)
     val out = File(args.getOrElse(2) { "/tmp/probe-out" }).apply { mkdirs() }
     val kind = args.getOrElse(1) { "narrativo" }
-    val ideas = args.drop(3).ifEmpty { listOf("¿Qué pasaría si nunca pudieras dormir?") }
+    val ideas = args.drop(3).map { it.replace('_', ' ') }.ifEmpty { listOf("¿Qué pasaría si nunca pudieras dormir?") }
     val root = File("src/main/assets")
     ideas.forEachIndexed { i, idea ->
         val o = if (kind == "medico") {

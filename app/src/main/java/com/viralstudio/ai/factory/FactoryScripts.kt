@@ -44,7 +44,8 @@ class FactoryScripts(
         // La memoria se mide durante la carga y la generación, no después de liberar el modelo.
         val mem = MemoryPeak(context)
         val llm = try {
-            LocalLlm.load(modelFile.file, File(context.cacheDir, "llm").apply { mkdirs() })
+            LocalLlm.load(modelFile.file, File(context.cacheDir, "llm").apply { mkdirs() },
+                threads = ModelStore(context).threads(), conditions = { com.viralstudio.ai.ai.DeviceState.snapshot(context) })
         } catch (e: Throwable) {
             mem.close()
             pending.forEach { fail(it, "Interpretación de la idea", e.message ?: "No se pudo cargar el modelo") }
@@ -52,7 +53,7 @@ class FactoryScripts(
         }
         batch.model = "${modelFile.name} (${modelFile.sizeMb} MB)"
         batch.modelLoadMs = SystemClock.elapsedRealtime() - t0
-        batch.addLog("IA cargada en ${batch.modelLoadMs} ms")
+        batch.addLog("IA cargada en ${batch.modelLoadMs} ms · ${com.viralstudio.ai.ai.DeviceState.cpu()} · hilos: ${llm.threads ?: "los del motor"}")
         save()
         try {
             if (batch.request.autoIdeas) proposeIdeas(llm, pending)

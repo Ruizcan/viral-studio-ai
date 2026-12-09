@@ -185,7 +185,8 @@ object StagedScript {
             angle?.let { appendLine("Enfoque: $it") }
             if (avoid.isNotEmpty()) appendLine("No repitas estos títulos: ${avoid.joinToString(" | ").take(300)}")
             appendLine("Cuenta una mini historia con un protagonista, con inicio, giro y final. Cada frase aporta algo nuevo; no repitas frases ni preguntas.")
-            appendLine("Escribe exactamente $n frases cortas (máximo 20 palabras cada una) en un solo párrafo. La primera es un gancho que atrapa; la última, una pregunta o una conclusión.")
+            appendLine("Escribe exactamente $n frases cortas (máximo 20 palabras cada una) en un solo párrafo. La primera es un gancho que atrapa; la última, una conclusión.")
+            appendLine("Narra en tercera persona lo que hace, ve y siente el protagonista, con frases afirmativas. Como máximo una pregunta en todo el texto.")
             appendLine("Responde SOLO con estas tres líneas:")
             appendLine("TITULO: título corto")
             appendLine("GENERO: género")

@@ -100,6 +100,39 @@ ciñe a los hechos verificados.
   la advertencia «Narración redactada por la IA a partir de hechos verificados; revísala».
 - El compilador no puede comprobar el sentido de cada frase: por eso el aviso de revisión.
 
+## Velocidad en el teléfono (etapa 5.2)
+
+Primera prueba real en el 2303ERA42L con «Probar solo el guion»: el guion por etapas fue
+**válido** (5 escenas compiladas), con un pico de memoria de 2070 MB (PSS) y 2448 MB libres
+como mínimo. Pero fue muy lento: lectura 14–21 tok/s, generación **2,1 tok/s en la llamada 1
+y 0,8 tok/s en la 2** (unos 13 min en total). En PC, con el mismo archivo y 4 hilos, la
+generación va a unos 15 tok/s.
+
+Causa más probable (pendiente de confirmar en el teléfono): la prueba corría en la pantalla,
+sin servicio en primer plano ni *wake lock*. Al apagarse la pantalla, Android duerme o frena
+la CPU. La caída de 2,1 a 0,8 tok/s entre la primera y la segunda llamada encaja con eso.
+
+Cambios:
+- «Probar solo el guion» y «Probar modelo» mantienen la CPU despierta (*wake lock* parcial).
+  Mientras la IA o la fábrica trabajan con la app visible, la pantalla no se apaga.
+- Cada llamada guarda en la auditoría las condiciones reales: hilos de CPU, pantalla
+  encendida o apagada, primer o segundo plano, estado térmico y ahorro de batería. La
+  auditoría también guarda los núcleos de la CPU y su frecuencia máxima.
+- Selector de **hilos de CPU** (Auto/2/4/6) en «Modelo de IA». No hay un valor declarado
+  como el mejor: se compara con «Probar modelo» en el propio teléfono. Medidas en PC x86 de
+  4 núcleos (generación / lectura, tok/s):
+
+  | Hilos | Generación | Lectura |
+  |---|---|---|
+  | 1 | 5,2 | 31 |
+  | 2 | 10,1 | 84 |
+  | 4 | 15,1 | 157 |
+  | Automático | 14,0 | 146 |
+
+- El prompt de la historia pide frases afirmativas en tercera persona y como máximo una
+  pregunta. En la prueba del usuario el guion era casi todo preguntas. Con el modelo real en
+  PC, las 3 ideas probadas dieron historias narradas y 6 escenas válidas.
+
 ## Modelo recomendado (lo importa el usuario; no va en la APK)
 
 - **Qwen2.5-1.5B-Instruct** convertido a `.litertlm` (repositorio `litert-community/Qwen2.5-1.5B-Instruct`,
