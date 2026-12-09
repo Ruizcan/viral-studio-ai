@@ -121,28 +121,7 @@ class ChatterboxProvider(private val context: Context) : VoiceProvider {
         val hashes = HashMap<String, Pair<String, Long>>()
         try {
             val input = context.contentResolver.openInputStream(uri) ?: throw VoiceException("No se pudo abrir el archivo elegido.")
-            var total = 0L
-            ZipInputStream(input.buffered(1 shl 16)).use { zip ->
-                val buf = ByteArray(1 shl 16)
-                while (true) {
-                    val e = zip.nextEntry ?: break
-                    if (e.isDirectory) continue
-                    val name = e.name.replace('\\', '/').trimStart('/')
-                    if (name.split('/').any { it == ".." } || name.isBlank()) throw VoiceException("El .zip contiene rutas no válidas: no se importa.")
-                    val out = File(tmp, name).apply { parentFile!!.mkdirs() }
-                    val md = MessageDigest.getInstance("SHA-256")
-                    var n = 0L
-                    out.outputStream().buffered(1 shl 16).use { o ->
-                        while (true) {
-                            if (!currentCoroutineContext().isActive) throw VoiceException("Importación cancelada", VoiceException.Kind.CANCELLED)
-                            val r = zip.read(buf); if (r < 0) break
-                            o.write(buf, 0, r); md.update(buf, 0, r); n += r; total += r
-                            if (total % (50L shl 20) < r) progress("Importando… ${total / 1_000_000} MB")
-                        }
-                    }
-                    hashes[name] = md.digest().joinToString("") { "%02x".format(it) } to n
-                }
-            }
+            ZipInputStream(input.buffered(1 shl 16)).use { zip -> extract(zip, tmp, hashes, progress, 0) }
             val m = CbPackage.read(tmp) ?: throw VoiceException("El archivo no es un paquete Chatterbox (falta manifest.json).")
             if (m.format != CbPackage.FORMAT) throw VoiceException("Formato de paquete ${m.format} no compatible con esta versión de la app.")
             progress("Verificando ${m.files.size} archivos…")
@@ -158,6 +137,41 @@ class ChatterboxProvider(private val context: Context) : VoiceProvider {
         } catch (e: Throwable) {
             tmp.deleteRecursively()
             throw e
+        }
+    }
+
+    private var extracted = 0L
+
+    /**
+     * Extrae [zip] en [tmp] calculando el SHA-256 de cada archivo. Si dentro hay otro .zip (la descarga
+     * de un artefacto de GitHub Actions envuelve el paquete), lo recorre sin guardarlo.
+     */
+    private suspend fun extract(zip: ZipInputStream, tmp: File, hashes: MutableMap<String, Pair<String, Long>>, progress: (String) -> Unit, depth: Int) {
+        if (depth == 0) extracted = 0L
+        val buf = ByteArray(1 shl 16)
+        while (true) {
+            val e = zip.nextEntry ?: break
+            if (e.isDirectory) continue
+            val name = e.name.replace('\\', '/').trimStart('/')
+            if (name.split('/').any { it == ".." } || name.isBlank()) throw VoiceException("El .zip contiene rutas no válidas: no se importa.")
+            if (name.endsWith(".zip", ignoreCase = true)) {
+                if (depth > 0) throw VoiceException("El .zip tiene demasiados niveles de archivos comprimidos.")
+                extract(ZipInputStream(object : java.io.FilterInputStream(zip) { override fun close() {} }), tmp, hashes, progress, depth + 1)
+                continue
+            }
+            if (depth == 0 && name.substringAfterLast('/').let { it.endsWith(".sha256") || it.endsWith(".wav") }) continue
+            val out = File(tmp, name).apply { parentFile!!.mkdirs() }
+            val md = MessageDigest.getInstance("SHA-256")
+            var n = 0L
+            out.outputStream().buffered(1 shl 16).use { o ->
+                while (true) {
+                    if (!currentCoroutineContext().isActive) throw VoiceException("Importación cancelada", VoiceException.Kind.CANCELLED)
+                    val r = zip.read(buf); if (r < 0) break
+                    o.write(buf, 0, r); md.update(buf, 0, r); n += r; extracted += r
+                    if (extracted % (50L shl 20) < r) progress("Importando… ${extracted / 1_000_000} MB")
+                }
+            }
+            hashes[name] = md.digest().joinToString("") { "%02x".format(it) } to n
         }
     }
 

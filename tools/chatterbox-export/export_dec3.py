@@ -1,14 +1,17 @@
+import os
+SPACE = os.environ['CB_SPACE_SRC']; CKPT = os.environ['CB_CKPT']; OUT = os.environ['CB_OUT']; REF = os.environ['CB_REF']; OCS = os.environ.get('CB_OCS', '')
 import sys, torch, numpy as np, time
-sys.path.insert(0,'/root/cb/space/chatterbox/src')
+sys.path.insert(0,SPACE)
 import perth; perth.PerthImplicitWatermarker=perth.DummyWatermarker
 from chatterbox.tts import ChatterboxTTS
-m = ChatterboxTTS.from_local('/root/cb/ckpt','cpu',t3_filename='t3_es_mx_latam.safetensors',s3gen_filename='s3gen_v3.pt')
-m.prepare_conditionals('/root/cb/es_mx_f1.wav'); g=m.conds.gen
-sys.path.insert(0,'/root/cb/ocs/chatterbox')
+m = ChatterboxTTS.from_local(CKPT,'cpu',t3_filename='t3_es_mx_latam.safetensors',s3gen_filename='s3gen_v3.pt')
+m.prepare_conditionals(REF + '/es_mx_f1.wav'); g=m.conds.gen
+del m.t3, m.ve; import gc; gc.collect()  # sólo hace falta s3gen
+sys.path.insert(0,OCS)
 import chatterbox_to_onnx_conversion_script as ocs
 from chatterbox_to_onnx_conversion_script import make_pad_mask
 D = ocs.ConditionalDecoder(m).eval()
-out='/root/cb/export'
+out=OUT
 class Enc(torch.nn.Module):
     def __init__(s): super().__init__(); s.d=D
     def forward(s, speech_tokens, speaker_embeddings, speaker_features):

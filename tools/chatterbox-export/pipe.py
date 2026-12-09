@@ -1,10 +1,13 @@
+"""Tubería de referencia en Python (ONNX + numpy) equivalente al motor Kotlin; sólo para comparar.
+Uso: CB_OUT=... CB_CKPT=... python pipe.py <lm.onnx> <salida.wav> [semilla] [_int8] [pasos] [recorte_s] [voz]"""
 import sys, numpy as np, onnxruntime as ort, time, resource, soundfile as sf
 from tokenizers import Tokenizer
 lm_path, out_wav = sys.argv[1], sys.argv[2]; seed=int(sys.argv[3]) if len(sys.argv)>3 else 0
 q = sys.argv[4] if len(sys.argv)>4 else ''
 STEPS = int(sys.argv[5]) if len(sys.argv)>5 else 10
 TRIM = int(sys.argv[6]) if len(sys.argv)>6 else 0
-E='/root/cb/export'
+import os
+E=os.environ['CB_OUT']
 text = "¿Sabías que tu corazón late unas cien mil veces al día? Cada latido empuja la sangre por casi cien mil kilómetros de vasos. Y lo más curioso: nunca descansa, ni siquiera mientras duermes."
 def punc_norm(t):
     t=" ".join(t.split())
@@ -13,7 +16,7 @@ def punc_norm(t):
     t=t.rstrip(" ")
     if not any(t.endswith(p) for p in ".!?-,"): t+="."
     return t
-tok=Tokenizer.from_file('/root/cb/ckpt/grapheme_mtl_merged_expanded_v1.json')
+tok=Tokenizer.from_file(os.environ['CB_CKPT']+'/grapheme_mtl_merged_expanded_v1.json')
 ids=[255]+tok.encode("[es]"+punc_norm(text).replace(' ','[SPACE]')).ids+[0]
 T={k:v.astype(np.float16).astype(np.float32) for k,v in np.load(f'{E}/tables.npz').items()}; V=np.load(f'{E}/voice_'+(sys.argv[7] if len(sys.argv)>7 else 'es_mx_f1')+'.npz')
 exag, cfgw, temp, minp, topp, rep = 0.5, 0.5, 0.8, 0.05, 1.0, 1.2
@@ -56,7 +59,7 @@ mask=np.ones((2,1,M),np.float32); mu2=np.concatenate([mu,np.zeros_like(mu)]); sp
 for k in range(STEPS):
     d=est.run(None,{'x':np.concatenate([x,x]),'mask':mask,'mu':mu2,'t':np.array([ts[k],ts[k]],np.float32),'spks':sp2,'cond':c2})[0]
     x=(x+(ts[k+1]-ts[k])*(1.7*d[0:1]-0.7*d[1:2])).astype(np.float32)
-feat=x[:,:,len(pt)*2:].astype(np.float32)
+feat=x[:,:,pf.shape[0]:].astype(np.float32)
 w=voc.run(None,{'speech_feat':feat})[0][0]
 n=480; w[:n]=0; w[n:2*n]*=(np.cos(np.linspace(np.pi,0,n))+1)/2
 w=w[:max(1,len(sp)-1)*960]; dt=time.time()-t2

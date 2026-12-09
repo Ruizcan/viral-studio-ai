@@ -1,9 +1,12 @@
+import os
+SPACE = os.environ['CB_SPACE_SRC']; CKPT = os.environ['CB_CKPT']; OUT = os.environ['CB_OUT']; REF = os.environ['CB_REF']; OCS = os.environ.get('CB_OCS', '')
 import sys, torch, torch.nn as nn, torch.nn.functional as F, time
-sys.path.insert(0,'/root/cb/space/chatterbox/src')
+sys.path.insert(0,SPACE)
 import perth; perth.PerthImplicitWatermarker=perth.DummyWatermarker
 from chatterbox.tts import ChatterboxTTS
-m = ChatterboxTTS.from_local('/root/cb/ckpt','cpu',t3_filename='t3_es_mx_latam.safetensors',s3gen_filename='s3gen_v3.pt')
+m = ChatterboxTTS.from_local(CKPT,'cpu',t3_filename='t3_es_mx_latam.safetensors',s3gen_filename='s3gen_v3.pt')
 t3 = m.t3.eval(); L = t3.tfmr
+del m.s3gen, m.ve; import gc; gc.collect()  # menos memoria (runners de 7 GB)
 NL, H, D = 30, 16, 64
 
 class LM(nn.Module):
@@ -58,6 +61,6 @@ for n in names_in[1:]: dyn[n] = {0:'batch',2:'past'}
 for n in names_out[1:]: dyn[n] = {0:'batch',2:'total'}
 past = [torch.zeros(2, H, 3, D) for _ in range(2*NL)]
 t=time.time()
-torch.onnx.export(lm, (torch.randn(2, 5, 1024), *past), '/root/cb/export/t3_lm.onnx', input_names=names_in, output_names=names_out,
+torch.onnx.export(lm, (torch.randn(2, 5, 1024), *past), OUT + '/t3_lm.onnx', input_names=names_in, output_names=names_out,
     dynamic_axes=dyn, opset_version=17, dynamo=False, external_data=True)
 print('export', time.time()-t)

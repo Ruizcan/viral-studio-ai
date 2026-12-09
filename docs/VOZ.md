@@ -120,7 +120,9 @@ esperado (por sílabas) y adapta cada escena a su duración. Usa sólo tu voz o 
 ### Qué es el paquete
 `chatterbox-latam-v1.zip` (≈ 810 MB, sin compresión) es una conversión propia de los pesos OFICIALES
 `ResembleAI/Chatterbox-Multilingual-es-mx-latam` (MIT). No es la versión en inglés ni el multilingüe
-general. Se reproduce con `tools/chatterbox-export` (scripts incluidos):
+general. Se reproduce con `bash tools/chatterbox-export/build-package.sh <carpeta>`: descarga los pesos,
+el código de la demo oficial y los scripts de conversión base en revisiones FIJADAS (commit/sha en el
+script), y dos ejecuciones dan archivos idénticos (mismo SHA-256 por archivo):
 
 | Archivo | Origen | Formato |
 |---|---|---|
@@ -146,10 +148,13 @@ Verificado en PC (x86, 4 hilos, CPU):
 este PC; hasta hacer la «Prueba de 15 s» no se sabe si narrar un video tarda segundos o minutos.
 
 ### Cómo instalarlo en el teléfono
-1. En el teléfono, abre en el navegador la página de la versión del repositorio que contiene
-   `chatterbox-latam-v1.zip` (Releases → «voz-chatterbox-latam-v1»), con tu sesión de GitHub iniciada
-   (el repositorio es privado). Descárgalo: ≈ 810 MB, mejor con Wi-Fi. Necesitas ≈ 1,9 GB libres
-   (el .zip + la copia instalada; después puedes borrar el .zip).
+1. El paquete lo genera GitHub Actions (flujo «Paquete de voz Chatterbox LATAM»,
+   `.github/workflows/voice-package.yml`) desde los pesos oficiales con revisiones fijadas, lo prueba con
+   el motor Kotlin de la app y lo publica. En el teléfono, con tu sesión de GitHub iniciada en el navegador
+   (el repositorio es privado), abre el repositorio → **Releases** → «Paquete de voz Chatterbox LATAM v1» →
+   descarga `chatterbox-latam-v1.zip` (≈ 810 MB, mejor con Wi-Fi). También sirve el artefacto
+   `chatterbox-latam-v1` de la ejecución en **Actions**: la app acepta ese .zip tal cual (trae el paquete
+   dentro). Necesitas ≈ 1,9 GB libres (la descarga + la copia instalada; después puedes borrar la descarga).
 2. App → pestaña **Voz** → motor **Chatterbox LATAM** → **Importar paquete .zip** → elige el archivo
    (Descargas). La app copia y verifica el SHA-256 de cada archivo (unos minutos).
 3. Elige la voz con **Ver voces**, pulsa **Prueba de 15 s** y escucha la toma. Copia el diagnóstico

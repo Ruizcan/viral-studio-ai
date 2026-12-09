@@ -1,0 +1,21 @@
+# Versiones con las que se hizo y verificó la conversión (Python 3.13, CPU).
+# torch se instala desde el índice CPU de PyTorch (ver build-package.sh).
+torchaudio==2.11.1
+transformers==5.2.0
+onnx==1.23.2
+onnxruntime==1.32.0
+onnxscript==0.7.2
+safetensors==0.8.0
+tokenizers==0.22.2
+librosa==0.11.0
+soundfile==0.14.0
+numpy==2.5.5
+scipy==1.18.1
+omegaconf==2.4.0
+diffusers==0.29.0
+conformer==0.3.2
+einops==0.8.2
+s3tokenizer==0.3.0
+resemble-perth==1.0.1
+pyloudnorm==0.2.0
+huggingface_hub==1.33.0
