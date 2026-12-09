@@ -131,9 +131,11 @@ jobs:
           mkdir -p fase1 && gh release download apk-dev --dir fase1
           # SHA256SUMS.txt usa rutas dist/...: se comprueban los archivos descargados en fase1/.
           (cd fase1 && sed 's#dist/##' SHA256SUMS.txt | sha256sum -c -)
-          gh release create v0.1.0-fase1 fase1/* --target "$FASE1_SHA" \
+          # El GITHUB_TOKEN no puede crear una etiqueta sobre un commit antiguo (HTTP 403): la
+          # etiqueta apunta al commit actual, pero los binarios son los de la fase 1 (SHA256 arriba).
+          gh release create v0.1.0-fase1 fase1/* --target "$GITHUB_SHA" \
             --title "Viral Studio AI 0.1.0 — fase 1 estable" \
-            --notes "Versión validada en Android 15 (2303ERA42L): 1080×1920 a 30 FPS, 12 s, 360/360 fotogramas, render 52,6 s, ~17,7 MB. Binarios idénticos a los probados (commit a164509)."
+            --notes "Versión validada en Android 15 (2303ERA42L): 1080×1920 a 30 FPS, 12 s, 360/360 fotogramas, render 52,6 s, ~17,7 MB. Binarios idénticos a los probados, compilados del commit a164509 (la etiqueta apunta a un commit posterior por una limitación del token de Actions)."
 
       # Descarga directa del archivo .apk (sin ZIP) desde la página de Releases del repositorio.
       - name: Publicar pre-release "apk-dev"
