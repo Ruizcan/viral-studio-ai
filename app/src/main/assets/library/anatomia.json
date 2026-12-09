@@ -1,0 +1,108 @@
+{
+  "category": "anatomia",
+  "label": "Anatomía humana",
+  "items": [
+    {
+      "id": "anatomia.cerebro", "name": "Cerebro", "tags": ["cerebro", "mente", "sueño", "neuronas", "pensar"],
+      "description": "Cerebro con dos hemisferios, cerebelo y tronco encefálico. Parámetros: color, glow (brillo emisivo 0..3).",
+      "params": {"color": "#e9a3ad", "glow": 0},
+      "previewDistance": 3.2,
+      "nodes": [
+        {"id": "hemisferio_izq", "position": [0.26, 0.05, 0], "scale": [0.82, 0.78, 1.12],
+         "geometry": {"type": "blob", "radius": 0.5, "amplitude": 0.07, "frequency": 6, "seed": 3},
+         "material": {"color": "$color", "texture": "brain", "textureScale": 2, "roughness": 0.5, "emissive": "#ff6f91", "emissiveIntensity": "$glow", "rim": 0.25, "rimColor": "#ffd0dc"}},
+        {"id": "hemisferio_der", "position": [-0.26, 0.05, 0], "scale": [0.82, 0.78, 1.12],
+         "geometry": {"type": "blob", "radius": 0.5, "amplitude": 0.07, "frequency": 6, "seed": 4},
+         "material": {"color": "$color", "texture": "brain", "textureScale": 2, "roughness": 0.5, "emissive": "#ff6f91", "emissiveIntensity": "$glow", "rim": 0.25, "rimColor": "#ffd0dc"}},
+        {"id": "cerebelo", "position": [0, -0.3, -0.38], "scale": [1.1, 0.6, 0.8],
+         "geometry": {"type": "blob", "radius": 0.25, "amplitude": 0.05, "frequency": 9, "seed": 5},
+         "material": {"color": "#d88a96", "texture": "brain", "textureScale": 4, "roughness": 0.55}},
+        {"id": "tronco", "position": [0, -0.52, -0.15], "rotation": [15, 0, 0],
+         "geometry": {"type": "cylinder", "radiusTop": 0.1, "radiusBottom": 0.07, "height": 0.45, "segments": 20},
+         "material": {"color": "#d9949c", "roughness": 0.6}}
+      ]
+    },
+    {
+      "id": "anatomia.corazon", "name": "Corazón", "tags": ["corazón", "latido", "sangre", "pulso"],
+      "description": "Corazón anatómico con aorta y venas que late. Parámetros: period (s por latido), color.",
+      "params": {"period": 0.85, "color": "#b02a33"},
+      "previewDistance": 3.4,
+      "nodes": [
+        {"id": "miocardio", "rotation": [0, 0, -18], "scale": [0.9, 1.1, 0.85], "pulse": {"amplitude": 0.07, "period": "$period"},
+         "geometry": {"type": "blob", "radius": 0.55, "amplitude": 0.16, "frequency": 1.6, "seed": 11},
+         "material": {"color": "$color", "texture": "skin", "textureScale": 3, "roughness": 0.38, "rim": 0.3, "rimColor": "#ff8a8a"}},
+        {"id": "aorta", "geometry": {"type": "tube", "radius": 0.1, "path": [[0.05, 0.35, 0.05], [0.12, 0.8, 0.05], [-0.12, 0.95, 0], [-0.32, 0.72, -0.05], [-0.36, 0.4, -0.1]], "segments": 18},
+         "material": {"color": "#c8323a", "roughness": 0.35}},
+        {"id": "pulmonar", "geometry": {"type": "tube", "radius": 0.08, "path": [[-0.12, 0.3, 0.25], [-0.2, 0.7, 0.2], [0.25, 0.85, 0.1]], "segments": 16},
+         "material": {"color": "#3e5fc2", "roughness": 0.4}},
+        {"id": "cava", "geometry": {"type": "tube", "radius": 0.08, "path": [[0.35, 0.25, -0.1], [0.42, 0.7, -0.12], [0.42, 1.05, -0.12]], "segments": 16},
+         "material": {"color": "#3550a8", "roughness": 0.4}}
+      ]
+    },
+    {
+      "id": "anatomia.pulmones", "name": "Pulmones", "tags": ["pulmones", "respirar", "aire", "oxígeno"],
+      "description": "Pulmones que respiran con tráquea y bronquios. Parámetro: breath (s por respiración).",
+      "params": {"breath": 4},
+      "previewDistance": 4,
+      "nodes": [
+        {"id": "pulmones", "animations": [{"property": "scale", "loop": true, "keyframes": [{"t": 0, "v": [1, 1, 1], "easing": "inOutSine"}, {"t": 2, "v": [1.06, 1.08, 1.06], "easing": "inOutSine"}, {"t": 4, "v": [1, 1, 1]}]}],
+         "children": [
+          {"position": [0.4, 0, 0], "scale": [0.62, 1.05, 0.62], "geometry": {"type": "blob", "radius": 0.6, "amplitude": 0.1, "frequency": 2.2, "seed": 21},
+           "material": {"color": "#e8909b", "texture": "skin", "textureScale": 4, "roughness": 0.55, "rim": 0.3}},
+          {"position": [-0.4, 0, 0], "scale": [0.6, 1.0, 0.6], "geometry": {"type": "blob", "radius": 0.6, "amplitude": 0.1, "frequency": 2.2, "seed": 22},
+           "material": {"color": "#e8909b", "texture": "skin", "textureScale": 4, "roughness": 0.55, "rim": 0.3}}
+        ]},
+        {"id": "traquea", "position": [0, 0.75, 0], "geometry": {"type": "cylinder", "radius": 0.07, "height": 0.6, "segments": 18}, "material": {"color": "#f0d5d0", "texture": "stripes", "textureScale": 6, "roughness": 0.5}},
+        {"id": "bronquios", "geometry": {"type": "tube", "radius": 0.05, "path": [[0.35, 0.15, 0], [0.15, 0.4, 0], [0, 0.48, 0], [-0.15, 0.4, 0], [-0.35, 0.15, 0]], "segments": 14}, "material": {"color": "#f0d5d0", "roughness": 0.5}}
+      ]
+    },
+    {
+      "id": "anatomia.ojo", "name": "Ojo", "tags": ["ojo", "vista", "mirada"],
+      "description": "Globo ocular con iris y pupila. Parámetro: iris (color).",
+      "params": {"iris": "#3b7dd8"},
+      "previewDistance": 2.6,
+      "nodes": [
+        {"id": "esclerotica", "geometry": {"type": "sphere", "radius": 0.5, "segments": 48, "rings": 32}, "material": {"color": "#f4f1ec", "roughness": 0.25, "texture": "marble", "textureScale": 1}},
+        {"id": "iris", "position": [0, 0, 0.47], "rotation": [90, 0, 0], "geometry": {"type": "disk", "radius": 0.2, "segments": 40}, "material": {"color": "$iris", "texture": "noise", "textureScale": 6, "roughness": 0.3}},
+        {"id": "pupila", "position": [0, 0, 0.485], "rotation": [90, 0, 0], "geometry": {"type": "disk", "radius": 0.085, "segments": 32}, "material": {"color": "#050505", "roughness": 0.1}},
+        {"id": "cornea", "position": [0, 0, 0.12], "geometry": {"type": "sphere", "radius": 0.42, "segments": 40, "rings": 24}, "material": {"color": "#ffffff", "opacity": 0.12, "roughness": 0.02}}
+      ]
+    },
+    {
+      "id": "anatomia.neurona", "name": "Neurona", "tags": ["neurona", "cerebro", "señal", "sinapsis"],
+      "description": "Neurona brillante con dendritas y axón. Parámetro: color (brillo).",
+      "params": {"color": "#62d0ff"},
+      "previewDistance": 4,
+      "nodes": [
+        {"id": "soma", "geometry": {"type": "blob", "radius": 0.28, "amplitude": 0.2, "frequency": 2, "seed": 31}, "material": {"color": "$color", "emissive": "$color", "emissiveIntensity": 1.2, "roughness": 0.4}},
+        {"geometry": {"type": "tube", "radius": 0.035, "radiusTop": 0.008, "path": [[0, 0.2, 0], [0.2, 0.6, 0.1], [0.1, 1.0, 0.2]], "segments": 10}, "material": {"color": "$color", "emissive": "$color", "emissiveIntensity": 0.8}},
+        {"geometry": {"type": "tube", "radius": 0.035, "radiusTop": 0.008, "path": [[0.15, 0.1, 0], [0.6, 0.35, -0.1], [0.95, 0.3, -0.3]], "segments": 10}, "material": {"color": "$color", "emissive": "$color", "emissiveIntensity": 0.8}},
+        {"geometry": {"type": "tube", "radius": 0.035, "radiusTop": 0.008, "path": [[-0.15, 0.1, 0], [-0.55, 0.45, 0.1], [-0.9, 0.5, 0.3]], "segments": 10}, "material": {"color": "$color", "emissive": "$color", "emissiveIntensity": 0.8}},
+        {"geometry": {"type": "tube", "radius": 0.03, "radiusTop": 0.008, "path": [[0, 0.1, 0.15], [0.1, 0.3, 0.6], [-0.1, 0.5, 0.9]], "segments": 10}, "material": {"color": "$color", "emissive": "$color", "emissiveIntensity": 0.8}},
+        {"id": "axon", "geometry": {"type": "tube", "radius": 0.04, "radiusTop": 0.02, "path": [[0, -0.2, 0], [0.1, -0.9, 0.1], [-0.1, -1.6, 0], [0.05, -2.3, -0.1]], "segments": 12}, "material": {"color": "$color", "emissive": "$color", "emissiveIntensity": 0.6}},
+        {"id": "impulso", "particles": {"count": 60, "emitter": "point", "size": 0.05, "color": "#ffffff", "color2": "$color", "lifetime": 1.2, "speed": 1.8, "direction": [0, -1, 0], "spread": 8, "seed": 32}}
+      ]
+    },
+    {
+      "id": "anatomia.cuerpo", "name": "Cuerpo humano", "tags": ["cuerpo", "persona", "humano", "dormir"],
+      "description": "Figura humana con esqueleto animado (clips: idle, walk, wave, talk, celebrate).",
+      "params": {"clip": "idle", "tint": "#ffffff"},
+      "clips": ["idle", "walk", "wave", "talk", "celebrate"],
+      "previewDistance": 3.6, "previewHeight": 0.9,
+      "nodes": [{"model": {"asset": "library:persona", "clip": "$clip", "tint": "$tint"}}]
+    },
+    {
+      "id": "anatomia.celula", "name": "Célula", "tags": ["célula", "biología", "adn", "microscopio"],
+      "description": "Célula translúcida con núcleo y orgánulos.",
+      "params": {"color": "#7fe0c8"},
+      "previewDistance": 3.2,
+      "nodes": [
+        {"id": "membrana", "geometry": {"type": "blob", "radius": 0.9, "amplitude": 0.06, "frequency": 1.5, "seed": 41}, "material": {"color": "$color", "opacity": 0.35, "roughness": 0.2, "rim": 0.8, "rimColor": "$color"}},
+        {"id": "nucleo", "position": [0.1, 0.05, 0], "geometry": {"type": "blob", "radius": 0.32, "amplitude": 0.08, "frequency": 2.5, "seed": 42}, "material": {"color": "#8a5cd6", "texture": "noise", "textureScale": 3, "roughness": 0.4, "emissive": "#5a2fa0", "emissiveIntensity": 0.4}},
+        {"id": "organulos", "spin": [0, 8, 0], "geometry": {"type": "capsule", "radius": 0.04, "height": 0.08, "segments": 10, "rings": 8},
+         "instances": {"count": 40, "distribution": "sphere", "radius": 0.7, "innerRadius": 0.4, "scaleMin": 0.6, "scaleMax": 1.4, "spin": 30, "seed": 43},
+         "material": {"color": "#ffb347", "roughness": 0.5}}
+      ]
+    }
+  ]
+}

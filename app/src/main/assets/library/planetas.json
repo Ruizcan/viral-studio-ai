@@ -1,0 +1,73 @@
+{
+  "category": "planetas",
+  "label": "Planetas",
+  "items": [
+    {
+      "id": "planetas.sol", "name": "Sol", "tags": ["sol", "estrella", "luz", "calor"],
+      "description": "Sol emisivo con corona (brilla con el bloom). Parámetros: radius, spin.",
+      "params": {"radius": 1, "spin": 4},
+      "previewDistance": 4,
+      "nodes": [
+        {"id": "sol", "spin": [0, "$spin", 0], "geometry": {"type": "sphere", "radius": "$radius", "segments": 72, "rings": 36},
+         "material": {"color": "#ffc25a", "texture": "sun", "unlit": true, "emissive": "#ff9a2e", "emissiveIntensity": 0.12, "atmosphere": "#ff9a2e", "atmosphereStrength": 2.2}}
+      ]
+    },
+    {
+      "id": "planetas.mercurio", "name": "Mercurio", "tags": ["mercurio", "planeta"],
+      "params": {"radius": 1, "spin": 6}, "previewDistance": 4,
+      "nodes": [{"id": "mercurio", "spin": [0, "$spin", 0], "geometry": {"type": "sphere", "radius": "$radius", "segments": 64, "rings": 32}, "material": {"color": "#b5aca3", "texture": "mercury", "roughness": 0.9}}]
+    },
+    {
+      "id": "planetas.venus", "name": "Venus", "tags": ["venus", "planeta"],
+      "params": {"radius": 1, "spin": 3}, "previewDistance": 4,
+      "nodes": [{"id": "venus", "spin": [0, "$spin", 0], "geometry": {"type": "sphere", "radius": "$radius", "segments": 64, "rings": 32}, "material": {"color": "#f1d49a", "texture": "venus", "roughness": 0.8, "atmosphere": "#ffd9a0", "atmosphereStrength": 0.9}}]
+    },
+    {
+      "id": "planetas.tierra", "name": "Tierra", "tags": ["tierra", "planeta", "mundo", "océano"],
+      "description": "Tierra con continentes, nubes animadas y atmósfera. Inclinación axial de 23,4°. Parámetros: radius, spin (°/s), clouds.",
+      "params": {"radius": 1, "spin": 10, "clouds": 0.85},
+      "previewDistance": 4,
+      "nodes": [
+        {"id": "tierra", "rotation": [0, 0, 23.4], "spin": [0, "$spin", 0], "geometry": {"type": "sphere", "radius": "$radius", "segments": 96, "rings": 48},
+         "material": {"color": "#ffffff", "texture": "earth", "roughness": 0.65, "clouds": "$clouds", "atmosphere": "#5fa8ff", "atmosphereStrength": 1.2}}
+      ]
+    },
+    {
+      "id": "planetas.luna", "name": "Luna", "tags": ["luna", "satélite", "noche"],
+      "params": {"radius": 0.27, "spin": 2}, "previewDistance": 1.4,
+      "nodes": [{"id": "luna", "spin": [0, "$spin", 0], "geometry": {"type": "sphere", "radius": "$radius", "segments": 64, "rings": 32}, "material": {"color": "#d8d4cc", "texture": "moon", "roughness": 0.95}}]
+    },
+    {
+      "id": "planetas.marte", "name": "Marte", "tags": ["marte", "planeta rojo"],
+      "params": {"radius": 0.53, "spin": 9}, "previewDistance": 2.4,
+      "nodes": [{"id": "marte", "rotation": [0, 0, 25], "spin": [0, "$spin", 0], "geometry": {"type": "sphere", "radius": "$radius", "segments": 64, "rings": 32}, "material": {"color": "#ffffff", "texture": "mars", "roughness": 0.9, "atmosphere": "#ff9a6a", "atmosphereStrength": 0.45}}]
+    },
+    {
+      "id": "planetas.jupiter", "name": "Júpiter", "tags": ["júpiter", "gigante gaseoso"],
+      "params": {"radius": 2.2, "spin": 18}, "previewDistance": 8,
+      "nodes": [{"id": "jupiter", "rotation": [0, 0, 3], "spin": [0, "$spin", 0], "geometry": {"type": "sphere", "radius": "$radius", "segments": 96, "rings": 48}, "material": {"color": "#ffffff", "texture": "jupiter", "roughness": 0.85, "atmosphere": "#f3d6a8", "atmosphereStrength": 0.5}}]
+    },
+    {
+      "id": "planetas.saturno", "name": "Saturno", "tags": ["saturno", "anillos"],
+      "description": "Saturno con anillos translúcidos.",
+      "params": {"radius": 1.8, "spin": 16}, "previewDistance": 8,
+      "nodes": [
+        {"id": "saturno", "rotation": [26.7, 0, 0], "children": [
+          {"spin": [0, "$spin", 0], "geometry": {"type": "sphere", "radius": "$radius", "segments": 96, "rings": 48}, "material": {"color": "#ffffff", "texture": "saturn", "roughness": 0.85, "atmosphere": "#f5e2b8", "atmosphereStrength": 0.5}},
+          {"id": "anillos", "scale": "$radius", "geometry": {"type": "ring", "innerRadius": 1.25, "radius": 2.3, "segments": 128}, "castShadow": false,
+           "material": {"color": "#e8d6b0", "texture": "rings", "roughness": 0.8, "doubleSided": true, "opacity": 0.92}}
+        ]}
+      ]
+    },
+    {
+      "id": "planetas.urano", "name": "Urano", "tags": ["urano", "gigante helado"],
+      "params": {"radius": 1.2, "spin": 12}, "previewDistance": 5,
+      "nodes": [{"id": "urano", "rotation": [0, 0, 97.8], "spin": [0, "$spin", 0], "geometry": {"type": "sphere", "radius": "$radius", "segments": 72, "rings": 36}, "material": {"color": "#ffffff", "texture": "uranus", "roughness": 0.7, "atmosphere": "#a8f0f5", "atmosphereStrength": 0.8}}]
+    },
+    {
+      "id": "planetas.neptuno", "name": "Neptuno", "tags": ["neptuno", "gigante helado"],
+      "params": {"radius": 1.15, "spin": 12}, "previewDistance": 5,
+      "nodes": [{"id": "neptuno", "rotation": [0, 0, 28], "spin": [0, "$spin", 0], "geometry": {"type": "sphere", "radius": "$radius", "segments": 72, "rings": 36}, "material": {"color": "#ffffff", "texture": "neptune", "roughness": 0.7, "atmosphere": "#6c95ff", "atmosphereStrength": 0.9}}]
+    }
+  ]
+}

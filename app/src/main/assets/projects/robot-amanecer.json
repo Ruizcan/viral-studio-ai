@@ -1,0 +1,982 @@
+{
+  "schemaVersion": 2,
+  "id": "robot-amanecer",
+  "title": "El robot que nunca había visto un amanecer",
+  "description": "Historia corta con dos personajes 3D animados con esqueleto (robot y Luz).",
+  "script": [
+    "Había una vez un robot que nunca había visto un amanecer.",
+    "Una noche decidió subir a la colina más alta.",
+    "Allí conoció a Luz, que subía cada mañana.",
+    "Y juntos vieron salir el sol.",
+    "Fin."
+  ],
+  "style": "pastel",
+  "quality": "medio",
+  "seed": 21,
+  "components": {
+    "bosque": {
+      "description": "Decorado reutilizable: árboles, pinos y rocas alrededor de la colina.",
+      "params": {
+        "leaves": "#4f9a3a"
+      },
+      "nodes": [
+        {
+          "position": [
+            -3.2,
+            0,
+            -2.5
+          ],
+          "children": [
+            {
+              "component": "naturaleza.arbol",
+              "params": {
+                "leaves": "$leaves"
+              }
+            }
+          ]
+        },
+        {
+          "position": [
+            3.6,
+            0,
+            -3.5
+          ],
+          "scale": 1.2,
+          "children": [
+            {
+              "component": "naturaleza.pino"
+            }
+          ]
+        },
+        {
+          "position": [
+            -5.5,
+            0,
+            -6
+          ],
+          "scale": 1.4,
+          "children": [
+            {
+              "component": "naturaleza.pino"
+            }
+          ]
+        },
+        {
+          "position": [
+            5.8,
+            0,
+            -7
+          ],
+          "scale": 1.1,
+          "children": [
+            {
+              "component": "naturaleza.arbol",
+              "params": {
+                "leaves": "$leaves",
+                "seed": 140
+              }
+            }
+          ]
+        },
+        {
+          "position": [
+            1.8,
+            0.1,
+            1.2
+          ],
+          "scale": 0.5,
+          "children": [
+            {
+              "component": "naturaleza.roca",
+              "params": {
+                "seed": 141
+              }
+            }
+          ]
+        },
+        {
+          "position": [
+            -2.0,
+            0.1,
+            1.8
+          ],
+          "scale": 0.35,
+          "children": [
+            {
+              "component": "naturaleza.roca",
+              "params": {
+                "seed": 142
+              }
+            }
+          ]
+        },
+        {
+          "position": [
+            -1.2,
+            0,
+            0.8
+          ],
+          "children": [
+            {
+              "component": "naturaleza.flor",
+              "params": {
+                "petals": "#ff8fab"
+              }
+            }
+          ]
+        },
+        {
+          "position": [
+            1.0,
+            0,
+            2.2
+          ],
+          "rotation": [
+            0,
+            60,
+            0
+          ],
+          "children": [
+            {
+              "component": "naturaleza.flor",
+              "params": {
+                "petals": "#ffd166"
+              }
+            }
+          ]
+        },
+        {
+          "position": [
+            0,
+            -0.02,
+            -14
+          ],
+          "scale": [
+            3,
+            1.6,
+            2
+          ],
+          "children": [
+            {
+              "component": "naturaleza.montana",
+              "params": {
+                "seed": 143
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "meta": {
+    "autor": "Viral Studio AI (demo)"
+  },
+  "scenes": [
+    {
+      "id": "noche",
+      "durationSeconds": 6,
+      "transition": {
+        "type": "fade",
+        "duration": 1.0
+      },
+      "environment": {
+        "type": "gradient",
+        "top": "#0a1030",
+        "bottom": "#1c2350",
+        "horizon": "#3a3a78",
+        "stars": 0.7,
+        "fogColor": "#1c2350",
+        "fogDensity": 0.025,
+        "ground": {
+          "color": "#38563a",
+          "texture": "grass",
+          "textureScale": 40
+        }
+      },
+      "camera": {
+        "fov": 40,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0,
+              2.6,
+              8
+            ],
+            "target": [
+              0,
+              1.0,
+              0
+            ],
+            "easing": "cinematic"
+          },
+          {
+            "t": 6,
+            "position": [
+              1.5,
+              1.6,
+              4.2
+            ],
+            "target": [
+              0,
+              1.0,
+              0
+            ]
+          }
+        ],
+        "dof": {
+          "aperture": 0.25
+        }
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            0.4,
+            -1,
+            -0.6
+          ],
+          "color": "#9db4ff",
+          "intensity": 0.9,
+          "castShadow": true
+        },
+        {
+          "type": "hemisphere",
+          "skyColor": "#3a4a90",
+          "groundColor": "#101820",
+          "intensity": 0.7
+        },
+        {
+          "type": "point",
+          "position": [
+            0,
+            2.0,
+            0.8
+          ],
+          "color": "#7fe8ff",
+          "intensity": 1.6,
+          "range": 4
+        }
+      ],
+      "nodes": [
+        {
+          "id": "robot",
+          "rotation": [
+            0,
+            15,
+            0
+          ],
+          "children": [
+            {
+              "component": "personajes.robot",
+              "params": {
+                "clip": "idle"
+              }
+            }
+          ]
+        },
+        {
+          "component": "bosque",
+          "params": {
+            "leaves": "#3d6e3a"
+          }
+        },
+        {
+          "id": "luciernagas",
+          "position": [
+            0,
+            1.2,
+            0
+          ],
+          "particles": {
+            "count": 70,
+            "emitter": "box",
+            "radius": 3,
+            "size": 0.05,
+            "color": "#fff59d",
+            "color2": "#c6ff8a",
+            "lifetime": 4,
+            "speed": 0.15,
+            "opacity": 0.9,
+            "seed": 4
+          }
+        }
+      ],
+      "texts": [
+        {
+          "text": "Había una vez un robot que nunca había visto un amanecer.",
+          "style": "caption",
+          "y": 0.82,
+          "from": 0.6,
+          "enter": "typewriter",
+          "animDuration": 1.5
+        }
+      ]
+    },
+    {
+      "id": "subida",
+      "durationSeconds": 6,
+      "transition": {
+        "type": "crossfade",
+        "duration": 0.8
+      },
+      "environment": {
+        "type": "gradient",
+        "top": "#0d1538",
+        "bottom": "#2a2f63",
+        "horizon": "#4a3f86",
+        "stars": 0.5,
+        "fogColor": "#2a2f63",
+        "fogDensity": 0.025,
+        "ground": {
+          "color": "#3a5a3c",
+          "texture": "grass",
+          "textureScale": 40
+        }
+      },
+      "camera": {
+        "fov": 38,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              4.5,
+              1.4,
+              3
+            ],
+            "target": [
+              0,
+              1.0,
+              -1
+            ],
+            "easing": "linear"
+          },
+          {
+            "t": 6,
+            "position": [
+              3.5,
+              1.6,
+              -2.5
+            ],
+            "target": [
+              0,
+              1.0,
+              -4
+            ]
+          }
+        ]
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            0.4,
+            -1,
+            -0.6
+          ],
+          "color": "#a7b8ff",
+          "intensity": 1.0,
+          "castShadow": true
+        },
+        {
+          "type": "hemisphere",
+          "skyColor": "#4a5aa0",
+          "groundColor": "#101820",
+          "intensity": 0.7
+        }
+      ],
+      "nodes": [
+        {
+          "id": "robot",
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "animations": [
+            {
+              "property": "position",
+              "keyframes": [
+                {
+                  "t": 0,
+                  "v": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "easing": "linear"
+                },
+                {
+                  "t": 6,
+                  "v": [
+                    0,
+                    0,
+                    -5.4
+                  ]
+                }
+              ]
+            }
+          ],
+          "children": [
+            {
+              "component": "personajes.robot",
+              "params": {
+                "clip": "walk"
+              }
+            }
+          ]
+        },
+        {
+          "component": "bosque"
+        }
+      ],
+      "texts": [
+        {
+          "text": "Una noche decidió subir a la colina más alta.",
+          "style": "caption",
+          "y": 0.82,
+          "from": 0.4,
+          "enter": "typewriter",
+          "animDuration": 1.4
+        }
+      ]
+    },
+    {
+      "id": "encuentro",
+      "durationSeconds": 6,
+      "transition": {
+        "type": "slide",
+        "duration": 0.7,
+        "direction": "left"
+      },
+      "environment": {
+        "type": "sky",
+        "top": "#2a2f6a",
+        "bottom": "#e9a08a",
+        "horizon": "#f6b38a",
+        "stars": 0.2,
+        "fogColor": "#c98a8a",
+        "fogDensity": 0.02,
+        "ground": {
+          "color": "#4a6a3c",
+          "texture": "grass",
+          "textureScale": 40
+        }
+      },
+      "camera": {
+        "fov": 38,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0.0,
+              1.54,
+              6.09
+            ],
+            "target": [
+              0,
+              1.1,
+              0
+            ],
+            "easing": "inOutSine"
+          },
+          {
+            "t": 6,
+            "position": [
+              -1.16,
+              1.68,
+              5.22
+            ],
+            "target": [
+              0,
+              1.1,
+              0
+            ]
+          }
+        ],
+        "dof": {
+          "aperture": 0.3
+        }
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -0.3,
+            -0.35,
+            -1
+          ],
+          "color": "#ffc7a0",
+          "intensity": 1.6,
+          "castShadow": true
+        },
+        {
+          "type": "hemisphere",
+          "skyColor": "#8a7ac8",
+          "groundColor": "#2a2a20",
+          "intensity": 0.8
+        }
+      ],
+      "nodes": [
+        {
+          "id": "robot",
+          "position": [
+            -0.65,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            35,
+            0
+          ],
+          "children": [
+            {
+              "component": "personajes.robot",
+              "params": {
+                "clip": "wave"
+              }
+            }
+          ]
+        },
+        {
+          "id": "luz",
+          "position": [
+            0.7,
+            0,
+            0.1
+          ],
+          "rotation": [
+            0,
+            -35,
+            0
+          ],
+          "children": [
+            {
+              "component": "personajes.persona",
+              "params": {
+                "clip": "talk",
+                "tint": "#ffe0f0"
+              }
+            }
+          ]
+        },
+        {
+          "component": "bosque"
+        }
+      ],
+      "texts": [
+        {
+          "text": "Allí conoció a Luz, que subía cada mañana.",
+          "style": "caption",
+          "y": 0.82,
+          "from": 0.4,
+          "enter": "typewriter",
+          "animDuration": 1.2
+        },
+        {
+          "text": "Luz",
+          "style": "label",
+          "follow": "luz",
+          "followOffset": [
+            0,
+            2.05,
+            0
+          ],
+          "from": 1.6,
+          "enter": "pop"
+        }
+      ]
+    },
+    {
+      "id": "amanecer",
+      "durationSeconds": 7,
+      "transition": {
+        "type": "crossfade",
+        "duration": 1.0
+      },
+      "environment": {
+        "type": "sky",
+        "top": "#3f7fd8",
+        "bottom": "#ffd6a6",
+        "horizon": "#ff9e5e",
+        "fogColor": "#ffc79a",
+        "fogDensity": 0.01,
+        "ground": {
+          "color": "#5c8a45",
+          "texture": "grass",
+          "textureScale": 40
+        }
+      },
+      "camera": {
+        "fov": 42,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0,
+              1.2,
+              4.5
+            ],
+            "target": [
+              0,
+              1.4,
+              -10
+            ],
+            "easing": "cinematic"
+          },
+          {
+            "t": 7,
+            "position": [
+              0,
+              2.2,
+              6.5
+            ],
+            "target": [
+              0,
+              2.2,
+              -10
+            ]
+          }
+        ]
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            0,
+            -0.15,
+            1
+          ],
+          "color": "#ffd2a0",
+          "intensity": 2.6,
+          "castShadow": true,
+          "animations": [
+            {
+              "property": "intensity",
+              "keyframes": [
+                {
+                  "t": 0,
+                  "v": 0.8,
+                  "easing": "inOutSine"
+                },
+                {
+                  "t": 5,
+                  "v": 2.4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "hemisphere",
+          "skyColor": "#ffd0a0",
+          "groundColor": "#2e3a20",
+          "intensity": 0.9
+        }
+      ],
+      "nodes": [
+        {
+          "id": "sol",
+          "animations": [
+            {
+              "property": "position",
+              "keyframes": [
+                {
+                  "t": 0,
+                  "v": [
+                    0,
+                    -2.5,
+                    -30
+                  ],
+                  "easing": "outCubic"
+                },
+                {
+                  "t": 6,
+                  "v": [
+                    0,
+                    5,
+                    -30
+                  ]
+                }
+              ]
+            }
+          ],
+          "children": [
+            {
+              "component": "planetas.sol",
+              "params": {
+                "radius": 3,
+                "spin": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "robot",
+          "position": [
+            -0.6,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "children": [
+            {
+              "component": "personajes.robot",
+              "params": {
+                "clip": "celebrate"
+              }
+            }
+          ]
+        },
+        {
+          "id": "luz",
+          "position": [
+            0.6,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            180,
+            0
+          ],
+          "children": [
+            {
+              "component": "personajes.persona",
+              "params": {
+                "clip": "celebrate",
+                "tint": "#ffe0f0"
+              }
+            }
+          ]
+        },
+        {
+          "component": "bosque",
+          "params": {
+            "leaves": "#5fae45"
+          }
+        }
+      ],
+      "texts": [
+        {
+          "text": "Y juntos vieron salir el sol.",
+          "style": "caption",
+          "y": 0.82,
+          "from": 1.2,
+          "enter": "typewriter",
+          "animDuration": 1.2
+        }
+      ]
+    },
+    {
+      "id": "fin",
+      "durationSeconds": 5,
+      "transition": {
+        "type": "zoom",
+        "duration": 0.7
+      },
+      "environment": {
+        "type": "sky",
+        "top": "#2f6bc4",
+        "bottom": "#f3dcb8",
+        "horizon": "#ffc58f",
+        "ground": {
+          "color": "#6a9a4c",
+          "texture": "grass",
+          "textureScale": 40
+        },
+        "fogColor": "#8fa9d6",
+        "fogDensity": 0.045
+      },
+      "camera": {
+        "fov": 40,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0,
+              2.2,
+              6
+            ],
+            "target": [
+              0,
+              2.4,
+              0
+            ],
+            "easing": "inOutSine"
+          },
+          {
+            "t": 5,
+            "position": [
+              0,
+              3.0,
+              8
+            ],
+            "target": [
+              0,
+              2.8,
+              0
+            ]
+          }
+        ]
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -0.4,
+            -0.7,
+            -0.5
+          ],
+          "color": "#fff1dc",
+          "intensity": 2.2,
+          "castShadow": true
+        },
+        {
+          "type": "hemisphere",
+          "skyColor": "#bcd8ff",
+          "groundColor": "#3d4a2a",
+          "intensity": 0.9
+        }
+      ],
+      "nodes": [
+        {
+          "orbit": {
+            "radius": 2.5,
+            "speed": 40,
+            "phase": 0,
+            "center": [
+              0,
+              3.2,
+              -1
+            ],
+            "faceForward": true
+          },
+          "children": [
+            {
+              "rotation": [
+                0,
+                0,
+                -15
+              ],
+              "children": [
+                {
+                  "component": "animales.pajaro"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "orbit": {
+            "radius": 3.2,
+            "speed": 32,
+            "phase": 140,
+            "center": [
+              0,
+              3.6,
+              -2
+            ],
+            "faceForward": true
+          },
+          "children": [
+            {
+              "rotation": [
+                0,
+                0,
+                -15
+              ],
+              "children": [
+                {
+                  "component": "animales.pajaro",
+                  "params": {
+                    "color": "#ff8a3d"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "position": [
+            1.2,
+            1.6,
+            1
+          ],
+          "rotation": [
+            20,
+            -30,
+            0
+          ],
+          "scale": 0.6,
+          "children": [
+            {
+              "component": "animales.mariposa"
+            }
+          ]
+        },
+        {
+          "id": "robot",
+          "position": [
+            -0.6,
+            0,
+            0
+          ],
+          "children": [
+            {
+              "component": "personajes.robot",
+              "params": {
+                "clip": "wave"
+              }
+            }
+          ]
+        },
+        {
+          "id": "luz",
+          "position": [
+            0.6,
+            0,
+            0
+          ],
+          "children": [
+            {
+              "component": "personajes.persona",
+              "params": {
+                "clip": "wave",
+                "tint": "#ffe0f0"
+              }
+            }
+          ]
+        },
+        {
+          "component": "bosque",
+          "params": {
+            "leaves": "#6abf4b"
+          }
+        }
+      ],
+      "texts": [
+        {
+          "text": "Fin",
+          "style": "title",
+          "size": 130,
+          "y": 0.2,
+          "from": 0.4,
+          "enter": "pop",
+          "box": "#1b2a4a99"
+        },
+        {
+          "text": "¿Qué historia quieres ver mañana?",
+          "style": "caption",
+          "y": 0.84,
+          "from": 1.4
+        }
+      ]
+    }
+  ]
+}

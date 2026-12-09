@@ -1,0 +1,1260 @@
+{
+  "schemaVersion": 2,
+  "id": "viaje-sistema-solar",
+  "title": "Viaje cinematográfico por el sistema solar",
+  "description": "Del Sol a Neptuno en 9 escenas, con datos reales y una vista final de las órbitas.",
+  "script": [
+    "Todo empieza en el Sol, que concentra el 99,8 % de la masa del sistema solar.",
+    "Mercurio y Venus: el más rápido y el más caliente.",
+    "La Tierra, a 150 millones de km del Sol, con su Luna.",
+    "Marte, el planeta rojo.",
+    "El cinturón de asteroides.",
+    "Júpiter, tan grande que cabrían más de 1.300 Tierras.",
+    "Saturno y sus anillos de hielo.",
+    "Urano y Neptuno, los gigantes helados.",
+    "Nuestro hogar cósmico."
+  ],
+  "style": "cinematico",
+  "quality": "medio",
+  "targetDurationSeconds": 60,
+  "seed": 3,
+  "components": {
+    "dato": {
+      "description": "Etiqueta de un planeta: nada 3D, sólo agrupa un planeta con su nombre (ejemplo de componente local).",
+      "params": {
+        "planeta": "planetas.tierra",
+        "radius": 1
+      },
+      "nodes": [
+        {
+          "component": "$planeta",
+          "params": {
+            "radius": "$radius"
+          }
+        }
+      ]
+    }
+  },
+  "meta": {
+    "autor": "Viral Studio AI (demo)",
+    "fuentes": "NASA Planetary Fact Sheet (valores redondeados)"
+  },
+  "scenes": [
+    {
+      "id": "sol",
+      "durationSeconds": 7,
+      "transition": {
+        "type": "fade",
+        "duration": 1.0
+      },
+      "environment": {
+        "type": "space",
+        "stars": 0.9,
+        "nebula": 0.5,
+        "nebulaColor": "#5a2a1a"
+      },
+      "camera": {
+        "fov": 40,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0.0,
+              3.8,
+              25.6
+            ],
+            "target": [
+              0,
+              0.6,
+              0
+            ],
+            "easing": "cinematic"
+          },
+          {
+            "t": 7,
+            "position": [
+              4.8,
+              1.4,
+              11.2
+            ],
+            "target": [
+              0,
+              0.6,
+              0
+            ]
+          }
+        ]
+      },
+      "lights": [
+        {
+          "type": "ambient",
+          "color": "#ffffff",
+          "intensity": 0.2
+        }
+      ],
+      "nodes": [
+        {
+          "id": "sol",
+          "children": [
+            {
+              "component": "planetas.sol",
+              "params": {
+                "radius": 2.4,
+                "spin": 5
+              }
+            }
+          ]
+        },
+        {
+          "id": "llamaradas",
+          "particles": {
+            "count": 600,
+            "emitter": "sphere",
+            "radius": 2.5,
+            "size": 0.18,
+            "color": "#ffcf6b",
+            "color2": "#ff5a1f",
+            "lifetime": 2.5,
+            "speed": 0.6,
+            "opacity": 0.55,
+            "seed": 2
+          }
+        }
+      ],
+      "texts": [
+        {
+          "text": "Viaje por el",
+          "style": "kicker",
+          "y": 0.13,
+          "from": 0.6,
+          "enter": "fade"
+        },
+        {
+          "text": "Sistema solar",
+          "style": "title",
+          "y": 0.2,
+          "from": 0.9,
+          "enter": "zoom"
+        },
+        {
+          "text": "El Sol tiene el {n} % de toda la masa",
+          "style": "caption",
+          "y": 0.85,
+          "from": 2.5,
+          "countFrom": 90,
+          "countTo": 99.8,
+          "decimals": 1
+        }
+      ]
+    },
+    {
+      "id": "interiores",
+      "durationSeconds": 7,
+      "transition": {
+        "type": "crossfade",
+        "duration": 0.7
+      },
+      "environment": {
+        "type": "space",
+        "stars": 0.8
+      },
+      "camera": {
+        "fov": 42,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              -4.5,
+              1.8,
+              12.0
+            ],
+            "target": [
+              0,
+              0.3,
+              0
+            ],
+            "easing": "inOutSine"
+          },
+          {
+            "t": 7,
+            "position": [
+              4.25,
+              1.2,
+              10.5
+            ],
+            "target": [
+              0.5,
+              0.3,
+              0
+            ]
+          }
+        ]
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            1,
+            -0.1,
+            -0.3
+          ],
+          "color": "#fff1dc",
+          "intensity": 2.45
+        },
+        {
+          "type": "ambient",
+          "color": "#141826",
+          "intensity": 0.3
+        }
+      ],
+      "nodes": [
+        {
+          "id": "mercurio",
+          "position": [
+            -0.9,
+            1.3,
+            0
+          ],
+          "children": [
+            {
+              "component": "planetas.mercurio",
+              "params": {
+                "radius": 0.7
+              }
+            }
+          ]
+        },
+        {
+          "id": "venus",
+          "position": [
+            0.7,
+            -0.7,
+            -1
+          ],
+          "children": [
+            {
+              "component": "planetas.venus",
+              "params": {
+                "radius": 1.3
+              }
+            }
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "Mercurio",
+          "style": "label",
+          "follow": "mercurio",
+          "followOffset": [
+            0,
+            1.0,
+            0
+          ],
+          "from": 0.8
+        },
+        {
+          "text": "Venus",
+          "style": "label",
+          "follow": "venus",
+          "followOffset": [
+            0,
+            1.7,
+            0
+          ],
+          "from": 1.2
+        },
+        {
+          "text": "Venus llega a {n} °C",
+          "style": "caption",
+          "y": 0.85,
+          "from": 2.2,
+          "countFrom": 0,
+          "countTo": 465
+        },
+        {
+          "text": "más caliente que Mercurio, aunque está más lejos del Sol",
+          "style": "subtitle",
+          "size": 40,
+          "y": 0.91,
+          "from": 3.2
+        }
+      ]
+    },
+    {
+      "id": "tierra",
+      "durationSeconds": 7,
+      "transition": {
+        "type": "zoom",
+        "duration": 0.7
+      },
+      "environment": {
+        "type": "space",
+        "stars": 0.8,
+        "nebula": 0.2
+      },
+      "camera": {
+        "fov": 38,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              6.8,
+              2.95,
+              10.2
+            ],
+            "target": [
+              0,
+              0.4,
+              0
+            ],
+            "easing": "cinematic"
+          },
+          {
+            "t": 7,
+            "position": [
+              -3.4,
+              1.76,
+              8.5
+            ],
+            "target": [
+              0,
+              0.4,
+              0
+            ]
+          }
+        ],
+        "dof": {
+          "aperture": 0.2
+        }
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -1,
+            -0.1,
+            -0.5
+          ],
+          "color": "#fff3e0",
+          "intensity": 2.3
+        },
+        {
+          "type": "ambient",
+          "color": "#141826",
+          "intensity": 0.3
+        }
+      ],
+      "nodes": [
+        {
+          "id": "tierra",
+          "component": "dato",
+          "params": {
+            "planeta": "planetas.tierra",
+            "radius": 1.5
+          }
+        },
+        {
+          "id": "luna",
+          "orbit": {
+            "radius": 3.2,
+            "speed": 25,
+            "phase": 120,
+            "tilt": 6
+          },
+          "children": [
+            {
+              "component": "planetas.luna",
+              "params": {
+                "radius": 0.4
+              }
+            }
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "La Tierra",
+          "style": "title",
+          "y": 0.18,
+          "from": 0.4,
+          "enter": "rise"
+        },
+        {
+          "text": "a {n} millones de km del Sol",
+          "style": "caption",
+          "y": 0.85,
+          "from": 1.6,
+          "countFrom": 0,
+          "countTo": 150
+        }
+      ]
+    },
+    {
+      "id": "marte",
+      "durationSeconds": 6,
+      "transition": {
+        "type": "slide",
+        "duration": 0.6,
+        "direction": "left"
+      },
+      "environment": {
+        "type": "space",
+        "stars": 0.8,
+        "nebula": 0.3,
+        "nebulaColor": "#6a2a1a"
+      },
+      "camera": {
+        "fov": 36,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0.0,
+              1.1,
+              7.6
+            ],
+            "target": [
+              0,
+              0.3,
+              0
+            ],
+            "easing": "inOutSine"
+          },
+          {
+            "t": 6,
+            "position": [
+              3.6,
+              1.9,
+              6.4
+            ],
+            "target": [
+              0,
+              0.3,
+              0
+            ]
+          }
+        ]
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -1,
+            -0.2,
+            -0.4
+          ],
+          "color": "#fff0dc",
+          "intensity": 2.3
+        },
+        {
+          "type": "ambient",
+          "color": "#1a1210",
+          "intensity": 0.3
+        }
+      ],
+      "nodes": [
+        {
+          "id": "marte",
+          "children": [
+            {
+              "component": "planetas.marte",
+              "params": {
+                "radius": 1.1,
+                "spin": 12
+              }
+            }
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "Marte",
+          "style": "title",
+          "y": 0.18,
+          "from": 0.3,
+          "enter": "pop"
+        },
+        {
+          "text": "Su color rojo es óxido de hierro: el planeta está literalmente oxidado",
+          "style": "caption",
+          "y": 0.84,
+          "from": 1.4
+        }
+      ]
+    },
+    {
+      "id": "cinturon",
+      "durationSeconds": 6,
+      "transition": {
+        "type": "blur",
+        "duration": 0.6
+      },
+      "environment": {
+        "type": "space",
+        "stars": 0.9
+      },
+      "camera": {
+        "fov": 45,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0,
+              1.2,
+              12
+            ],
+            "target": [
+              0,
+              0,
+              7
+            ],
+            "easing": "linear"
+          },
+          {
+            "t": 6,
+            "position": [
+              -3,
+              0.6,
+              7.5
+            ],
+            "target": [
+              -6,
+              0,
+              2
+            ]
+          }
+        ],
+        "dof": {
+          "aperture": 0.35
+        }
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -0.3,
+            -0.2,
+            1
+          ],
+          "color": "#fff1dc",
+          "intensity": 2.16
+        },
+        {
+          "type": "ambient",
+          "color": "#141826",
+          "intensity": 0.35
+        }
+      ],
+      "nodes": [
+        {
+          "id": "cinturon",
+          "children": [
+            {
+              "component": "espacio.cinturon",
+              "params": {
+                "count": 900,
+                "radius": 10,
+                "inner": 6
+              }
+            }
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "El cinturón de asteroides",
+          "style": "title",
+          "size": 78,
+          "y": 0.18,
+          "from": 0.3,
+          "enter": "rise"
+        },
+        {
+          "text": "millones de rocas, pero tan separadas que las naves lo cruzan sin chocar",
+          "style": "caption",
+          "y": 0.84,
+          "from": 1.5
+        }
+      ]
+    },
+    {
+      "id": "jupiter",
+      "durationSeconds": 7,
+      "transition": {
+        "type": "crossfade",
+        "duration": 0.7
+      },
+      "environment": {
+        "type": "space",
+        "stars": 0.7
+      },
+      "camera": {
+        "fov": 40,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0.0,
+              1.7,
+              19.8
+            ],
+            "target": [
+              0,
+              0.8,
+              0
+            ],
+            "easing": "cinematic"
+          },
+          {
+            "t": 7,
+            "position": [
+              4.5,
+              2.96,
+              13.5
+            ],
+            "target": [
+              0,
+              0.8,
+              0
+            ]
+          }
+        ]
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -1,
+            -0.1,
+            -0.5
+          ],
+          "color": "#fff1dc",
+          "intensity": 2.3
+        },
+        {
+          "type": "ambient",
+          "color": "#141826",
+          "intensity": 0.3
+        }
+      ],
+      "nodes": [
+        {
+          "id": "jupiter",
+          "children": [
+            {
+              "component": "planetas.jupiter",
+              "params": {
+                "radius": 2.8,
+                "spin": 20
+              }
+            }
+          ]
+        },
+        {
+          "id": "io",
+          "orbit": {
+            "radius": 4.3,
+            "speed": 30,
+            "phase": 40
+          },
+          "children": [
+            {
+              "component": "planetas.luna",
+              "params": {
+                "radius": 0.18
+              }
+            }
+          ]
+        },
+        {
+          "id": "tierra_escala",
+          "position": [
+            -1.6,
+            -2.5,
+            3.2
+          ],
+          "from": 3,
+          "animations": [
+            {
+              "property": "scale",
+              "keyframes": [
+                {
+                  "t": 0,
+                  "v": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "easing": "spring"
+                },
+                {
+                  "t": 0.8,
+                  "v": [
+                    1,
+                    1,
+                    1
+                  ]
+                }
+              ]
+            }
+          ],
+          "children": [
+            {
+              "component": "planetas.tierra",
+              "params": {
+                "radius": 0.26,
+                "spin": 20
+              }
+            }
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "Júpiter",
+          "style": "title",
+          "y": 0.17,
+          "from": 0.3,
+          "enter": "zoom"
+        },
+        {
+          "text": "Cabrían más de {n} Tierras",
+          "style": "caption",
+          "y": 0.84,
+          "from": 1.4,
+          "countFrom": 0,
+          "countTo": 1300
+        },
+        {
+          "text": "← la Tierra a escala",
+          "style": "label",
+          "follow": "tierra_escala",
+          "followOffset": [
+            0,
+            -0.55,
+            0
+          ],
+          "from": 3.6
+        }
+      ]
+    },
+    {
+      "id": "saturno",
+      "durationSeconds": 7,
+      "transition": {
+        "type": "wipe",
+        "duration": 0.6,
+        "direction": "right"
+      },
+      "environment": {
+        "type": "space",
+        "stars": 0.8,
+        "nebula": 0.25,
+        "nebulaColor": "#3a2a6a"
+      },
+      "camera": {
+        "fov": 38,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              -11.4,
+              7.25,
+              15.2
+            ],
+            "target": [
+              0,
+              0.6,
+              0
+            ],
+            "easing": "inOutCubic"
+          },
+          {
+            "t": 7,
+            "position": [
+              9.5,
+              2.31,
+              14.25
+            ],
+            "target": [
+              0,
+              0.6,
+              0
+            ]
+          }
+        ],
+        "dof": {
+          "aperture": 0.2
+        }
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -1,
+            -0.3,
+            -0.4
+          ],
+          "color": "#fff1dc",
+          "intensity": 2.3
+        },
+        {
+          "type": "ambient",
+          "color": "#141826",
+          "intensity": 0.3
+        }
+      ],
+      "nodes": [
+        {
+          "id": "saturno",
+          "children": [
+            {
+              "component": "planetas.saturno",
+              "params": {
+                "radius": 1.9,
+                "spin": 18
+              }
+            }
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "Saturno",
+          "style": "title",
+          "y": 0.17,
+          "from": 0.3,
+          "enter": "rise"
+        },
+        {
+          "text": "Sus anillos abarcan unos {n} km…",
+          "style": "caption",
+          "y": 0.82,
+          "from": 1.4,
+          "countFrom": 0,
+          "countTo": 280000
+        },
+        {
+          "text": "…y en muchas zonas tienen sólo decenas de metros de grosor",
+          "style": "subtitle",
+          "size": 42,
+          "y": 0.89,
+          "from": 3.4
+        }
+      ]
+    },
+    {
+      "id": "gigantes-helados",
+      "durationSeconds": 7,
+      "transition": {
+        "type": "zoom",
+        "duration": 0.6
+      },
+      "environment": {
+        "type": "space",
+        "stars": 0.9,
+        "nebula": 0.3,
+        "nebulaColor": "#1a3a8a"
+      },
+      "camera": {
+        "fov": 40,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0.0,
+              0.95,
+              13.5
+            ],
+            "target": [
+              0,
+              0.2,
+              0
+            ],
+            "easing": "inOutSine"
+          },
+          {
+            "t": 7,
+            "position": [
+              -2.25,
+              1.7,
+              11.25
+            ],
+            "target": [
+              0,
+              0.2,
+              0
+            ]
+          }
+        ]
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -1,
+            -0.2,
+            -0.6
+          ],
+          "color": "#eef4ff",
+          "intensity": 2.16
+        },
+        {
+          "type": "ambient",
+          "color": "#101828",
+          "intensity": 0.3
+        }
+      ],
+      "nodes": [
+        {
+          "id": "urano",
+          "position": [
+            -1.0,
+            1.6,
+            0
+          ],
+          "children": [
+            {
+              "component": "planetas.urano",
+              "params": {
+                "radius": 1.2
+              }
+            }
+          ]
+        },
+        {
+          "id": "neptuno",
+          "position": [
+            1.1,
+            -0.8,
+            -0.5
+          ],
+          "children": [
+            {
+              "component": "planetas.neptuno",
+              "params": {
+                "radius": 1.15
+              }
+            }
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "Urano",
+          "style": "label",
+          "follow": "urano",
+          "followOffset": [
+            0,
+            1.6,
+            0
+          ],
+          "from": 0.6
+        },
+        {
+          "text": "Neptuno",
+          "style": "label",
+          "follow": "neptuno",
+          "followOffset": [
+            0,
+            -1.6,
+            0
+          ],
+          "from": 1.0
+        },
+        {
+          "text": "Urano gira tumbado: su eje está inclinado {n}°",
+          "style": "caption",
+          "y": 0.86,
+          "from": 2.0,
+          "countFrom": 0,
+          "countTo": 98
+        }
+      ]
+    },
+    {
+      "id": "orbitas",
+      "durationSeconds": 8,
+      "transition": {
+        "type": "flash",
+        "duration": 0.4
+      },
+      "environment": {
+        "type": "space",
+        "stars": 1,
+        "nebula": 0.5
+      },
+      "camera": {
+        "fov": 45,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0,
+              6,
+              22
+            ],
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "easing": "cinematic"
+          },
+          {
+            "t": 8,
+            "position": [
+              0,
+              24,
+              26
+            ],
+            "target": [
+              0,
+              -1,
+              0
+            ]
+          }
+        ]
+      },
+      "lights": [
+        {
+          "type": "point",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "color": "#fff1dc",
+          "intensity": 6,
+          "range": 60
+        },
+        {
+          "type": "ambient",
+          "color": "#141826",
+          "intensity": 0.35
+        }
+      ],
+      "nodes": [
+        {
+          "id": "sol_c",
+          "children": [
+            {
+              "component": "planetas.sol",
+              "params": {
+                "radius": 1.6
+              }
+            }
+          ]
+        },
+        {
+          "orbit": {
+            "radius": 3,
+            "speed": 48,
+            "phase": 10
+          },
+          "children": [
+            {
+              "component": "planetas.mercurio",
+              "params": {
+                "radius": 0.22
+              }
+            }
+          ]
+        },
+        {
+          "orbit": {
+            "radius": 4.4,
+            "speed": 35,
+            "phase": 130
+          },
+          "children": [
+            {
+              "component": "planetas.venus",
+              "params": {
+                "radius": 0.38
+              }
+            }
+          ]
+        },
+        {
+          "orbit": {
+            "radius": 6,
+            "speed": 30,
+            "phase": 250
+          },
+          "children": [
+            {
+              "component": "planetas.tierra",
+              "params": {
+                "radius": 0.4
+              }
+            }
+          ]
+        },
+        {
+          "orbit": {
+            "radius": 7.6,
+            "speed": 24,
+            "phase": 60
+          },
+          "children": [
+            {
+              "component": "planetas.marte",
+              "params": {
+                "radius": 0.3
+              }
+            }
+          ]
+        },
+        {
+          "orbit": {
+            "radius": 10.5,
+            "speed": 13,
+            "phase": 190
+          },
+          "children": [
+            {
+              "component": "planetas.jupiter",
+              "params": {
+                "radius": 1.0
+              }
+            }
+          ]
+        },
+        {
+          "orbit": {
+            "radius": 13.5,
+            "speed": 9.7,
+            "phase": 300
+          },
+          "children": [
+            {
+              "component": "planetas.saturno",
+              "params": {
+                "radius": 0.8
+              }
+            }
+          ]
+        },
+        {
+          "orbit": {
+            "radius": 16,
+            "speed": 6.8,
+            "phase": 20
+          },
+          "children": [
+            {
+              "component": "planetas.urano",
+              "params": {
+                "radius": 0.55
+              }
+            }
+          ]
+        },
+        {
+          "orbit": {
+            "radius": 18.5,
+            "speed": 5.4,
+            "phase": 150
+          },
+          "children": [
+            {
+              "component": "planetas.neptuno",
+              "params": {
+                "radius": 0.55
+              }
+            }
+          ]
+        },
+        {
+          "id": "orbitas",
+          "children": [
+            {
+              "geometry": {
+                "type": "torus",
+                "radius": 6,
+                "tube": 0.012,
+                "segments": 128,
+                "rings": 6
+              },
+              "castShadow": false,
+              "material": {
+                "color": "#8fb4ff",
+                "unlit": true,
+                "opacity": 0.35
+              }
+            },
+            {
+              "geometry": {
+                "type": "torus",
+                "radius": 10.5,
+                "tube": 0.015,
+                "segments": 160,
+                "rings": 6
+              },
+              "castShadow": false,
+              "material": {
+                "color": "#8fb4ff",
+                "unlit": true,
+                "opacity": 0.3
+              }
+            },
+            {
+              "geometry": {
+                "type": "torus",
+                "radius": 13.5,
+                "tube": 0.015,
+                "segments": 160,
+                "rings": 6
+              },
+              "castShadow": false,
+              "material": {
+                "color": "#8fb4ff",
+                "unlit": true,
+                "opacity": 0.25
+              }
+            },
+            {
+              "geometry": {
+                "type": "torus",
+                "radius": 18.5,
+                "tube": 0.018,
+                "segments": 192,
+                "rings": 6
+              },
+              "castShadow": false,
+              "material": {
+                "color": "#8fb4ff",
+                "unlit": true,
+                "opacity": 0.2
+              }
+            }
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "Nuestro hogar cósmico",
+          "style": "title",
+          "y": 0.16,
+          "from": 0.6,
+          "enter": "pop"
+        },
+        {
+          "text": "¿Qué planeta te gustaría visitar?",
+          "style": "caption",
+          "y": 0.85,
+          "from": 2.4
+        },
+        {
+          "text": "Sígueme para el próximo viaje 🚀",
+          "style": "label",
+          "y": 0.91,
+          "from": 4.0,
+          "enter": "pop"
+        }
+      ]
+    }
+  ]
+}

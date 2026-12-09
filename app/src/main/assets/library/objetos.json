@@ -1,0 +1,780 @@
+{
+ "category": "objetos",
+ "label": "Objetos cotidianos",
+ "items": [
+  {
+   "id": "objetos.taza",
+   "name": "Taza de café",
+   "tags": [
+    "taza",
+    "café",
+    "mañana",
+    "cafeína"
+   ],
+   "params": {
+    "color": "#f4f1ea"
+   },
+   "previewDistance": 2.2,
+   "nodes": [
+    {
+     "id": "taza",
+     "geometry": {
+      "type": "lathe",
+      "segments": 40,
+      "profile": [
+       [
+        0.3,
+        0.3
+       ],
+       [
+        0.32,
+        0.15
+       ],
+       [
+        0.3,
+        -0.15
+       ],
+       [
+        0.26,
+        -0.3
+       ],
+       [
+        0.0,
+        -0.31
+       ]
+      ]
+     },
+     "material": {
+      "color": "$color",
+      "roughness": 0.25,
+      "doubleSided": true
+     }
+    },
+    {
+     "position": [
+      0,
+      0.24,
+      0
+     ],
+     "geometry": {
+      "type": "disk",
+      "radius": 0.29,
+      "segments": 40
+     },
+     "material": {
+      "color": "#3b2112",
+      "roughness": 0.15
+     }
+    },
+    {
+     "position": [
+      0.33,
+      0,
+      0
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ],
+     "scale": [
+      0.8,
+      1,
+      1
+     ],
+     "geometry": {
+      "type": "torus",
+      "radius": 0.12,
+      "tube": 0.03,
+      "segments": 24,
+      "rings": 10
+     },
+     "material": {
+      "color": "$color",
+      "roughness": 0.25
+     }
+    },
+    {
+     "id": "vapor",
+     "position": [
+      0,
+      0.3,
+      0
+     ],
+     "particles": {
+      "count": 80,
+      "emitter": "disk",
+      "radius": 0.15,
+      "size": 0.12,
+      "color": "#ffffff",
+      "lifetime": 2.5,
+      "speed": 0.25,
+      "direction": [
+       0,
+       1,
+       0
+      ],
+      "spread": 12,
+      "opacity": 0.18,
+      "additive": false,
+      "seed": 81
+     }
+    }
+   ]
+  },
+  {
+   "id": "objetos.mesa",
+   "name": "Mesa",
+   "tags": [
+    "mesa",
+    "mueble"
+   ],
+   "params": {
+    "color": "#a0683a"
+   },
+   "previewDistance": 4,
+   "previewHeight": 0.4,
+   "nodes": [
+    {
+     "position": [
+      0,
+      0.75,
+      0
+     ],
+     "geometry": {
+      "type": "roundedBox",
+      "width": 1.6,
+      "height": 0.08,
+      "depth": 0.9,
+      "cornerRadius": 0.03
+     },
+     "material": {
+      "color": "$color",
+      "texture": "wood",
+      "textureScale": 2,
+      "roughness": 0.55
+     }
+    },
+    {
+     "position": [
+      0.7,
+      0.37,
+      0.37
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.04,
+      "height": 0.74,
+      "segments": 12
+     },
+     "material": {
+      "color": "$color",
+      "texture": "wood"
+     }
+    },
+    {
+     "position": [
+      -0.7,
+      0.37,
+      0.37
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.04,
+      "height": 0.74,
+      "segments": 12
+     },
+     "material": {
+      "color": "$color",
+      "texture": "wood"
+     }
+    },
+    {
+     "position": [
+      0.7,
+      0.37,
+      -0.37
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.04,
+      "height": 0.74,
+      "segments": 12
+     },
+     "material": {
+      "color": "$color",
+      "texture": "wood"
+     }
+    },
+    {
+     "position": [
+      -0.7,
+      0.37,
+      -0.37
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.04,
+      "height": 0.74,
+      "segments": 12
+     },
+     "material": {
+      "color": "$color",
+      "texture": "wood"
+     }
+    }
+   ]
+  },
+  {
+   "id": "objetos.silla",
+   "name": "Silla",
+   "tags": [
+    "silla",
+    "mueble"
+   ],
+   "params": {
+    "color": "#2f6fb0"
+   },
+   "previewDistance": 3,
+   "previewHeight": 0.5,
+   "nodes": [
+    {
+     "position": [
+      0,
+      0.45,
+      0
+     ],
+     "geometry": {
+      "type": "roundedBox",
+      "width": 0.5,
+      "height": 0.06,
+      "depth": 0.5,
+      "cornerRadius": 0.025
+     },
+     "material": {
+      "color": "$color",
+      "roughness": 0.6
+     }
+    },
+    {
+     "position": [
+      0,
+      0.75,
+      -0.23
+     ],
+     "geometry": {
+      "type": "roundedBox",
+      "width": 0.5,
+      "height": 0.55,
+      "depth": 0.05,
+      "cornerRadius": 0.025
+     },
+     "material": {
+      "color": "$color",
+      "roughness": 0.6
+     }
+    },
+    {
+     "position": [
+      0.21,
+      0.22,
+      0.21
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.022,
+      "height": 0.45,
+      "segments": 10
+     },
+     "material": {
+      "color": "#222222",
+      "metallic": 0.8,
+      "roughness": 0.3
+     }
+    },
+    {
+     "position": [
+      -0.21,
+      0.22,
+      0.21
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.022,
+      "height": 0.45,
+      "segments": 10
+     },
+     "material": {
+      "color": "#222222",
+      "metallic": 0.8,
+      "roughness": 0.3
+     }
+    },
+    {
+     "position": [
+      0.21,
+      0.22,
+      -0.21
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.022,
+      "height": 0.45,
+      "segments": 10
+     },
+     "material": {
+      "color": "#222222",
+      "metallic": 0.8,
+      "roughness": 0.3
+     }
+    },
+    {
+     "position": [
+      -0.21,
+      0.22,
+      -0.21
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.022,
+      "height": 0.45,
+      "segments": 10
+     },
+     "material": {
+      "color": "#222222",
+      "metallic": 0.8,
+      "roughness": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "objetos.lampara",
+   "name": "Lámpara",
+   "tags": [
+    "lámpara",
+    "luz",
+    "noche"
+   ],
+   "params": {
+    "light": "#ffd48a",
+    "on": 1.5
+   },
+   "previewDistance": 3,
+   "previewHeight": 0.6,
+   "nodes": [
+    {
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.18,
+      "height": 0.04,
+      "segments": 28
+     },
+     "position": [
+      0,
+      0.02,
+      0
+     ],
+     "material": {
+      "color": "#2b2b2f",
+      "metallic": 0.7,
+      "roughness": 0.35
+     }
+    },
+    {
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.018,
+      "height": 0.9,
+      "segments": 10
+     },
+     "position": [
+      0,
+      0.47,
+      0
+     ],
+     "material": {
+      "color": "#2b2b2f",
+      "metallic": 0.7,
+      "roughness": 0.35
+     }
+    },
+    {
+     "position": [
+      0,
+      1.02,
+      0
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radiusTop": 0.12,
+      "radiusBottom": 0.28,
+      "height": 0.3,
+      "segments": 32
+     },
+     "material": {
+      "color": "#f3e7cf",
+      "roughness": 0.8,
+      "emissive": "$light",
+      "emissiveIntensity": 0.35,
+      "doubleSided": true
+     }
+    },
+    {
+     "position": [
+      0,
+      0.95,
+      0
+     ],
+     "geometry": {
+      "type": "sphere",
+      "radius": 0.07,
+      "segments": 16,
+      "rings": 10
+     },
+     "material": {
+      "color": "$light",
+      "unlit": true,
+      "emissive": "$light",
+      "emissiveIntensity": "$on"
+     }
+    }
+   ]
+  },
+  {
+   "id": "objetos.libro",
+   "name": "Libro",
+   "tags": [
+    "libro",
+    "leer",
+    "estudiar"
+   ],
+   "params": {
+    "color": "#8f2d2d"
+   },
+   "previewDistance": 2.2,
+   "nodes": [
+    {
+     "geometry": {
+      "type": "roundedBox",
+      "width": 0.7,
+      "height": 0.14,
+      "depth": 1.0,
+      "cornerRadius": 0.02
+     },
+     "material": {
+      "color": "$color",
+      "roughness": 0.6,
+      "texture": "fabric",
+      "textureScale": 2
+     }
+    },
+    {
+     "position": [
+      0.02,
+      0,
+      0
+     ],
+     "geometry": {
+      "type": "box",
+      "width": 0.68,
+      "height": 0.11,
+      "depth": 0.95
+     },
+     "material": {
+      "color": "#f4ecd8",
+      "roughness": 0.9,
+      "texture": "stripes",
+      "textureScale": 30
+     }
+    }
+   ]
+  },
+  {
+   "id": "objetos.reloj",
+   "name": "Reloj",
+   "tags": [
+    "reloj",
+    "tiempo",
+    "horas",
+    "dormir"
+   ],
+   "description": "Reloj de pared cuyas manecillas giran en sentido horario. Parámetro: speed (°/s del minutero).",
+   "params": {
+    "speed": 360,
+    "color": "#f6f4ef",
+    "frame": "#1f2937"
+   },
+   "previewDistance": 2.6,
+   "nodes": [
+    {
+     "id": "reloj",
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "children": [
+      {
+       "geometry": {
+        "type": "cylinder",
+        "radius": 0.6,
+        "height": 0.08,
+        "segments": 64
+       },
+       "material": {
+        "color": "$color",
+        "roughness": 0.4
+       }
+      },
+      {
+       "geometry": {
+        "type": "torus",
+        "radius": 0.62,
+        "tube": 0.06,
+        "segments": 64,
+        "rings": 14
+       },
+       "material": {
+        "color": "$frame",
+        "metallic": 0.6,
+        "roughness": 0.3
+       }
+      },
+      {
+       "position": [
+        0,
+        -0.045,
+        0
+       ],
+       "geometry": {
+        "type": "box",
+        "width": 0.04,
+        "height": 0.01,
+        "depth": 1.0
+       },
+       "material": {
+        "color": "#bbbbbb"
+       }
+      },
+      {
+       "position": [
+        0,
+        -0.045,
+        0
+       ],
+       "rotation": [
+        0,
+        90,
+        0
+       ],
+       "geometry": {
+        "type": "box",
+        "width": 0.04,
+        "height": 0.01,
+        "depth": 1.0
+       },
+       "material": {
+        "color": "#bbbbbb"
+       }
+      },
+      {
+       "id": "horario",
+       "position": [
+        0,
+        -0.06,
+        0
+       ],
+       "spin": [
+        0,
+        "$speed",
+        0
+       ],
+       "timeScale": 0.0833,
+       "children": [
+        {
+         "position": [
+          0,
+          0,
+          0.14
+         ],
+         "geometry": {
+          "type": "box",
+          "width": 0.05,
+          "height": 0.02,
+          "depth": 0.3
+         },
+         "material": {
+          "color": "$frame"
+         }
+        }
+       ]
+      },
+      {
+       "id": "minutero",
+       "position": [
+        0,
+        -0.08,
+        0
+       ],
+       "spin": [
+        0,
+        "$speed",
+        0
+       ],
+       "children": [
+        {
+         "position": [
+          0,
+          0,
+          0.22
+         ],
+         "geometry": {
+          "type": "box",
+          "width": 0.03,
+          "height": 0.02,
+          "depth": 0.46
+         },
+         "material": {
+          "color": "#e63946",
+          "emissive": "#e63946",
+          "emissiveIntensity": 0.2
+         }
+        }
+       ]
+      },
+      {
+       "position": [
+        0,
+        -0.09,
+        0
+       ],
+       "geometry": {
+        "type": "cylinder",
+        "radius": 0.04,
+        "height": 0.02,
+        "segments": 16
+       },
+       "material": {
+        "color": "$frame"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "objetos.cama",
+   "name": "Cama",
+   "tags": [
+    "cama",
+    "dormir",
+    "sueño",
+    "noche"
+   ],
+   "params": {
+    "blanket": "#3d5a98"
+   },
+   "previewDistance": 4.4,
+   "previewHeight": 0.3,
+   "nodes": [
+    {
+     "position": [
+      0,
+      0.2,
+      0
+     ],
+     "geometry": {
+      "type": "roundedBox",
+      "width": 1.5,
+      "height": 0.25,
+      "depth": 2.2,
+      "cornerRadius": 0.05
+     },
+     "material": {
+      "color": "#7a4b2a",
+      "texture": "wood",
+      "roughness": 0.6
+     }
+    },
+    {
+     "position": [
+      0,
+      0.75,
+      -1.1
+     ],
+     "geometry": {
+      "type": "roundedBox",
+      "width": 1.55,
+      "height": 1.0,
+      "depth": 0.1,
+      "cornerRadius": 0.04
+     },
+     "material": {
+      "color": "#7a4b2a",
+      "texture": "wood",
+      "roughness": 0.6
+     }
+    },
+    {
+     "position": [
+      0,
+      0.42,
+      0
+     ],
+     "geometry": {
+      "type": "roundedBox",
+      "width": 1.4,
+      "height": 0.22,
+      "depth": 2.05,
+      "cornerRadius": 0.09
+     },
+     "material": {
+      "color": "#f3f1ec",
+      "roughness": 0.9
+     }
+    },
+    {
+     "position": [
+      0,
+      0.6,
+      -0.8
+     ],
+     "geometry": {
+      "type": "roundedBox",
+      "width": 1.0,
+      "height": 0.16,
+      "depth": 0.4,
+      "cornerRadius": 0.07
+     },
+     "material": {
+      "color": "#ffffff",
+      "roughness": 0.95,
+      "texture": "fabric",
+      "textureScale": 3
+     }
+    },
+    {
+     "position": [
+      0,
+      0.56,
+      0.25
+     ],
+     "geometry": {
+      "type": "roundedBox",
+      "width": 1.46,
+      "height": 0.08,
+      "depth": 1.5,
+      "cornerRadius": 0.035
+     },
+     "material": {
+      "color": "$blanket",
+      "roughness": 0.9,
+      "texture": "fabric",
+      "textureScale": 4
+     }
+    }
+   ]
+  }
+ ]
+}
