@@ -1,18 +1,36 @@
 package com.viralstudio.ai.voice
 
 import android.content.Context
+import android.net.Uri
+import android.os.StatFs
+import com.viralstudio.ai.ai.ModelStore
+import com.viralstudio.ai.audio.Pcm
+import com.viralstudio.ai.audio.SpokenScene
+import com.viralstudio.ai.voice.chatterbox.CbPackage
+import com.viralstudio.ai.voice.chatterbox.ChatterboxEngine
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
 import java.io.File
+import java.security.MessageDigest
+import java.util.zip.ZipInputStream
 
 /**
- * Chatterbox Multilingual es-MX/LATAM (Resemble AI, MIT), local en el teléfono.
+ * Chatterbox Multilingual es-MX/LATAM (Resemble AI, MIT), local en el teléfono con ONNX Runtime.
  *
- * Estado: en investigación (etapa C). Los pesos oficiales (`ResembleAI/Chatterbox-Multilingual-es-mx-latam`)
- * se publican en PyTorch (≈ 3,2 GB en float32) y no existe aún una conversión para móvil de
- * esta versión latinoamericana. Mientras no haya un paquete de voz instalado y probado, este
- * motor aparece como NO disponible: nunca se sustituye por otra voz sin avisar.
+ * Los pesos NO van en la APK: se importa un paquete `.zip` (≈ 810 MB) generado con
+ * `tools/chatterbox-export` a partir de los pesos oficiales `t3_es_mx_latam` y `s3gen_v3`
+ * (conversión ONNX + int8). La importación verifica el SHA-256 de cada archivo.
  */
 class ChatterboxProvider(private val context: Context) : VoiceProvider {
     val dir: File = File(context.filesDir, "voices/chatterbox")
+    private val prefs = context.getSharedPreferences("voice_chatterbox", Context.MODE_PRIVATE)
+
+    /** Pasos del decodificador: 10 = calidad del original; 6 = más rápido. */
+    var flowSteps: Int
+        get() = prefs.getInt("steps", 10)
+        set(v) { prefs.edit().putInt("steps", v.coerceIn(4, 10)).apply() }
 
     override val id = "chatterbox"
     override val title = "Chatterbox LATAM (local, sin Internet)"
@@ -21,16 +39,127 @@ class ChatterboxProvider(private val context: Context) : VoiceProvider {
         expressiveness = true, wordTimings = false,
     )
     override val requirements = listOf(
-        "Un paquete de voz Chatterbox LATAM convertido para Android (descarga o importación aparte; no va dentro de la APK).",
-        "Mucha memoria y CPU: se descarga Qwen y no se carga el render mientras narra.",
+        "El paquete de voz «chatterbox-latam-v1.zip» (≈ 810 MB), importado desde el teléfono. No va dentro de la APK.",
+        "≈ 2 GB de memoria libre mientras narra. Qwen ya se libera antes de narrar y el render 3D empieza después.",
     )
     override val limitations = listOf(
-        "Todavía no hay una conversión para Android del modelo latinoamericano verificada en tu teléfono (etapa C).",
+        "Conversión propia (ONNX + int8) del modelo oficial LATAM: su velocidad y calidad en TU teléfono sólo se conocen tras la prueba de 15 s.",
+        "No admite instrucciones de estilo ni ritmo; sólo expresividad («exaggeration») y guía (CFG) por escena.",
         "Sin tiempos por palabra: subtítulos repartidos dentro de la duración real de cada frase.",
-        "El audio generado lleva la marca de agua inaudible de Resemble AI (Perth) si el paquete la incluye.",
+        "Voces incluidas: las dos de referencia de la demo oficial. El audio NO lleva la marca de agua Perth del original.",
     )
 
-    override fun availability() = Availability(false, "No instalado: la conversión del modelo LATAM para Android está en investigación (etapa C).")
-    override suspend fun voices(): List<VoiceOption> = emptyList()
-    override suspend fun open(): VoiceSession = throw VoiceException("Chatterbox LATAM no está instalado en este teléfono.")
+    fun packageProblems(): List<String> = CbPackage.problems(dir)
+    fun installedBytes(): Long = dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+
+    override fun availability(): Availability {
+        val p = packageProblems()
+        if (p.isEmpty()) {
+            val m = CbPackage.read(dir)!!
+            return Availability(true, "Instalado: ${m.id} · ${m.voices.size} voces · ${installedBytes() / 1_000_000} MB · decodificador de $flowSteps pasos")
+        }
+        return if (!File(dir, CbPackage.MANIFEST).exists()) Availability(false, "No instalado.", "Importa el paquete chatterbox-latam-v1.zip (ver docs/VOZ.md).")
+        else Availability(false, "Paquete incompleto o dañado: ${p.take(3).joinToString("; ")}", "Vuelve a importarlo.")
+    }
+
+    override suspend fun voices(): List<VoiceOption> =
+        CbPackage.read(dir)?.voices?.map { VoiceOption(it.id, it.label, it.description, "es-MX", offline = true) } ?: emptyList()
+
+    override suspend fun open(): VoiceSession = withContext(Dispatchers.Default) {
+        val av = availability()
+        if (!av.ready) throw VoiceException("Chatterbox LATAM: ${av.status} ${av.action ?: ""}".trim())
+        val threads = ModelStore(context).threads().takeIf { it > 0 } ?: Runtime.getRuntime().availableProcessors().coerceIn(2, 6)
+        val engine = try { ChatterboxEngine.load(dir, threads) }
+        catch (e: OutOfMemoryError) { throw VoiceException("No hay memoria suficiente para cargar Chatterbox. Cierra otras apps y vuelve a intentarlo.", cause = e) }
+        catch (e: Throwable) { throw VoiceException("No se pudo cargar Chatterbox: ${e.message ?: e.javaClass.simpleName}", cause = e) }
+        val steps = flowSteps
+        val firstVoice = engine.manifest.voices.first().id
+        object : VoiceSession {
+            override val model = "${engine.manifest.id} (ONNX int8, $threads hilos, $steps pasos)"
+            override val loadSeconds = engine.loadSeconds
+            override suspend fun speak(request: SpeechRequest, workDir: File): SpokenScene {
+                val voice = request.voice?.takeIf { v -> engine.manifest.voices.any { it.id == v } } ?: firstVoice
+                val d = request.direction
+                val ctx = currentCoroutineContext()
+                val text = request.text.replace("*", "").trim()
+                val r = withContext(Dispatchers.Default) {
+                    try {
+                        engine.synthesize(text, voice, ChatterboxEngine.Params(
+                            exaggeration = d.exaggeration.coerceIn(0.25f, 1.2f),
+                            cfgWeight = d.cfgWeight.coerceIn(0f, 1f),
+                            flowSteps = steps,
+                            seed = text.hashCode().toLong(),
+                            maxSeconds = (text.length / 7f + 8f).coerceIn(8f, 40f),
+                        ), cancelled = { !ctx.isActive })
+                    } catch (e: ChatterboxEngine.Cancelled) {
+                        throw VoiceException("Cancelado", VoiceException.Kind.CANCELLED, e)
+                    } catch (e: OutOfMemoryError) {
+                        throw VoiceException("Chatterbox se quedó sin memoria en esta frase.", cause = e)
+                    } catch (e: VoiceException) { throw e } catch (e: Throwable) {
+                        throw VoiceException("Chatterbox falló: ${e.message ?: e.javaClass.simpleName}", cause = e)
+                    }
+                }
+                if (r.hitLimit) throw VoiceException("Chatterbox no terminó la frase dentro del límite de duración (posible repetición). Prueba otra vez o acorta la frase.")
+                return SpokenScene(Pcm(r.sampleRate, r.samples), null)
+            }
+            override fun close() = engine.close()
+        }
+    }
+
+    /** Clave de caché: cambia si cambia el paquete o la calidad. */
+    fun cacheModel(): String = "${CbPackage.read(dir)?.id ?: "?"}/$flowSteps"
+
+    /**
+     * Importa el paquete `.zip` desde [uri]: extrae a una carpeta temporal, verifica tamaño y
+     * SHA-256 de CADA archivo contra el manifiesto y sólo entonces reemplaza el instalado.
+     */
+    suspend fun import(uri: Uri, progress: (String) -> Unit): String = withContext(Dispatchers.IO) {
+        val parent = dir.parentFile!!.apply { mkdirs() }
+        val free = StatFs(parent.path).availableBytes
+        if (free < 1_000_000_000L) throw VoiceException("Espacio libre insuficiente: hay ${free / 1_000_000} MB y el paquete necesita ≈ 1000 MB.")
+        val tmp = File(parent, "chatterbox.importando").apply { deleteRecursively(); mkdirs() }
+        val hashes = HashMap<String, Pair<String, Long>>()
+        try {
+            val input = context.contentResolver.openInputStream(uri) ?: throw VoiceException("No se pudo abrir el archivo elegido.")
+            var total = 0L
+            ZipInputStream(input.buffered(1 shl 16)).use { zip ->
+                val buf = ByteArray(1 shl 16)
+                while (true) {
+                    val e = zip.nextEntry ?: break
+                    if (e.isDirectory) continue
+                    val name = e.name.replace('\\', '/').trimStart('/')
+                    if (name.split('/').any { it == ".." } || name.isBlank()) throw VoiceException("El .zip contiene rutas no válidas: no se importa.")
+                    val out = File(tmp, name).apply { parentFile!!.mkdirs() }
+                    val md = MessageDigest.getInstance("SHA-256")
+                    var n = 0L
+                    out.outputStream().buffered(1 shl 16).use { o ->
+                        while (true) {
+                            if (!currentCoroutineContext().isActive) throw VoiceException("Importación cancelada", VoiceException.Kind.CANCELLED)
+                            val r = zip.read(buf); if (r < 0) break
+                            o.write(buf, 0, r); md.update(buf, 0, r); n += r; total += r
+                            if (total % (50L shl 20) < r) progress("Importando… ${total / 1_000_000} MB")
+                        }
+                    }
+                    hashes[name] = md.digest().joinToString("") { "%02x".format(it) } to n
+                }
+            }
+            val m = CbPackage.read(tmp) ?: throw VoiceException("El archivo no es un paquete Chatterbox (falta manifest.json).")
+            if (m.format != CbPackage.FORMAT) throw VoiceException("Formato de paquete ${m.format} no compatible con esta versión de la app.")
+            progress("Verificando ${m.files.size} archivos…")
+            for ((name, f) in m.files) {
+                val h = hashes[name] ?: throw VoiceException("Falta $name en el paquete.")
+                if (h.second != f.bytes || !h.first.equals(f.sha256, ignoreCase = true)) throw VoiceException("$name está dañado (SHA-256 distinto). Descárgalo de nuevo.")
+            }
+            val problems = CbPackage.problems(tmp)
+            if (problems.isNotEmpty()) throw VoiceException("Paquete incompleto: ${problems.joinToString("; ")}")
+            dir.deleteRecursively()
+            if (!tmp.renameTo(dir)) throw VoiceException("No se pudo instalar el paquete.")
+            "Chatterbox instalado: ${m.id}, ${m.voices.size} voces, ${installedBytes() / 1_000_000} MB, SHA-256 verificado."
+        } catch (e: Throwable) {
+            tmp.deleteRecursively()
+            throw e
+        }
+    }
+
+    fun uninstall() { dir.deleteRecursively() }
 }

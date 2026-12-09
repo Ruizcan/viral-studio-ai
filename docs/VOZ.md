@@ -6,7 +6,7 @@ asignas una voz a cada estilo de video **sin generar ningún video**. La Fábric
 | Motor | Dónde corre | Emoción / estilo | Coste | Estado |
 |---|---|---|---|---|
 | **Gemini TTS** (`gemini-3.8-flash-tts`, alternativa `gemini-3.8-flash-lite-tts`) | En línea (Google) | Sí: estilo por frase (`speech_metadata.style`), pausas, énfasis | Gratis con un proyecto **sin facturación** (cuota limitada) | Integrado; **pendiente de prueba en tu teléfono** |
-| **Chatterbox LATAM** (`ResembleAI/Chatterbox-Multilingual-es-mx-latam`) | Local | Expresividad (`exaggeration`) | Gratis | Etapa C: conversión para Android en curso (ver abajo) |
+| **Chatterbox LATAM** (`ResembleAI/Chatterbox-Multilingual-es-mx-latam`) | Local | Expresividad (`exaggeration`) | Gratis | Conversión ONNX int8 propia, probada en PC; **pendiente de la prueba en el teléfono** |
 | **Voz de Android** | Local | Sólo ritmo y tono | Gratis | Funciona (la de siempre) |
 | **Narración importada** (WAV, MP3, M4A) | Local | La de tu grabación | Gratis | Integrada; pendiente de prueba en tu teléfono |
 
@@ -115,13 +115,62 @@ En «Probar solo el guion» › **Importar mi narración para este guion**: un �
 guion leído en orden. La app lo divide en frases buscando las pausas reales cerca del punto
 esperado (por sílabas) y adapta cada escena a su duración. Usa sólo tu voz o voces autorizadas.
 
-## Chatterbox LATAM (etapa C) — investigación
+## Chatterbox LATAM local (etapa C)
 
-Ver la sección dedicada en este documento cuando la etapa C termine. Hechos verificados hasta ahora:
+### Qué es el paquete
+`chatterbox-latam-v1.zip` (≈ 810 MB, sin compresión) es una conversión propia de los pesos OFICIALES
+`ResembleAI/Chatterbox-Multilingual-es-mx-latam` (MIT). No es la versión en inglés ni el multilingüe
+general. Se reproduce con `tools/chatterbox-export` (scripts incluidos):
+
+| Archivo | Origen | Formato |
+|---|---|---|
+| `t3_lm_int8.onnx` (515 MB) | Transformador Llama de 30 capas + cabeza de voz de `t3_es_mx_latam.safetensors` | ONNX opset 17, int8 dinámico por canal, caché KV explícita |
+| `s3gen_encoder_int8.onnx` (82 MB) | Codificador de `s3gen_v3.pt` | ONNX int8 |
+| `s3gen_estimator_int8.onnx` (97 MB) | Estimador de flujo (CFM) de `s3gen_v3.pt` | ONNX int8; la app hace los pasos de Euler con CFG |
+| `hift.onnx` (84 MB) | Vocoder HiFT de `s3gen_v3.pt` | ONNX float32 |
+| `tables.f16` (38 MB) | Embeddings de texto, voz, posición y emoción de T3 | float16 |
+| `tokenizer.json` | `grapheme_mtl_merged_expanded_v1.json` original | tokenizador BPE (Kotlin, mismos ids que el original: prueba JVM) |
+| `voices/*.cbv` | Condicionamiento precalculado de las voces de referencia de la demo oficial (`es_mx_f1`, `es_m1`) | binario propio |
+| `manifest.json` | Tamaño y SHA-256 de cada archivo | la app los verifica al importar |
+
+Verificado en PC (x86, 4 hilos, CPU):
+- Mi reimplementación del transformador con caché KV coincide con el original (diferencia máxima 3·10⁻⁵).
+- La voz convertida a int8 es inteligible: una transcripción automática (Whisper) reproduce la frase
+  completa de prueba, igual que con el modelo original en PyTorch. Eso NO demuestra que suene natural:
+  hay que escucharla (muestras en `muestras/`, fuera de Git).
+- Motor Kotlin (el mismo código que la app, `tools/voice-probe`): carga 2,4 s · 30 tok/s (25 tok/s = tiempo
+  real) · decodificador 16 s · 12,5 s de audio · memoria de la JVM < 200 MB (los pesos los gestiona ONNX Runtime).
+- PyTorch original float32 en el mismo PC: RTF 3,6 y pico de 7,4 GB. La conversión int8 usa ≈ 2 GB.
+
+**No verificado:** velocidad, memoria, temperatura y calidad en el 2303ERA42L. El teléfono es más lento que
+este PC; hasta hacer la «Prueba de 15 s» no se sabe si narrar un video tarda segundos o minutos.
+
+### Cómo instalarlo en el teléfono
+1. En el teléfono, abre en el navegador la página de la versión del repositorio que contiene
+   `chatterbox-latam-v1.zip` (Releases → «voz-chatterbox-latam-v1»), con tu sesión de GitHub iniciada
+   (el repositorio es privado). Descárgalo: ≈ 810 MB, mejor con Wi-Fi. Necesitas ≈ 1,9 GB libres
+   (el .zip + la copia instalada; después puedes borrar el .zip).
+2. App → pestaña **Voz** → motor **Chatterbox LATAM** → **Importar paquete .zip** → elige el archivo
+   (Descargas). La app copia y verifica el SHA-256 de cada archivo (unos minutos).
+3. Elige la voz con **Ver voces**, pulsa **Prueba de 15 s** y escucha la toma. Copia el diagnóstico
+   (carga, síntesis, duración, memoria máxima, temperatura).
+4. Si el resultado es bueno, «Usar esta voz para el estilo…» y en la **Fábrica** elige Chatterbox.
+
+Calidad del decodificador: «Máxima» (10 pasos, como el original) o «Rápida» (6 pasos, ≈ 30 % menos
+tiempo de decodificación; en PC la transcripción salió igual de completa). Compara las dos escuchando.
+
+Funcionamiento durante la producción: Qwen se carga y se libera antes de narrar; Chatterbox se carga
+sólo para las frases que no están en caché y se libera antes del render 3D. Nunca se cargan los tres a la vez.
+Si Chatterbox falla (memoria, frase que no termina), la Fábrica marca el error: NO cambia a otra voz sin avisar.
+
+### Hechos de la investigación
 - Pesos oficiales LATAM (MIT): `t3_es_mx_latam.safetensors` 2,14 GB (float32, ≈ 0,5 B parámetros)
-  y `s3gen_v3.safetensors` 1,06 GB, más `grapheme_mtl_merged_expanded_v1.json`. Sin `conds.pt`: la voz
-  necesita un audio de referencia. 24 kHz. Marca de agua Perth en la implementación oficial.
-- No existe una conversión ONNX/ExecuTorch publicada de la versión LATAM. `onnx-community/chatterbox-multilingual-ONNX`
-  es el modelo multilingüe GENERAL (no el LATAM). `acul3/chatterbox-tts-android` usa ExecuTorch con
-  el multilingüe general y no publica velocidad ni memoria medidas.
+  y `s3gen_v3.pt` 1,06 GB, más `grapheme_mtl_merged_expanded_v1.json`; `ve.pt` y el tokenizador de voz
+  vienen del repositorio base `ResembleAI/chatterbox`. 24 kHz.
+- `onnx-community/chatterbox-multilingual-ONNX` es el multilingüe GENERAL (no el LATAM). Su script de
+  conversión (`VladOS95-cyber/onnx_conversion_scripts`) sirvió de base para el decodificador.
+  `acul3/chatterbox-tts-android` usa ExecuTorch con el multilingüe general y no publica velocidad ni memoria medidas.
+- La marca de agua Perth (red neuronal aparte) no se incluye en la conversión: el audio NO la lleva.
+- Clonar otras voces necesitaría convertir además el codificador de voz y el tokenizador de audio; no está
+  incluido. Sólo deben usarse voces propias o con autorización.
 - El proyecto oficial `resemble-ai/chatterbox` figura como investigación retirada (sin mantenimiento).

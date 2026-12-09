@@ -1,11 +1,26 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-09 (voz profesional, etapas A/B/D).
+Última actualización: 2026-12-09 (voz profesional, etapas A–D; Chatterbox LATAM convertido).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
 
 ## Fase 1 en el teléfono (informado por el usuario, 2303ERA42L)
 ✅ Exportación 1080×1920 · 30 FPS · 12 s · 360/360 frames verificados · render 52,6 s ·
 ≈17,7 MB · vista previa correcta.
+
+## Voz — etapa C: Chatterbox LATAM
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| Modelo oficial LATAM en PyTorch fp32 (referencia), frase de 12,3 s | PC x86, 4 hilos | ✅ carga 8,6 s · síntesis 43,6 s (RTF 3,6) · pico 7,4 GB |
+| Transformador reescrito con caché KV vs. original | PC | ✅ diferencia máxima 3·10⁻⁵ (prellenado y paso a paso) |
+| ONNX Runtime: LM fp32 / int8 (paso con caché de 240) | PC, 4 hilos | 17 / 38 tok/s (25 tok/s = tiempo real); int8 515 MB |
+| Transcripción automática (Whisper small) de PyTorch, ONNX fp32, ONNX int8, 10/6/4 pasos, referencia recortada y voz masculina | PC | ✅ frase completa reconocida en todas (diferencias menores, p. ej. «una» por «unas») |
+| Motor Kotlin de la app (`tools/voice-probe`) con el paquete real | PC, 4 hilos | ✅ carga 2,4 s · 314 tokens a 30,8 tok/s · decodificador 16,3 s · 12,5 s de audio · transcripción completa |
+| `ChatterboxTokenizerTest`: ids idénticos al tokenizador original en 7 frases (acentos, ñ, ¿¡, «», etiquetas [laughter]) · muestreo · float16 · manifiesto | local | ✅ 3/3 |
+| Regresión completa app + `narrative-jvm` | local | ✅ 127/127 |
+| `lintDebug` · `assembleRelease` + `verify-apk.sh` | local | ✅ 0 errores · 69 364 027 bytes (ONNX Runtime arm64 +36 MB) · `libonnxruntime.so` alineada a 16 KiB |
+| Naturalidad de la voz | — | ⛔ Sólo escuchando (muestras enviadas al usuario) |
+| **Importación, velocidad, memoria y temperatura en el 2303ERA42L** | — | ⛔ **Pendiente de la prueba física** |
 
 ## Voz profesional — etapas A, B y D
 

@@ -227,6 +227,21 @@ class VoiceViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ---- Chatterbox (paquete local)
+    val chatterbox get() = registry.chatterbox
+    fun importChatterbox(uri: Uri) {
+        if (job?.isActive == true) return
+        if (busyElsewhere()) { _message.value = "Espera a que termine la Fábrica o la exportación."; return }
+        job = viewModelScope.launch(Dispatchers.IO) {
+            _busy.value = "Importando paquete Chatterbox…"
+            try { _message.value = chatterbox.import(uri) { _busy.value = it } }
+            catch (e: Throwable) { _message.value = "No se instaló: ${e.message ?: e.javaClass.simpleName}" }
+            finally { _busy.value = null; bump() }
+        }
+    }
+    fun uninstallChatterbox() { chatterbox.uninstall(); _message.value = "Paquete Chatterbox borrado."; bump() }
+    fun setChatterboxSteps(n: Int) { chatterbox.flowSteps = n; bump() }
+
     fun toggleFavorite(v: VoiceOption) {
         val e = _ui.value.engine
         val favs = prefs.favorites

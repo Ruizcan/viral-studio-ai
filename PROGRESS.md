@@ -115,8 +115,11 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
       pausa y se puede seguir con otro motor; nunca se cambia de voz en silencio. Proxy
       opcional Cloudflare Worker (`tools/gemini-proxy`) para que la clave no vaya en la APK.
       Permiso `INTERNET` sólo para Gemini (HTTPS). **Sin probar en el teléfono.**
-- [ ] **Voz — etapa C (Chatterbox LATAM en Android)**: exportación ONNX de los pesos
-      `es-mx-latam`, cuantización, paquete descargable y prueba de 15 s en el teléfono.
+- [x] **Voz — etapa C (Chatterbox LATAM en Android), parte de código**: conversión propia de los pesos
+      oficiales `es-mx-latam` a ONNX + int8 (`tools/chatterbox-export`), paquete importable de ≈ 810 MB
+      con SHA-256, motor Kotlin + ONNX Runtime (`voice/chatterbox`), tokenizador idéntico al original,
+      importación y calidad (10/6 pasos) en la pestaña Voz. Probado en PC con `tools/voice-probe`.
+- [ ] **Voz — etapa C en el teléfono**: prueba de 15 s (carga, velocidad, memoria, temperatura, escucha).
 - [ ] **Prueba física** de TTS, AAC, subtítulos, render médico/narrativo e IA local en el teléfono.
 
 ## Próximas fases (propuestas, histórico de la fase 2)

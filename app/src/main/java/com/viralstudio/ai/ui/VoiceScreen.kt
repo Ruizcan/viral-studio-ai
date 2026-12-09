@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -73,6 +74,7 @@ fun VoiceScreen(vm: VoiceViewModel, modifier: Modifier = Modifier) {
         EngineCard(vm)
 
         if (p.id == "gemini") GeminiConfig(vm)
+        if (p.id == "chatterbox") ChatterboxConfig(vm, busy == null)
 
         if (caps.synthesizes) {
             HorizontalDivider()
@@ -184,6 +186,42 @@ private fun EngineCard(vm: VoiceViewModel) {
             p.limitations.forEach { Text("Limitación: $it", style = MaterialTheme.typography.labelSmall) }
         }
     }
+}
+
+@Composable
+private fun ChatterboxConfig(vm: VoiceViewModel, idle: Boolean) {
+    val cb = vm.chatterbox
+    val refresh by vm.refresh.collectAsState()
+    val installed = remember(refresh) { cb.packageProblems().isEmpty() }
+    val steps = remember(refresh) { cb.flowSteps }
+    var confirm by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::importChatterbox) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Paquete Chatterbox LATAM", fontWeight = FontWeight.Bold)
+            Text("Descarga «chatterbox-latam-v1.zip» en el teléfono (pasos en docs/VOZ.md) y elígelo aquí. Se verifica el SHA-256 de cada archivo; ocupa ≈ 810 MB.",
+                style = MaterialTheme.typography.bodySmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { picker.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }, enabled = idle) {
+                    Text(if (installed) "Reinstalar paquete" else "Importar paquete .zip")
+                }
+                if (installed) OutlinedButton(onClick = { confirm = true }, enabled = idle) { Text("Borrar") }
+            }
+            if (installed) {
+                Text("Calidad del decodificador", style = MaterialTheme.typography.labelMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = steps == 10, onClick = { vm.setChatterboxSteps(10) }, enabled = idle, label = { Text("Máxima (10 pasos)") })
+                    FilterChip(selected = steps == 6, onClick = { vm.setChatterboxSteps(6) }, enabled = idle, label = { Text("Rápida (6 pasos)") })
+                }
+                Text("Usa «Prueba de 15 s» para medir en tu teléfono carga, velocidad, memoria y temperatura, y escucha el resultado.",
+                    style = MaterialTheme.typography.labelSmall)
+            }
+        }
+    }
+    if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+        confirmButton = { TextButton(onClick = { confirm = false; vm.uninstallChatterbox() }) { Text("Borrar") } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancelar") } },
+        text = { Text("¿Borrar el paquete Chatterbox (≈ 810 MB)? Las narraciones ya guardadas en caché se conservan.") })
 }
 
 @OptIn(ExperimentalLayoutApi::class)

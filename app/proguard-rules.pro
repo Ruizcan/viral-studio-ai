@@ -14,3 +14,6 @@
 -keep class com.google.ai.edge.litert.** { *; }
 -keep class com.google.gson.** { *; }
 -dontwarn com.google.ai.edge.**
+
+# ONNX Runtime (voz Chatterbox local): clases usadas desde JNI.
+-keep class ai.onnxruntime.** { *; }

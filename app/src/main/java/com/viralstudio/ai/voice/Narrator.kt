@@ -68,7 +68,7 @@ class Narrator(private val context: Context) {
             // Primero lo que ya está en caché: si todo está, ni siquiera se abre el motor.
             val keys = narrations.mapIndexed { i, t ->
                 val d = directions[i]
-                cache.key(spec.engine, if (spec.engine == "gemini") registry.gemini.settings.model else "", chosen, spec.locale, t.trim(),
+                cache.key(spec.engine, when (spec.engine) { "gemini" -> registry.gemini.settings.model; "chatterbox" -> registry.chatterbox.cacheModel(); else -> "" }, chosen, spec.locale, t.trim(),
                     d.shortStyle, d.rate, d.pitch, d.exaggeration, d.cfgWeight)
             }
             narrations.forEachIndexed { i, t -> if (t.isNotBlank()) cache.get(keys[i])?.let { out[i] = it; cached++ } }

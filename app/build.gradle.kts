@@ -59,6 +59,9 @@ android {
         // bibliotecas x86_64 (~12 MB) que sólo servirían en emuladores.
         jniLibs.excludes += "lib/x86_64/**"
         jniLibs.excludes += "lib/x86/**"
+        // ONNX Runtime (voz Chatterbox) sólo en arm64: el modelo no es viable en teléfonos de 32 bits
+        // y su biblioteca armeabi-v7a sumaría 26 MB a la APK.
+        jniLibs.excludes += "lib/armeabi-v7a/libonnxruntime*.so"
     }
 }
 
@@ -107,8 +110,10 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     // IA local en el dispositivo (Apache-2.0). El modelo .litertlm NO va en la APK: el usuario
-    // lo importa desde su almacenamiento (docs/LOCAL_LLM.md). Sin permiso INTERNET.
+    // lo importa desde su almacenamiento (docs/LOCAL_LLM.md).
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.20.1")
+    // Voz Chatterbox LATAM local (MIT). ONNX Runtime (MIT); el paquete de voz NO va en la APK.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
