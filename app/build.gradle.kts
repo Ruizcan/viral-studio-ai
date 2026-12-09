@@ -74,6 +74,10 @@ tasks.withType<Test>().configureEach {
     dependsOn(copyRobolectricRuntime)
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", robolectricJarsDir.absolutePath)
+    // Opciones de la exportación de vistas previas (-Ppreview.library=histologia, etc.)
+    listOf("preview.every", "preview.project", "preview.quality", "preview.library").forEach { k ->
+        providers.gradleProperty(k).orNull?.let { systemProperty(k, it) }
+    }
 }
 
 dependencies {

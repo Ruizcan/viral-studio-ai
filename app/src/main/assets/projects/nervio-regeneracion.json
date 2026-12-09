@@ -1,0 +1,989 @@
+{
+ "schemaVersion": 2,
+ "id": "nervio-regeneracion",
+ "title": "¿Cómo se regenera un nervio lesionado?",
+ "description": "Degeneración walleriana, bandas de Büngner y cono de crecimiento en un nervio periférico.",
+ "script": [
+  "¿Un nervio cortado puede volver a crecer? En los nervios periféricos, a veces *sí*.",
+  "Un nervio está formado por muchos *axones*: prolongaciones de las neuronas envueltas en mielina, que llevan la señal.",
+  "Si el nervio se corta, el tramo separado de la neurona se degenera. Se llama *degeneración walleriana*.",
+  "Macrófagos y células de Schwann retiran los restos de mielina para dejar el camino libre.",
+  "Luego las *células de Schwann* se alinean y forman un túnel guía, llamado bandas de Büngner.",
+  "Desde el extremo vivo brota un *cono de crecimiento* que avanza muy despacio: aproximadamente de 1 a 3 milímetros al día, según la zona.",
+  "No siempre se recupera todo: cuanto más larga es la espera, más difícil es. Y en el cerebro y la médula, la regeneración es mucho más limitada."
+ ],
+ "style": "medico",
+ "quality": "medio",
+ "seed": 45,
+ "meta": {
+  "autor": "Viral Studio AI (demo médica)",
+  "tipo": "educativo",
+  "fuentes": "StatPearls: Peripheral Nerve Injury (NBK562304 / NBK559108), NCBI Bookshelf; Gordon T., Neurotherapeutics 2016 (doi 10.1007/s13311-015-0415-1); Jessen & Mirsky, J Physiol 2016 (PMC4061866) sobre células de Schwann reparadoras.",
+  "datos": "Degeneración del segmento distal (walleriana); células de Schwann forman bandas de Büngner que guían los brotes; ritmo de regeneración citado ~1 mm/día como regla clínica y 1–3 mm/día según la zona; la denervación prolongada reduce el apoyo de las células de Schwann.",
+  "hipotesis": "Ninguna presentada como hecho. La velocidad es una aproximación clínica que varía entre fuentes.",
+  "aviso": "Educativo, no es consejo médico."
+ },
+ "scenes": [
+  {
+   "id": "gancho",
+   "name": "Pregunta",
+   "durationSeconds": 5,
+   "narration": "¿Un nervio cortado puede volver a crecer? En los nervios periféricos, a veces *sí*.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       -3.75,
+       1.0,
+       6.495
+      ],
+      "target": [
+       0,
+       0.2,
+       0
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 5,
+      "position": [
+       1.077,
+       0.5,
+       6.106
+      ],
+      "target": [
+       0,
+       0.2,
+       0
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "nervio",
+     "position": [
+      0,
+      0.2,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      62
+     ],
+     "scale": 1,
+     "component": "histologia.nervio",
+     "params": {
+      "senal": 0.6
+     }
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Anatomía en 3D",
+     "style": "kicker",
+     "y": 0.055,
+     "from": 0.2,
+     "enter": "fade",
+     "accent": "#0b5f6b"
+    },
+    {
+     "text": "¿Un nervio se regenera?",
+     "style": "title",
+     "y": 0.17,
+     "from": 0.5,
+     "enter": "pop",
+     "color": "#ffffff",
+     "box": "#0b4f5ccc"
+    }
+   ],
+   "transition": {
+    "type": "fade",
+    "duration": 0.5
+   }
+  },
+  {
+   "id": "axon",
+   "name": "El axón",
+   "durationSeconds": 6,
+   "narration": "Un nervio está formado por muchos *axones*: prolongaciones de las neuronas envueltas en mielina, que llevan la señal.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       2.874,
+       0.7,
+       6.163
+      ],
+      "target": [
+       0,
+       0.2,
+       0
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 6,
+      "position": [
+       -0.488,
+       0.4,
+       5.579
+      ],
+      "target": [
+       0,
+       0.2,
+       0
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "axon",
+     "position": [
+      0,
+      0.2,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      62
+     ],
+     "scale": 1,
+     "component": "histologia.axon_mielina",
+     "params": {
+      "senal": 1.6
+     }
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Axón + mielina",
+     "style": "label",
+     "y": 0.13,
+     "from": 0.8,
+     "enter": "rise"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "lesion",
+   "name": "La lesión",
+   "durationSeconds": 6,
+   "narration": "Si el nervio se corta, el tramo separado de la neurona se degenera. Se llama *degeneración walleriana*.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       -2.394,
+       0.8,
+       6.578
+      ],
+      "target": [
+       0,
+       0.2,
+       0
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 6,
+      "position": [
+       0.938,
+       0.4,
+       5.318
+      ],
+      "target": [
+       0,
+       0.2,
+       0
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "lesion",
+     "position": [
+      0,
+      0.2,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      62
+     ],
+     "scale": 1,
+     "component": "histologia.axon_lesionado",
+     "params": {
+      "senal": 0.6
+     }
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Degeneración walleriana",
+     "style": "label",
+     "y": 0.13,
+     "from": 0.8,
+     "enter": "rise"
+    }
+   ],
+   "transition": {
+    "type": "flash",
+    "duration": 0.4
+   }
+  },
+  {
+   "id": "limpieza",
+   "name": "Limpieza",
+   "durationSeconds": 6,
+   "narration": "Macrófagos y células de Schwann retiran los restos de mielina para dejar el camino libre.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       1.376,
+       1.3,
+       2.819
+      ],
+      "target": [
+       0.35,
+       0.8,
+       0
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 6,
+      "position": [
+       0.141,
+       1.1,
+       2.391
+      ],
+      "target": [
+       0.35,
+       0.8,
+       0
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "lesion",
+     "position": [
+      0,
+      0.2,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      62
+     ],
+     "scale": 1,
+     "component": "histologia.axon_lesionado",
+     "params": {
+      "senal": 0.5
+     }
+    },
+    {
+     "id": "macrofago",
+     "position": [
+      0.55,
+      1.05,
+      0.35
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.3,
+     "component": "histologia.macrofago",
+     "animations": [
+      {
+       "property": "position",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": [
+          1.4,
+          1.4,
+          0.4
+         ],
+         "easing": "inOutSine"
+        },
+        {
+         "t": 4,
+         "v": [
+          0.45,
+          0.95,
+          0.35
+         ],
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Limpieza de restos",
+     "style": "label",
+     "y": 0.13,
+     "from": 0.8,
+     "enter": "rise"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "guia",
+   "name": "Bandas de Büngner",
+   "durationSeconds": 6,
+   "narration": "Luego las *células de Schwann* se alinean y forman un túnel guía, llamado bandas de Büngner.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       -2.789,
+       0.8,
+       5.982
+      ],
+      "target": [
+       0,
+       0.2,
+       0
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 6,
+      "position": [
+       0.471,
+       0.5,
+       5.379
+      ],
+      "target": [
+       0,
+       0.2,
+       0
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "bandas",
+     "position": [
+      0,
+      0.2,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      62
+     ],
+     "scale": 1,
+     "component": "histologia.bandas_bungner"
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Túnel guía",
+     "style": "label",
+     "y": 0.13,
+     "from": 0.8,
+     "enter": "rise"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "crecimiento",
+   "name": "Crecimiento",
+   "durationSeconds": 7,
+   "narration": "Desde el extremo vivo brota un *cono de crecimiento* que avanza muy despacio: aproximadamente de 1 a 3 milímetros al día, según la zona.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       2.189,
+       0.7,
+       6.014
+      ],
+      "target": [
+       0,
+       0.2,
+       0
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 7,
+      "position": [
+       -0.903,
+       0.4,
+       5.121
+      ],
+      "target": [
+       0,
+       0.2,
+       0
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "bandas",
+     "position": [
+      0,
+      0.2,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      62
+     ],
+     "scale": 1,
+     "component": "histologia.bandas_bungner"
+    },
+    {
+     "id": "avance",
+     "rotation": [
+      0,
+      0,
+      62
+     ],
+     "position": [
+      0,
+      0.2,
+      0
+     ],
+     "children": [
+      {
+       "id": "cono",
+       "position": [
+        -1.4,
+        0,
+        0
+       ],
+       "rotation": [
+        0,
+        0,
+        0
+       ],
+       "scale": 1,
+       "component": "histologia.cono_crecimiento",
+       "params": {
+        "senal": 1.4
+       },
+       "animations": [
+        {
+         "property": "position.x",
+         "keyframes": [
+          {
+           "t": 0,
+           "v": -1.4,
+           "easing": "inOutSine"
+          },
+          {
+           "t": 6.5,
+           "v": 1.0,
+           "easing": "inOutSine"
+          }
+         ],
+         "loop": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "1–3 mm",
+     "subtitle": "por día (aprox.)",
+     "style": "number",
+     "y": 0.18,
+     "from": 3.0,
+     "enter": "pop",
+     "color": "#0b4f5c",
+     "accent": "#0b4f5c"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "limites",
+   "name": "Límites",
+   "durationSeconds": 6,
+   "narration": "No siempre se recupera todo: cuanto más larga es la espera, más difícil es. Y en el cerebro y la médula, la regeneración es mucho más limitada.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       -1.871,
+       1.5,
+       7.427
+      ],
+      "target": [
+       0.2,
+       0.5,
+       -0.3
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 6,
+      "position": [
+       2.478,
+       1.9,
+       8.2
+      ],
+      "target": [
+       0.2,
+       0.5,
+       -0.3
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "nervio",
+     "position": [
+      0,
+      0.2,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      62
+     ],
+     "scale": 1,
+     "component": "histologia.nervio",
+     "params": {
+      "senal": 0.3
+     }
+    },
+    {
+     "id": "cerebro",
+     "position": [
+      1.0,
+      1.4,
+      -1.2
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.5,
+     "component": "anatomia.cerebro"
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Contenido educativo · no sustituye una consulta",
+     "style": "caption",
+     "y": 0.12,
+     "from": 0.6,
+     "enter": "fade"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  }
+ ]
+}

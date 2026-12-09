@@ -1,0 +1,850 @@
+{
+ "schemaVersion": 2,
+ "id": "foliculo-inflamado",
+ "title": "¿Qué ocurre cuando se inflama un folículo piloso?",
+ "description": "Foliculitis: bacterias, neutrófilos y pústula, explicados en 3D.",
+ "script": [
+  "¿Ese granito rojo alrededor de un pelo? Puede ser un *folículo* inflamado.",
+  "Cada pelo nace en un folículo, una pequeña bolsa de la piel con su *glándula sebácea*.",
+  "Si el folículo se irrita, por roce o pequeñas lesiones, pueden entrar bacterias. La más frecuente es *Staphylococcus aureus*.",
+  "Tu sistema inmune responde: llegan *neutrófilos* que se acumulan en el folículo. Ese cúmulo es el pus.",
+  "En la superficie se ve un granito rojo, a veces con una punta blanca: la *pústula*.",
+  "Los casos leves suelen mejorar solos en pocos días. Si se extiende, duele mucho o se repite, consulta a un profesional."
+ ],
+ "style": "medico",
+ "quality": "medio",
+ "seed": 33,
+ "meta": {
+  "autor": "Viral Studio AI (demo médica)",
+  "tipo": "educativo",
+  "fuentes": "StatPearls: Folliculitis (NBK547754), NCBI Bookshelf; MSD Manual Professional: Folliculitis.",
+  "datos": "Folículo infectado/inflamado que forma pústula o pápula; la causa más común es la foliculitis bacteriana superficial por S. aureus; en la biopsia se ven neutrófilos en el folículo; los casos leves suelen resolverse solos en días (NBK547754).",
+  "hipotesis": "Ninguna. La forma de las bacterias y las células es ilustrativa, no a escala.",
+  "aviso": "Educativo, no es diagnóstico ni tratamiento. Hay otras causas (hongos, Pseudomonas, pelos encarnados) no mostradas."
+ },
+ "scenes": [
+  {
+   "id": "gancho",
+   "name": "El granito",
+   "durationSeconds": 5,
+   "narration": "¿Ese granito rojo alrededor de un pelo? Puede ser un *folículo* inflamado.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       2.25,
+       3.0,
+       5.077
+      ],
+      "target": [
+       -0.45,
+       0.6,
+       0.4
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 5,
+      "position": [
+       -1.115,
+       1.6,
+       3.53
+      ],
+      "target": [
+       -0.45,
+       0.6,
+       0.4
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "piel",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_corte",
+     "params": {
+      "inflamacion": 0.35
+     }
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Anatomía en 3D",
+     "style": "kicker",
+     "y": 0.055,
+     "from": 0.2,
+     "enter": "fade",
+     "accent": "#0b5f6b"
+    },
+    {
+     "text": "Folículo inflamado",
+     "style": "title",
+     "y": 0.17,
+     "from": 0.5,
+     "enter": "pop",
+     "color": "#ffffff",
+     "box": "#0b4f5ccc"
+    }
+   ],
+   "transition": {
+    "type": "fade",
+    "duration": 0.5
+   }
+  },
+  {
+   "id": "foliculo",
+   "name": "El folículo",
+   "durationSeconds": 6,
+   "narration": "Cada pelo nace en un folículo, una pequeña bolsa de la piel con su *glándula sebácea*.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       -2.367,
+       0.6,
+       5.075
+      ],
+      "target": [
+       0,
+       0.0,
+       0
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 6,
+      "position": [
+       0.764,
+       0.3,
+       4.333
+      ],
+      "target": [
+       0,
+       0.0,
+       0
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "foliculo",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.foliculo"
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Folículo piloso",
+     "style": "label",
+     "y": 0.13,
+     "from": 0.8,
+     "enter": "rise"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "bacterias",
+   "name": "Entrada de bacterias",
+   "durationSeconds": 6,
+   "narration": "Si el folículo se irrita, por roce o pequeñas lesiones, pueden entrar bacterias. La más frecuente es *Staphylococcus aureus*.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       0.673,
+       1.5,
+       2.611
+      ],
+      "target": [
+       0,
+       1.1,
+       0.1
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 6,
+      "position": [
+       -0.382,
+       1.2,
+       2.267
+      ],
+      "target": [
+       0,
+       0.5,
+       0.1
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "foliculo",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.foliculo",
+     "params": {
+      "inflamacion": 0.2
+     }
+    },
+    {
+     "id": "bacterias",
+     "position": [
+      0.05,
+      1.3,
+      0.25
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.9,
+     "component": "histologia.bacterias",
+     "animations": [
+      {
+       "property": "position.y",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": 2.2,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 5,
+         "v": 0.5,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Bacterias (ilustrativas)",
+     "style": "label",
+     "y": 0.13,
+     "from": 0.8,
+     "enter": "rise"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "defensas",
+   "name": "Respuesta inmune",
+   "durationSeconds": 6.5,
+   "narration": "Tu sistema inmune responde: llegan *neutrófilos* que se acumulan en el folículo. Ese cúmulo es el pus.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       -1.094,
+       0.8,
+       3.107
+      ],
+      "target": [
+       0,
+       0.3,
+       0.1
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 6.5,
+      "position": [
+       0.621,
+       0.5,
+       2.418
+      ],
+      "target": [
+       0,
+       0.3,
+       0.1
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "foliculo",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.foliculo",
+     "params": {
+      "inflamacion": 1.1,
+      "halo": 0.22
+     }
+    },
+    {
+     "id": "neutrofilos",
+     "position": [
+      0,
+      0.3,
+      0.2
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.8,
+     "component": "histologia.neutrofilos",
+     "params": {
+      "cantidad": 26,
+      "radio": 0.45
+     },
+     "animations": [
+      {
+       "property": "scale",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": [
+          0.2,
+          0.2,
+          0.2
+         ],
+         "easing": "inOutSine"
+        },
+        {
+         "t": 4,
+         "v": [
+          0.8,
+          0.8,
+          0.8
+         ],
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Neutrófilos = pus",
+     "style": "label",
+     "y": 0.13,
+     "from": 0.8,
+     "enter": "rise"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "pustula",
+   "name": "La pústula",
+   "durationSeconds": 5.5,
+   "narration": "En la superficie se ve un granito rojo, a veces con una punta blanca: la *pústula*.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       0.877,
+       1.95,
+       2.416
+      ],
+      "target": [
+       -0.5,
+       0.75,
+       0.45
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 5.5,
+      "position": [
+       -0.352,
+       1.45,
+       2.144
+      ],
+      "target": [
+       -0.5,
+       0.75,
+       0.45
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "piel",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_corte",
+     "params": {
+      "inflamacion": 1.0
+     }
+    },
+    {
+     "id": "pustula",
+     "position": [
+      -0.55,
+      0.8,
+      0.55
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.9,
+     "component": "histologia.neutrofilos",
+     "params": {
+      "cantidad": 14,
+      "radio": 0.16
+     }
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "evolucion",
+   "name": "Evolución",
+   "durationSeconds": 6,
+   "narration": "Los casos leves suelen mejorar solos en pocos días. Si se extiende, duele mucho o se repite, consulta a un profesional.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       -1.779,
+       2.6,
+       5.086
+      ],
+      "target": [
+       0,
+       0.4,
+       0.2
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 6,
+      "position": [
+       2.052,
+       2.0,
+       5.838
+      ],
+      "target": [
+       0,
+       0.4,
+       0.2
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "piel",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_corte",
+     "params": {
+      "inflamacion": 0.0
+     }
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Contenido educativo · no sustituye una consulta",
+     "style": "caption",
+     "y": 0.12,
+     "from": 0.6,
+     "enter": "fade"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  }
+ ]
+}

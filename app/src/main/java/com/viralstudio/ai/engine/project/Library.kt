@@ -44,7 +44,7 @@ class AssetLibrary(val categories: List<LibraryCategory>) {
     companion object {
         /** Orden y nombres de las categorías pedidas. */
         val CATEGORY_ORDER = listOf(
-            "anatomia", "esqueletos", "planetas", "espacio", "animales",
+            "anatomia", "histologia", "instrumental", "esqueletos", "planetas", "espacio", "animales",
             "personajes", "frutas", "objetos", "tecnologia", "naturaleza",
         )
 

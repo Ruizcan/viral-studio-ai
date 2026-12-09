@@ -97,3 +97,24 @@ class AudioPipelineTest {
         assertArrayEquals(mix.data, again.data, 0f)
     }
 }
+
+class CaptionTrackTest {
+    @Test fun medicalCaptionsFollowSceneStartsAndRender() {
+        val w0 = com.viralstudio.ai.narrative.Narration.distribute("Las plaquetas forman un *coágulo* que frena la sangre.", 0.25f, 3f)
+        val w1 = com.viralstudio.ai.narrative.Narration.distribute("Después llega la inflamación.", 0.25f, 2f)
+        val track = com.viralstudio.ai.narrative.CaptionTrack(listOf(0f, 4f), listOf(w0, w1), "medico", 0.70f)
+        assertTrue(track.visibleAt(1f)); assertEquals(0, track.sceneAt(1f))
+        assertEquals(1, track.sceneAt(4.5f)); assertTrue(track.visibleAt(4.5f))
+        assertFalse("tras la voz, sin texto", track.visibleAt(7.5f))
+        // Muestra visual: subtítulo médico (transparente) para componer sobre un render 3D.
+        val img = java.awt.image.BufferedImage(540, 960, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        val g = com.viralstudio.ai.narrative.AwtGfx(img)
+        track.draw(g, 1.6f)
+        g.dispose()
+        val out = File("build/narrative-preview").also { it.mkdirs() }
+        javax.imageio.ImageIO.write(img, "png", File(out, "subtitulo-medico.png"))
+        var opaque = 0
+        for (y in 560 until 800) for (x in 0 until 540) if ((img.getRGB(x, y) ushr 24) > 200) opaque++
+        assertTrue("el subtítulo se dibuja en la zona inferior central", opaque > 2000)
+    }
+}

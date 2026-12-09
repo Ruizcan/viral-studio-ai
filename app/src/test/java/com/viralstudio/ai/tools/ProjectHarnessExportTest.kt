@@ -9,6 +9,7 @@ import com.viralstudio.ai.engine.project.ProjectJson
 import com.viralstudio.ai.engine.project.QualityLevel
 import com.viralstudio.ai.engine.project.TestAssets
 import com.viralstudio.ai.engine.project.VideoProject
+import com.viralstudio.ai.generator.LibraryPreview
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -52,13 +53,20 @@ class ProjectHarnessExportTest {
         val q = QualityLevel.of(System.getProperty("preview.quality") ?: "medio")
         val outDir = File("build/preview-data/v2").also { it.mkdirs() }
         var exported = 0
-        for (file in TestAssets.projectFiles()) {
-            val project = ProjectJson.decodeFromString(VideoProject.serializer(), file.readText())
+        // -Dpreview.library=histologia,instrumental → un frame de la vista previa de cada asset
+        val libCats = System.getProperty("preview.library")?.split(',')?.map { it.trim() }?.toSet()
+        val projects = if (libCats != null) {
+            TestAssets.library.categories.filter { it.category in libCats }.flatMap { it.items }.map { LibraryPreview.item(it) }
+        } else TestAssets.projectFiles().map { ProjectJson.decodeFromString(VideoProject.serializer(), it.readText()) }
+        val libEvery = if (libCats != null) 1000 else every
+        for (project in projects) {
             if (only != null && project.id != only) continue
+            val every = if (libCats != null) libEvery else every
             val ev = ProjectEvaluator(project, TestAssets.library, TestAssets.models, q)
             val frames = ArrayList<FrameScene>()
             var f = 0
-            while (f < ev.timeline.durationInFrames) { frames += ev.evaluate(f); f += every }
+            if (libCats != null) frames += ev.evaluate(60)
+            else while (f < ev.timeline.durationInFrames) { frames += ev.evaluate(f); f += every }
             val meshKeys = LinkedHashSet<String>(); val particleKeys = LinkedHashSet<String>()
             frames.forEach { fs ->
                 listOfNotNull(fs.primary, fs.secondary).forEach { sf ->

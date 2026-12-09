@@ -219,6 +219,39 @@ vec4 tiled(int k, vec2 uv) {
     if (k == 29) { // nieve
         return vec4(vec3(0.92 + 0.08 * n) * vec3(0.97, 0.98, 1.0), 1.0);
     }
+    if (k == 30) { // grasa: adipocitos (celdas grandes, membrana fina más oscura)
+        vec2 c = cell2(uv * 7.0, vec2(7.0));
+        vec2 c2 = cell2(uv * 7.0 + 0.5, vec2(7.0));
+        float edge = smoothstep(0.02, 0.1, c2.x - c.x + 0.05);
+        float wall = 1.0 - smoothstep(0.0, 0.07, abs(c2.x - c.x));
+        return vec4(vec3(0.97 + 0.03 * c.y) * mix(1.0, 0.72, wall) * (0.96 + 0.04 * n) * mix(0.9, 1.0, edge), 1.0);
+    }
+    if (k == 31) { // colágeno: haces de fibras onduladas
+        float w = pfbm2(uv, 3.0, 4);
+        float f = sin((uv.y * 22.0 + sin(uv.x * 2.0 * PI * 3.0 + w * 4.0) * 0.6 + w * 2.0) * 2.0 * PI);
+        float fine = pnoise2(uv * vec2(32.0, 256.0), vec2(32.0, 256.0));
+        return vec4(vec3(0.78 + 0.14 * smoothstep(-0.3, 0.9, f) + 0.08 * fine), 1.0);
+    }
+    if (k == 32) { // músculo esquelético: estrías transversales y fibras
+        float fib = smoothstep(0.0, 0.08, abs(fract(uv.y * 14.0 + pfbm2(uv, 2.0, 3) * 0.6) - 0.5) - 0.42);
+        float str = sin(uv.x * 2.0 * PI * 90.0) * 0.5 + 0.5;
+        return vec4(vec3(0.8 + 0.12 * str + 0.06 * n) * mix(0.75, 1.0, fib), 1.0);
+    }
+    if (k == 33) { // epitelio: células poligonales con núcleo
+        vec2 c = cell2(uv * 14.0, vec2(14.0));
+        vec2 c2 = cell2(uv * 14.0 + 0.37, vec2(14.0));
+        float wall = 1.0 - smoothstep(0.0, 0.06, abs(c2.x - c.x));
+        float nucleus = 1.0 - smoothstep(0.12, 0.18, c.x);
+        vec3 col = vec3(0.92 + 0.08 * c.y);
+        col = mix(col, vec3(0.55, 0.45, 0.7), nucleus * 0.55);
+        return vec4(col * mix(1.0, 0.78, wall), 1.0);
+    }
+    if (k == 34) { // hueso esponjoso / osteonas: anillos concéntricos y poros
+        vec2 c = cell2(uv * 5.0, vec2(5.0));
+        float rings = sin(c.x * 60.0) * 0.5 + 0.5;
+        float canal = 1.0 - smoothstep(0.05, 0.09, c.x);
+        return vec4(vec3(0.86 + 0.1 * rings * (1.0 - c.x) + 0.04 * n) * mix(1.0, 0.55, canal), 1.0);
+    }
     // ruido genérico (22)
     return vec4(vec3(0.75 + 0.25 * n), 1.0);
 }

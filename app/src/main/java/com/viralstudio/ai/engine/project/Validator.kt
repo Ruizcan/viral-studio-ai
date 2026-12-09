@@ -170,6 +170,8 @@ object ProjectValidator {
             if (g.segments !in 3..256) err("$path.geometry.segments", "Entre 3 y 256")
             if (g.rings !in 2..256) err("$path.geometry.rings", "Entre 2 y 256")
             if (g.type == "lathe" && (g.profile.size < 2 || g.profile.any { it.size != 2 })) err("$path.geometry.profile", "lathe necesita ≥ 2 puntos [radio, y]")
+            if (g.type == "branch" && (g.path.size < 2 || g.path.any { it.size != 3 })) err("$path.geometry.path", "branch necesita ≥ 2 puntos [x, y, z] para el tronco")
+            if (g.type == "bundle" && g.count !in 1..64) err("$path.geometry.count", "bundle: entre 1 y 64 fibras")
             if (g.type == "tube" && (g.path.size < 2 || g.path.any { it.size != 3 })) err("$path.geometry.path", "tube necesita ≥ 2 puntos [x, y, z]")
             if (listOf(g.radius, g.width, g.height, g.depth).any { it <= 0f }) err("$path.geometry", "Las dimensiones deben ser positivas")
         }

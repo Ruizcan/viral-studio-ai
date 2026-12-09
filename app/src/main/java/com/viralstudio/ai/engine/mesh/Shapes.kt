@@ -18,6 +18,8 @@ object Shapes {
     val TYPES = setOf(
         "sphere", "box", "roundedBox", "cylinder", "cone", "capsule", "torus", "plane", "disk",
         "ring", "lathe", "tube", "helix", "terrain", "rock", "blob",
+        // anatomía (fase 3)
+        "tissue", "branch", "bundle",
     )
 
     /** Construye la malla de una especificación (ver [GeometrySpec]). */
@@ -41,9 +43,182 @@ object Shapes {
             "terrain" -> terrain(g.width, g.depth, g.segments.coerceIn(8, 256), g.amplitude, g.frequency, g.seed)
             "rock" -> displacedSphere(g.radius, g.amplitude, g.frequency, g.seed, max(2, (3 * detail).toInt()), flat = true)
             "blob" -> displacedSphere(g.radius, g.amplitude, g.frequency, g.seed, max(3, (4 * detail).toInt()), flat = false)
+            "tissue" -> tissue(g.width, g.height, g.depth, g.amplitude, g.amplitudeBottom, g.frequency, g.seed, g.seedBottom ?: g.seed,
+                max(8, (g.segments * detail).toInt().coerceAtMost(160)))
+            "branch" -> branch(g.path.map { floatArrayOf(it[0], it[1], it[2]) }, g.radius, g.radiusTop ?: g.radius * 0.45f,
+                g.count.coerceIn(0, 6), g.levels.coerceIn(0, 3), g.seed, max(6, seg / 4), max(8, (rings * 2)), g.branchLength, g.planar)
+            "bundle" -> bundle(g.width, g.radius, g.tube, g.count.coerceIn(1, 64), g.amplitude, g.frequency, g.seed, max(6, seg / 6), max(12, rings * 2))
             else -> throw IllegalArgumentException("Geometría desconocida: ${g.type}")
         }
-        return if (g.flat && g.type != "rock") flatten(mesh) else mesh
+        val shaped = if (g.flat && g.type != "rock") flatten(mesh) else mesh
+        return if (g.cut) cutHalf(shaped) else shaped
+    }
+
+    /**
+     * Bloque de tejido en corte (piel, mucosa, músculo…): caja de [w]×[h]×[d] con la cara
+     * superior e inferior onduladas por ruido suave (papilas dérmicas, pliegues). Dos capas
+     * encajan si la inferior de una usa la misma amplitud/frecuencia/semilla que la superior
+     * de la siguiente. La cara frontal (z = d/2) es el plano de corte.
+     */
+    fun tissue(w: Float, h: Float, d: Float, ampTop: Float, ampBottom: Float, freq: Float, seedTop: Long, seedBottom: Long, n: Int): Mesh {
+        val nt = ValueNoise(seedTop); val nb = ValueNoise(seedBottom)
+        fun wave(no: ValueNoise, amp: Float, x: Float, z: Float): Float {
+            if (amp == 0f) return 0f
+            val f = no.fbm(x * freq + 31f, 0.37f, z * freq + 17f, 3)
+            // crestas redondeadas tipo papila: realza los máximos
+            return (f - 0.5f) * 2f * amp + amp * 0.35f * kotlin.math.sin(x * freq * 6.2832f * 0.5f + f * 3f)
+        }
+        fun top(x: Float, z: Float) = h / 2 + wave(nt, ampTop, x, z)
+        fun bot(x: Float, z: Float) = -h / 2 + wave(nb, ampBottom, x, z)
+        val b = MeshBuilder()
+        val nz = max(4, (n * d / w).toInt().coerceAtMost(n))
+        val e = w / n * 0.5f
+        // caras superior (normal +y) e inferior (normal -y)
+        for (side in 0..1) {
+            val base = b.vertexCount
+            for (j in 0..nz) for (i in 0..n) {
+                val u = i.toFloat() / n; val v = j.toFloat() / nz
+                val x = (u - 0.5f) * w; val z = (v - 0.5f) * d
+                if (side == 0) {
+                    val nn = norm(floatArrayOf(top(x - e, z) - top(x + e, z), 2 * e, top(x, z - e) - top(x, z + e)))
+                    b.vertex(x, top(x, z), z, nn[0], nn[1], nn[2], u, v)
+                } else {
+                    val nn = norm(floatArrayOf(-(bot(x - e, z) - bot(x + e, z)), -2 * e, -(bot(x, z - e) - bot(x, z + e))))
+                    b.vertex(x, bot(x, z), z, nn[0], nn[1], nn[2], u, v)
+                }
+            }
+            val st = n + 1
+            for (j in 0 until nz) for (i in 0 until n) {
+                val a = base + j * st + i
+                if (side == 0) b.quad(a, a + st, a + st + 1, a + 1) else b.quad(a, a + 1, a + st + 1, a + st)
+            }
+        }
+        // paredes: frente (+z), fondo (-z), derecha (+x), izquierda (-x); u a lo largo, v = altura
+        fun wall(cnt: Int, at: (Int) -> Pair<Float, Float>, nx: Float, nzz: Float, flip: Boolean) {
+            val base = b.vertexCount
+            for (i in 0..cnt) {
+                val (x, z) = at(i)
+                val u = i.toFloat() / cnt
+                val yt = top(x, z); val yb = bot(x, z)
+                b.vertex(x, yt, z, nx, 0f, nzz, u, 0f)
+                b.vertex(x, yb, z, nx, 0f, nzz, u, (yt - yb) / w)
+            }
+            for (i in 0 until cnt) {
+                val a = base + i * 2
+                if (flip) b.quad(a, a + 2, a + 3, a + 1) else b.quad(a, a + 1, a + 3, a + 2)
+            }
+        }
+        wall(n, { i -> (i.toFloat() / n - 0.5f) * w to d / 2 }, 0f, 1f, false)
+        wall(n, { i -> (i.toFloat() / n - 0.5f) * w to -d / 2 }, 0f, -1f, true)
+        wall(nz, { i -> w / 2 to (i.toFloat() / nz - 0.5f) * d }, 1f, 0f, true)
+        wall(nz, { i -> -w / 2 to (i.toFloat() / nz - 0.5f) * d }, -1f, 0f, false)
+        return b.build()
+    }
+
+    /**
+     * Árbol ramificado (vasos sanguíneos, nervios, dendritas, bronquios): el tronco sigue
+     * [path]; en cada nivel salen [count] ramas más finas y cortas en direcciones deterministas.
+     */
+    fun branch(path: List<FloatArray>, r0: Float, r1: Float, count: Int, levels: Int, seed: Long, radial: Int, samples: Int, lengthRatio: Float = 0.4f, planar: Boolean = false): Mesh {
+        require(path.size >= 2) { "branch necesita al menos 2 puntos en path" }
+        val rnd = com.viralstudio.ai.core.timeline.SeededRandom(seed * 7717 + 3)
+        val parts = ArrayList<Mesh>()
+        fun grow(pts: List<FloatArray>, ra: Float, rb: Float, level: Int, rad: Int, smp: Int) {
+            parts += tube(pts, ra, rad, smp, rb)
+            if (level >= levels || count == 0) return
+            val curve = catmull(pts, 32)
+            var len = 0f
+            for (i in 1 until curve.size) len += kotlin.math.sqrt(sub(curve[i], curve[i - 1]).let { it[0] * it[0] + it[1] * it[1] + it[2] * it[2] })
+            for (k in 0 until count) {
+                val t = 0.25f + 0.65f * (k + rnd.nextFloat() * 0.8f) / count
+                val idx = (t * (curve.size - 1)).toInt().coerceIn(1, curve.size - 2)
+                val p = curve[idx]
+                val tan = norm(sub(curve[idx + 1], curve[idx - 1]))
+                val rv = floatArrayOf(rnd.nextFloat() - 0.5f, rnd.nextFloat() - 0.5f, rnd.nextFloat() - 0.5f)
+                // planar: las ramas quedan en el plano XY (p. ej. a ras de la cara de corte de un tejido)
+                val side = if (planar) norm(cross(floatArrayOf(0f, 0f, if (k % 2 == 0) 1f else -1f), tan)) else norm(cross(tan, rv))
+                val ang = 0.55f + rnd.nextFloat() * 0.5f
+                val dir = norm(floatArrayOf(tan[0] * kotlin.math.cos(ang) + side[0] * kotlin.math.sin(ang), tan[1] * kotlin.math.cos(ang) + side[1] * kotlin.math.sin(ang), tan[2] * kotlin.math.cos(ang) + side[2] * kotlin.math.sin(ang)))
+                val l = len * lengthRatio * (0.8f + 0.45f * rnd.nextFloat())
+                val bend = if (planar) side else norm(cross(dir, side))
+                val wob = 0.15f * l * (rnd.nextFloat() - 0.5f)
+                val pts2 = listOf(
+                    p,
+                    floatArrayOf(p[0] + dir[0] * l * 0.5f + bend[0] * wob, p[1] + dir[1] * l * 0.5f + bend[1] * wob, p[2] + dir[2] * l * 0.5f + bend[2] * wob),
+                    floatArrayOf(p[0] + dir[0] * l, p[1] + dir[1] * l, p[2] + dir[2] * l),
+                )
+                val ra2 = (ra + (rb - ra) * t) * 0.62f
+                grow(pts2, ra2, ra2 * 0.4f, level + 1, max(5, rad - 2), max(8, smp / 2))
+            }
+        }
+        grow(path, r0, r1, 0, radial, samples)
+        return merge(parts)
+    }
+
+    /**
+     * Haz de fibras paralelas onduladas a lo largo de X (colágeno, fibras musculares,
+     * fascículos nerviosos): [count] tubos de radio [fiber] dentro de un cilindro de radio [r].
+     */
+    fun bundle(len: Float, r: Float, fiber: Float, count: Int, amp: Float, freq: Float, seed: Long, radial: Int, samples: Int): Mesh {
+        val rnd = com.viralstudio.ai.core.timeline.SeededRandom(seed * 4421 + 9)
+        val parts = ArrayList<Mesh>()
+        val golden = 2.39996f
+        for (k in 0 until count) {
+            val rr = r * kotlin.math.sqrt((k + 0.5f) / count)
+            val a = k * golden
+            val y0 = kotlin.math.sin(a) * rr; val z0 = kotlin.math.cos(a) * rr
+            val ph = rnd.nextFloat() * 6.2832f
+            val pts = (0..8).map { i ->
+                val x = (i / 8f - 0.5f) * len
+                floatArrayOf(x, y0 + amp * kotlin.math.sin(x * freq + ph), z0 + amp * 0.6f * kotlin.math.cos(x * freq * 0.7f + ph))
+            }
+            parts += tube(pts, fiber * (0.8f + 0.4f * rnd.nextFloat()), radial, samples, null)
+        }
+        return merge(parts)
+    }
+
+    /** Une varias mallas (mismo formato, sin esqueleto) en una sola. */
+    fun merge(parts: List<Mesh>): Mesh {
+        val b = MeshBuilder()
+        for (m in parts) {
+            val base = b.vertexCount
+            val v = m.vertices; val s = m.stride
+            for (i in 0 until m.vertexCount) b.vertex(v[i * s], v[i * s + 1], v[i * s + 2], v[i * s + 3], v[i * s + 4], v[i * s + 5], v[i * s + 6], v[i * s + 7])
+            var i = 0
+            while (i < m.indices.size) { b.tri(base + m.indices[i], base + m.indices[i + 1], base + m.indices[i + 2]); i += 3 }
+        }
+        return b.build()
+    }
+
+    /**
+     * Corte transversal: aplana la mitad z > 0 sobre el plano z = 0 (normal +z). El resultado
+     * es la pieza vista "abierta" por la mitad; las capas internas se añaden como nodos hijos.
+     */
+    fun cutHalf(m: Mesh): Mesh {
+        val v = m.vertices.copyOf(); val s = m.stride
+        for (i in 0 until m.vertexCount) {
+            val o = i * s
+            if (v[o + 2] > 0f) {
+                v[o + 2] = 0f
+                v[o + 3] = 0f; v[o + 4] = 0f; v[o + 5] = 1f
+                // UV planar del corte para que la textura se vea en la cara abierta
+                v[o + 6] = v[o] * 0.5f + 0.5f; v[o + 7] = 0.5f - v[o + 1] * 0.5f
+            }
+        }
+        // los triángulos completamente aplanados que miran hacia -z se descartan
+        val idx = ArrayList<Int>(m.indices.size)
+        var i = 0
+        while (i < m.indices.size) {
+            val a = m.indices[i]; val b = m.indices[i + 1]; val c = m.indices[i + 2]
+            val flatTri = v[a * s + 2] == 0f && v[b * s + 2] == 0f && v[c * s + 2] == 0f
+            if (flatTri) {
+                val pa = floatArrayOf(v[a * s], v[a * s + 1], 0f); val pb = floatArrayOf(v[b * s], v[b * s + 1], 0f); val pc = floatArrayOf(v[c * s], v[c * s + 1], 0f)
+                val nz = cross(sub(pb, pa), sub(pc, pa))[2]
+                if (nz < 0f) { idx += c; idx += b; idx += a } else { idx += a; idx += b; idx += c }
+            } else { idx += a; idx += b; idx += c }
+            i += 3
+        }
+        return Mesh(v, idx.toIntArray(), m.skinned, m.baseColor, m.baseColorTexture, m.metallic, m.roughness)
     }
 
     fun sphere(r: Float, seg: Int, rings: Int): Mesh {
@@ -248,9 +423,11 @@ object Shapes {
             var nr = -ty; var ny = tr
             val l = sqrt(nr * nr + ny * ny).coerceAtLeast(1e-6f)
             nr /= l; ny /= l
-            if (nr < 0f) { nr = -nr; ny = -ny }
             nr to ny
         }
+        // Orientación global (no por punto): así los perfiles cóncavos (glóbulo rojo, copas)
+        // conservan sus normales hacia dentro en las zonas hundidas.
+        if (n2.sumOf { it.first.toDouble() } < 0) for (i in 0 until n) n2[i] = -n2[i].first to -n2[i].second
         // longitud acumulada para la coordenada v
         val acc = FloatArray(n)
         for (i in 1 until n) {
@@ -316,7 +493,7 @@ object Shapes {
         return b.build()
     }
 
-    private fun catmull(p: List<FloatArray>, samples: Int): List<FloatArray> {
+    internal fun catmull(p: List<FloatArray>, samples: Int): List<FloatArray> {
         if (p.size == 2) return (0..samples).map { i -> val t = i.toFloat() / samples; FloatArray(3) { p[0][it] + (p[1][it] - p[0][it]) * t } }
         val out = ArrayList<FloatArray>()
         val segs = p.size - 1

@@ -34,7 +34,8 @@
                         "cinematico",
                         "documental",
                         "neon",
-                        "pastel"
+                        "pastel",
+                        "medico"
                     ]
                 },
                 "quality": {
@@ -286,7 +287,12 @@
                         "lava",
                         "fabric",
                         "bark",
-                        "snow"
+                        "snow",
+                        "fat",
+                        "collagen",
+                        "muscle",
+                        "epithelium",
+                        "bone"
                     ]
                 },
                 "textureScale": {
@@ -623,6 +629,8 @@
                     "enum": [
                         "blob",
                         "box",
+                        "branch",
+                        "bundle",
                         "capsule",
                         "cone",
                         "cylinder",
@@ -635,6 +643,7 @@
                         "roundedBox",
                         "sphere",
                         "terrain",
+                        "tissue",
                         "torus",
                         "tube"
                     ]
@@ -704,6 +713,27 @@
                 },
                 "flat": {
                     "type": "boolean"
+                },
+                "amplitudeBottom": {
+                    "type": "number"
+                },
+                "seedBottom": {
+                    "type": "integer"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "levels": {
+                    "type": "integer"
+                },
+                "branchLength": {
+                    "type": "number"
+                },
+                "planar": {
+                    "type": "boolean"
+                },
+                "cut": {
+                    "type": "boolean"
                 }
             },
             "required": [
@@ -767,7 +797,12 @@
                         "lava",
                         "fabric",
                         "bark",
-                        "snow"
+                        "snow",
+                        "fat",
+                        "collagen",
+                        "muscle",
+                        "epithelium",
+                        "bone"
                     ]
                 },
                 "image": {

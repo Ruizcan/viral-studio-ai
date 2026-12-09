@@ -2,13 +2,15 @@ package com.viralstudio.ai.engine.project
 
 /** Estilos visuales: valores por defecto de postproceso y de los textos. */
 object Styles {
-    val NAMES = listOf("cinematico", "documental", "neon", "pastel")
-    val LABELS = mapOf("cinematico" to "Cinematográfico", "documental" to "Documental", "neon" to "Neón", "pastel" to "Pastel")
+    val NAMES = listOf("cinematico", "documental", "neon", "pastel", "medico")
+    val LABELS = mapOf("cinematico" to "Cinematográfico", "documental" to "Documental", "neon" to "Neón", "pastel" to "Pastel", "medico" to "Médico 3D")
 
     fun post(style: String): PostFrame = when (style) {
         "documental" -> PostFrame(1.0f, 0.18f, 0.8f, 0.96f, 1.03f, 0.22f, 0.015f, Rgba.parse("#f4f7ff").rgb())
         "neon" -> PostFrame(1.0f, 0.85f, 0.55f, 1.28f, 1.12f, 0.42f, 0.02f, Rgba.parse("#f6ecff").rgb())
         "pastel" -> PostFrame(1.08f, 0.3f, 0.75f, 0.85f, 0.94f, 0.14f, 0.01f, Rgba.parse("#fff3f6").rgb())
+        // Estudio médico: limpio y luminoso, poco bloom, viñeta suave, sin grano.
+        "medico" -> PostFrame(0.96f, 0.08f, 0.92f, 1.06f, 1.06f, 0.14f, 0.004f, Rgba.parse("#f3fcff").rgb())
         else -> PostFrame(1.0f, 0.38f, 0.8f, 1.06f, 1.08f, 0.36f, 0.025f, Rgba.parse("#fff6ea").rgb())
     }
 
@@ -16,6 +18,7 @@ object Styles {
         "documental" -> "#ffd166"
         "neon" -> "#ff4fd8"
         "pastel" -> "#ff8fab"
+        "medico" -> "#14b8c6"
         else -> "#ffb347"
     }
 
@@ -62,6 +65,8 @@ object ProceduralTextures {
         "earth", "moon", "mars", "mercury", "venus", "jupiter", "saturn", "uranus", "neptune", "sun",
         "brain", "skin", "wood", "marble", "rock", "sand", "grass", "water", "leaves", "metal",
         "checker", "stripes", "noise", "nebula", "clouds", "rings", "lava", "fabric", "bark", "snow",
+        // histología (fase 3)
+        "fat", "collagen", "muscle", "epithelium", "bone",
     )
     fun index(name: String?): Int = if (name == null) -1 else NAMES.indexOf(name)
     val CLOUDS = NAMES.indexOf("clouds")

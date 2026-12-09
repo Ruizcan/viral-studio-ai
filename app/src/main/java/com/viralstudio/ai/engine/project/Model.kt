@@ -221,7 +221,7 @@ data class NodeSpec(
 data class GeometrySpec(
     /**
      * sphere | box | roundedBox | cylinder | cone | capsule | torus | plane | disk | ring |
-     * lathe | tube | helix | terrain | rock | blob | heart
+     * lathe | tube | helix | terrain | rock | blob | tissue | branch | bundle
      */
     val type: String,
     val radius: Float = 1f,
@@ -246,6 +246,19 @@ data class GeometrySpec(
     val seed: Long = 1,
     /** Sombreado plano (aspecto low-poly). */
     val flat: Boolean = false,
+    /** tissue: relieve de la cara inferior (para que encaje con la capa de debajo). */
+    val amplitudeBottom: Float = 0f,
+    val seedBottom: Long? = null,
+    /** branch: ramas por nivel · bundle: número de fibras. */
+    val count: Int = 3,
+    /** branch: niveles de ramificación (0–3). */
+    val levels: Int = 2,
+    /** branch: longitud de cada rama respecto de su rama madre. */
+    val branchLength: Float = 0.4f,
+    /** branch: ramas sólo en el plano XY. */
+    val planar: Boolean = false,
+    /** Corte transversal: elimina la mitad z > 0 y la cierra con una cara plana (vista interior). */
+    val cut: Boolean = false,
 )
 
 @Serializable
