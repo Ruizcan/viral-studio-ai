@@ -20,7 +20,7 @@ Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → si
 | `lintDebug` | local | ✅ 0 errores (33 avisos) |
 | `assembleRelease` + `verify-apk.sh` | local | ✅ 32 593 989 bytes |
 | Shaders (glslang) y proyectos contra el esquema | local | ✅ |
-| CI de la etapa 4 (`bede54a`) | GitHub Actions | ✅ |
+| CI de la etapa 4 (`bede54a`): compilación y pruebas del run de la PR | GitHub Actions | ✅ (el run de push se canceló al subir la etapa 5) |
 | **Idea → MP4 completo en el teléfono (IA local, voz, subtítulos, render, AAC)** | — | ⛔ **No probado**: no hay emulador en este entorno |
 
 ## Fase 3 (etapas 1–4) — resumen

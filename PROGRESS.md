@@ -75,7 +75,7 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
       compacto», compiladores deterministas narrativo y médico con alternativas y avisos,
       base de conocimiento médica con fuentes y filtro de cifras no verificadas. Ver
       `docs/LOCAL_LLM.md`. Kotlin actualizado a 2.4.21 (lo exige LiteRT-LM).
-- [x] **Etapa 4** confirmada en CI (`bede54a`).
+- [x] **Etapa 4** confirmada en CI (`bede54a`, run de la PR).
 - [x] **Etapa 5** (código completo, sin probar en el teléfono): pestaña **Fábrica** como
       pantalla principal (tipo, idea o ideas automáticas de la IA local, duración 15/30/60/90,
       voz latina con velocidad/tono y prueba de escucha, estilo y altura de subtítulos,
@@ -91,7 +91,7 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
       medida con «Probar modelo»), descarga desde el navegador del teléfono e importación.
       «Copiar diagnóstico completo» (dispositivo, modelo y tokens/s, memoria, tiempos de
       guion/voz/render/audio, avisos y errores). Guía: `docs/INSTALACION_MODELO_Y_VOCES.md`.
-      CI conserva la APK de la etapa 4 como `v0.2.4-fase3-etapa4`.
+      CI conserva la última APK publicada (etapa 3, `beeef4a`) como `v0.2.3-fase3-etapa3`.
 - [ ] **Prueba física** de TTS, AAC, subtítulos, render médico/narrativo e IA local en el teléfono.
 
 ## Próximas fases (propuestas, histórico de la fase 2)
