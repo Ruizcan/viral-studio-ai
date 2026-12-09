@@ -21,8 +21,9 @@ import com.viralstudio.ai.factory.FactoryBatch
 import com.viralstudio.ai.factory.FactoryController
 import com.viralstudio.ai.factory.FactoryProgress
 import com.viralstudio.ai.factory.FactoryRequest
+import com.viralstudio.ai.factory.MemoryPeak
 import com.viralstudio.ai.generator.MedicalKnowledge
-import com.viralstudio.ai.generator.ScriptPrompts
+import com.viralstudio.ai.generator.ScriptGenerator
 import com.viralstudio.ai.narrative.NarrativeCatalog
 import com.viralstudio.ai.voice.SystemTts
 import com.viralstudio.ai.voice.VoiceInfo
@@ -61,6 +62,22 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
     val modelBusy: StateFlow<String?> = _modelBusy.asStateFlow()
     private val _benchmark = MutableStateFlow<String?>(null)
     val benchmark: StateFlow<String?> = _benchmark.asStateFlow()
+
+    /** Resultado de «Probar solo el guion» (sin renderizar). */
+    data class ScriptPreview(
+        val ok: Boolean,
+        val title: String,
+        val summary: String,
+        val scenes: List<String>,
+        val warnings: List<String>,
+        val errors: List<String>,
+        val audit: String,
+        val projectPath: String?,
+    )
+    private val _scriptPreview = MutableStateFlow<ScriptPreview?>(null)
+    val scriptPreview: StateFlow<ScriptPreview?> = _scriptPreview.asStateFlow()
+    private val _scriptBusy = MutableStateFlow<String?>(null)
+    val scriptBusy: StateFlow<String?> = _scriptBusy.asStateFlow()
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
@@ -195,7 +212,10 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
     fun copyDiagnostics() {
         viewModelScope.launch(Dispatchers.Default) {
             val extra = listOf("Voces: ${_voiceStatus.value}") + _voices.value.take(8).map { "  · ${it.label} (calidad ${it.quality})" } +
-                listOfNotNull(progress.value?.let { "Progreso actual: video ${it.videoIndex}/${it.videoCount} · ${it.stageName} · ${it.detail} · ${it.renderFps} fps" })
+                listOfNotNull(progress.value?.let { "Progreso actual: video ${it.videoIndex}/${it.videoCount} · ${it.stageName} · ${it.detail} · ${it.renderFps} fps" }) +
+                listOf("prueba-guion" to "Última «Probar solo el guion»", "prueba-modelo" to "Última «Probar modelo»").mapNotNull { (f, t) ->
+                    File(dir, "audit/$f.txt").takeIf { it.isFile }?.let { "\n##### $t #####\n" + it.readText().take(24_000) }
+                }
             val text = Diagnostics.report(ctx, FactoryBatch.load(batchFile), extra)
             withContext(Dispatchers.Main) {
                 ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Diagnóstico Viral Studio AI", text))
@@ -230,24 +250,28 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Prueba real: carga el modelo, genera un mini guion y mide tiempos y tokens/s. */
+    /** Prueba real del modelo: carga, guion por etapas de 15 s, compilación y memoria máxima. */
     fun benchmarkModel() {
         val m = store.selected() ?: return
         if (_modelBusy.value != null || running()) return
         viewModelScope.launch(Dispatchers.Default) {
             _modelBusy.value = "Cargando el modelo (puede tardar un minuto)…"
-            val memBefore = Diagnostics.memory(ctx)
+            val mem = MemoryPeak(ctx)
             try {
                 val t0 = SystemClock.elapsedRealtime()
                 LocalLlm.load(m.file, File(ctx.cacheDir, "llm").apply { mkdirs() }).use { llm ->
                     val load = SystemClock.elapsedRealtime() - t0
-                    _modelBusy.value = "Generando un guion de prueba…"
-                    val p = ScriptPrompts.narrative("Un gato descubre que puede hablar", "humor", 15)
-                    val out = llm.generate(p.system, p.user, com.viralstudio.ai.narrative.script.Guion.RESPONSE_REGEX, 7, 400)
-                    val memDuring = Diagnostics.memory(ctx)
-                    val r = com.viralstudio.ai.narrative.script.NarrativeCompiler.compile(out, com.viralstudio.ai.narrative.script.NarrativeCompiler.Options(id = "prueba", targetSeconds = 15))
-                    val text = "${m.name}: carga ${"%.1f".format(load / 1000.0)} s · ${llm.lastStats?.summary() ?: "sin métricas"} · " +
-                        (if (r.ok) "guion válido (${r.project!!.scenes.size} escenas, ${r.warnings.size} avisos)" else "guion NO válido: ${r.errors.take(2).joinToString("; ")}") +
-                        " · memoria antes: $memBefore · con el modelo cargado: $memDuring · ${SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())}"
+                    _modelBusy.value = "Generando un guion de prueba por etapas…"
+                    val o = ScriptGenerator.narrative(llm, "Un gato descubre que puede hablar", "humor", 15, "prueba", seed = 7)
+                    val calls = o.audit.calls
+                    val tps = calls.mapNotNull { it.stats?.decodeTokensPerSecond }.takeIf { it.isNotEmpty() }?.average()
+                    val pre = calls.mapNotNull { it.stats?.prefillTokensPerSecond }.takeIf { it.isNotEmpty() }?.average()
+                    mem.close()
+                    val text = "${m.name}: carga ${"%.1f".format(load / 1000.0)} s · ${calls.size} llamadas · " +
+                        (tps?.let { "generación %.1f tok/s".format(it) } ?: "sin métricas de tokens") + (pre?.let { " · lectura %.0f tok/s".format(it) } ?: "") + " · " +
+                        (if (o.project != null) "guion válido (${o.project.scenes.size} escenas, ${o.warnings.size} avisos)" else "guion NO válido: ${o.errors.take(2).joinToString("; ")}") +
+                        " · memoria: ${mem.summary()} · ${SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())}"
+                    File(dir, "audit").mkdirs(); File(dir, "audit/prueba-modelo.txt").writeText(o.audit.text())
                     store.saveBenchmark(text)
                     _benchmark.value = text
                 }
@@ -255,10 +279,101 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
                 val text = "${m.name}: la prueba falló: ${e.message ?: e.javaClass.simpleName}"
                 store.saveBenchmark(text); _benchmark.value = text
             } finally {
+                mem.close()
                 System.gc()
                 _modelBusy.value = null
             }
         }
+    }
+
+    /**
+     * Diagnóstico: genera SOLO el guion con la IA local (sin voz ni render) para la idea y el
+     * tipo elegidos, y muestra el guion, las escenas compiladas y la auditoría completa.
+     */
+    fun testScript() {
+        val m = store.selected() ?: run { _message.value = "Instala primero el modelo de IA local (botón «Modelo de IA»)."; return }
+        if (_scriptBusy.value != null || _modelBusy.value != null || running()) { _message.value = "Espera a que termine la tarea en curso."; return }
+        val r = _request.value
+        val written = _ideasText.value.lines().map { it.trim() }.firstOrNull { it.isNotBlank() }
+        viewModelScope.launch(Dispatchers.Default) {
+            _scriptBusy.value = "Cargando la IA local…"
+            val mem = MemoryPeak(ctx)
+            try {
+                LocalLlm.load(m.file, File(ctx.cacheDir, "llm").apply { mkdirs() }).use { llm ->
+                    val knowledge = MedicalKnowledge.parse(ctx.assets.open("knowledge/medico.json").bufferedReader().use { it.readText() })
+                    val idea = written ?: if (r.kind == "medico") knowledge.temas[r.seed.mod(knowledge.temas.size)].titulo else {
+                        _scriptBusy.value = "La IA propone una idea…"
+                        ScriptGenerator.ideas(llm, r.genre, 1, r.seed).firstOrNull() ?: error("La IA no propuso ninguna idea; escribe una.")
+                    }
+                    _scriptBusy.value = "Escribiendo el guion por etapas: $idea"
+                    val id = "prueba-" + SimpleDateFormat("MMdd-HHmmss", Locale.US).format(Date())
+                    val o = if (r.kind == "medico") ScriptGenerator.medical(llm, idea, knowledge, com.viralstudio.ai.render.ProjectAssets(ctx).library, r.seconds, id, r.seed)
+                    else ScriptGenerator.narrative(llm, idea, r.genre, r.seconds, id, r.voice, r.seed)
+                    mem.close()
+                    o.audit.parser += "Memoria durante la IA: ${mem.summary()}"
+                    val proj = File(dir, "projects").apply { mkdirs() }.let { File(it, "$id.json") }
+                    val title = when (o) {
+                        is ScriptGenerator.Narrative -> o.project?.let { proj.writeText(NarrativeCatalog.encode(it)); it.title }
+                        is ScriptGenerator.Medical -> o.project?.let { proj.writeText(ProjectJson.encodeToString(VideoProject.serializer(), it)); it.title }
+                    }
+                    val audit = o.audit.text()
+                    File(dir, "audit").mkdirs(); File(dir, "audit/prueba-guion.txt").writeText(audit)
+                    val calls = o.audit.calls
+                    val summary = "${calls.size} llamadas · ${calls.sumOf { it.stats?.prefillTokens ?: 0 }} tokens de entrada · ${calls.sumOf { it.stats?.decodeTokens ?: 0 }} generados · " +
+                        "%.0f s".format(calls.sumOf { it.stats?.seconds ?: 0.0 }) +
+                        (calls.mapNotNull { it.stats?.decodeTokensPerSecond }.takeIf { it.isNotEmpty() }?.let { " · %.1f tok/s".format(it.average()) } ?: "") +
+                        " · memoria: ${mem.summary()}"
+                    _scriptPreview.value = ScriptPreview(title != null, title ?: idea, summary, scenesOf(o.script), o.warnings, o.errors, audit, proj.takeIf { it.isFile }?.absolutePath)
+                }
+            } catch (e: Throwable) {
+                _scriptPreview.value = ScriptPreview(false, "Error", "", emptyList(), emptyList(), listOf(e.message ?: e.javaClass.simpleName), "La prueba falló: ${e.message ?: e}", null)
+            } finally {
+                mem.close()
+                System.gc()
+                _scriptBusy.value = null
+            }
+        }
+    }
+
+    /** Escenas legibles a partir del guion compacto compilado (una entrada por ESCENA). */
+    private fun scenesOf(script: String): List<String> {
+        val out = ArrayList<StringBuilder>()
+        script.lines().forEach { l ->
+            when {
+                l.startsWith("ESCENA:") -> out += StringBuilder(l.removePrefix("ESCENA:").trim())
+                out.isNotEmpty() && (l.startsWith("ACCION:") || l.startsWith("OBJETO:")) -> out.last().append("\n").append(l)
+                out.isNotEmpty() && l.startsWith("NARRA:") -> out.last().append("\n🎙 ").append(l.removePrefix("NARRA:").trim())
+            }
+        }
+        return out.mapIndexed { i, b -> "Escena ${i + 1}: $b" }
+    }
+
+    fun dismissPreview() { _scriptPreview.value = null }
+
+    fun copyText(label: String, text: String) {
+        ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(label, text))
+        _message.value = "Copiado (${text.length} caracteres). Pégalo en el chat."
+    }
+
+    /** Renderiza el guion revisado en «Probar solo el guion» (no se vuelve a llamar a la IA). */
+    fun renderPreview() {
+        val p = _scriptPreview.value ?: return
+        val path = p.projectPath ?: return
+        if (running()) { _message.value = "Ya hay una generación en curso."; return }
+        val r = _request.value
+        archiveBatch()
+        val id = SimpleDateFormat("MMdd-HHmmss", Locale.US).format(Date())
+        val b = FactoryBatch.create(id, System.currentTimeMillis(), r.copy(autoIdeas = false, ideas = listOf(p.title), count = 1))
+        b.ideasSource = "guion de «Probar solo el guion» (IA local)"
+        b.items[0].apply {
+            title = p.title; projectPath = path; status = BatchItem.SCRIPTED
+            auditPath = File(dir, "audit/prueba-guion.txt").takeIf { it.isFile }?.absolutePath
+        }
+        b.save(batchFile)
+        _lastBatch.value = b
+        _scriptPreview.value = null
+        FactoryController.clear()
+        ExportService.startFactory(ctx, batchFile)
     }
 
     // ---------------------------------------------------------------- voz

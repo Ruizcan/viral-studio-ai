@@ -66,6 +66,8 @@ data class BatchItem(
     var timings: Map<String, Long> = emptyMap(),
     var llm: String? = null,
     var attempts: Int = 0,
+    /** Auditoría completa de la IA (prompts, respuestas, tokens, analizador, compilador). */
+    var auditPath: String? = null,
 ) {
     companion object {
         const val PENDING = "pendiente"
@@ -89,6 +91,8 @@ data class FactoryBatch(
     var ideasSource: String = "",
     var model: String? = null,
     var modelLoadMs: Long? = null,
+    /** Memoria medida mientras la IA estaba cargada y generando. */
+    var llmMemory: String? = null,
     var finished: Boolean = false,
     var log: List<String> = emptyList(),
 ) {

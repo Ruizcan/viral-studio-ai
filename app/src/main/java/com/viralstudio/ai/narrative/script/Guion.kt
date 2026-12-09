@@ -92,8 +92,9 @@ object Guion {
     }
 
     /**
-     * Restricción de formato para la generación con el modelo (ResponseFormat.regex de
-     * LiteRT-LM): sólo líneas `CLAVE: texto`. El contenido se valida después en el compilador.
+     * Forma de las líneas `CLAVE: texto` (validación). YA NO se usa como restricción de
+     * generación: con Qwen2.5 `.litertlm`, ResponseFormat.regex de LiteRT-LM corta la salida en
+     * «TITULO:» porque no admite el espacio literal (ver generator/StagedScript.kt).
      */
     val RESPONSE_REGEX: String = "((" + KEYS.joinToString("|") + "): [^\\n]{1,320}\\n){4,90}"
 }

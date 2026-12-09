@@ -74,6 +74,8 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, modifier: Modifi
     val model by vm.selectedModel.collectAsState()
     val message by vm.message.collectAsState()
     val last by vm.lastBatch.collectAsState()
+    val preview by vm.scriptPreview.collectAsState()
+    val scriptBusy by vm.scriptBusy.collectAsState()
     var showModel by rememberSaveable { mutableStateOf(false) }
     var showVoiceHelp by rememberSaveable { mutableStateOf(false) }
     val running = progress?.running == true
@@ -83,6 +85,7 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, modifier: Modifi
     LaunchedEffect(progress?.running) { if (progress?.running == false) vm.refreshBatch() }
 
     if (showModel) { ModelDialog(vm, modifier) { showModel = false; vm.refreshModels() }; return }
+    preview?.let { ScriptPreviewScreen(it, vm, modifier); return }
     if (showVoiceHelp) VoiceHelpDialog { showVoiceHelp = false }
     message?.let { m ->
         AlertDialog(onDismissRequest = vm::dismissMessage, confirmButton = { TextButton(onClick = vm::dismissMessage) { Text("Entendido") } }, text = { Text(m) })
@@ -186,6 +189,10 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, modifier: Modifi
         }
         if (model == null) Text("Para generar desde una idea instala el modelo de IA. Mientras tanto puedes probar el proceso con las demostraciones.",
             style = MaterialTheme.typography.bodySmall)
+        OutlinedButton(onClick = vm::testScript, enabled = !running && model != null && scriptBusy == null, modifier = Modifier.fillMaxWidth()) {
+            Text("Probar solo el guion (sin renderizar)")
+        }
+        scriptBusy?.let { Text(it, style = MaterialTheme.typography.bodySmall); LinearProgressIndicator(Modifier.fillMaxWidth()) }
         OutlinedButton(onClick = vm::generateDemos, enabled = !running, modifier = Modifier.fillMaxWidth()) {
             Text("Renderizar demostraciones incluidas (sin IA)")
         }
@@ -329,5 +336,32 @@ private fun ModelCard(m: RecommendedModel, recommended: Boolean, open: () -> Uni
             Text(m.notes, style = MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick = open, modifier = Modifier.padding(top = 4.dp)) { Text("Abrir página oficial") }
         }
+    }
+}
+
+/** Resultado de «Probar solo el guion»: guion, escenas compiladas, avisos, errores y auditoría. */
+@Composable
+private fun ScriptPreviewScreen(p: FactoryViewModel.ScriptPreview, vm: FactoryViewModel, modifier: Modifier) {
+    var showAudit by rememberSaveable { mutableStateOf(false) }
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Prueba del guion", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            TextButton(onClick = vm::dismissPreview) { Text("Volver") }
+        }
+        Text((if (p.ok) "✅ Guion válido: " else "❌ Sin guion válido: ") + p.title, fontWeight = FontWeight.Bold,
+            color = if (p.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+        if (p.summary.isNotBlank()) Text(p.summary, style = MaterialTheme.typography.bodySmall)
+        Button(onClick = { vm.copyText("Auditoría del guion", p.audit) }, modifier = Modifier.fillMaxWidth()) { Text("Copiar auditoría completa") }
+        if (p.ok && p.projectPath != null) OutlinedButton(onClick = vm::renderPreview, modifier = Modifier.fillMaxWidth()) { Text("Renderizar este guion como video") }
+        p.errors.forEach { Text("Error: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        if (p.scenes.isNotEmpty()) Text("Escenas compiladas (${p.scenes.size})", fontWeight = FontWeight.Bold)
+        p.scenes.forEach { sc -> Card(Modifier.fillMaxWidth()) { Text(sc, Modifier.padding(10.dp), style = MaterialTheme.typography.bodySmall) } }
+        if (p.warnings.isNotEmpty()) {
+            Text("Avisos y alternativas (${p.warnings.size})", fontWeight = FontWeight.Bold)
+            p.warnings.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+        }
+        TextButton(onClick = { showAudit = !showAudit }) { Text(if (showAudit) "Ocultar auditoría" else "Ver auditoría (prompts y respuestas del modelo)") }
+        if (showAudit) Text(p.audit, style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(24.dp))
     }
 }

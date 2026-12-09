@@ -27,6 +27,7 @@ class FactoryScripts(
     private val cancelled: () -> Boolean,
 ) {
     private val dir = File(context.filesDir, "factory/projects").apply { mkdirs() }
+    private val auditDir = File(context.filesDir, "factory/audit").apply { mkdirs() }
 
     fun knowledge(): MedicalKnowledge = MedicalKnowledge.parse(context.assets.open("knowledge/medico.json").bufferedReader().use { it.readText() })
 
@@ -40,9 +41,12 @@ class FactoryScripts(
         }
         progress(1, pending.first().index, "Cargando la IA local (${modelFile.name})")
         val t0 = SystemClock.elapsedRealtime()
+        // La memoria se mide durante la carga y la generación, no después de liberar el modelo.
+        val mem = MemoryPeak(context)
         val llm = try {
             LocalLlm.load(modelFile.file, File(context.cacheDir, "llm").apply { mkdirs() })
         } catch (e: Throwable) {
+            mem.close()
             pending.forEach { fail(it, "Interpretación de la idea", e.message ?: "No se pudo cargar el modelo") }
             return
         }
@@ -59,9 +63,12 @@ class FactoryScripts(
                 save()
             }
         } finally {
+            // Todo lo generado ya está guardado en disco (save() tras cada guion) antes de liberar.
             llm.close()
+            mem.close()
+            batch.llmMemory = mem.summary()
             System.gc()
-            batch.addLog("IA descargada de la memoria")
+            batch.addLog("IA descargada de la memoria · memoria durante la IA: ${mem.summary()}")
             save()
         }
     }
@@ -108,7 +115,10 @@ class FactoryScripts(
                 ScriptGenerator.medical(model, item.idea, knowledge(), ProjectAssets(context).library, r.seconds, id, seed, avoid, angle)
             }
             item.timings = item.timings + ("guion" to SystemClock.elapsedRealtime() - t0)
-            item.llm = model.lastStats?.summary()
+            val calls = outcome.audit.calls
+            item.llm = "${calls.size} llamadas · entrada ${calls.sumOf { it.stats?.prefillTokens ?: 0 }} tokens · generados ${calls.sumOf { it.stats?.decodeTokens ?: 0 }} tokens · " +
+                (calls.mapNotNull { it.stats?.decodeTokensPerSecond }.takeIf { it.isNotEmpty() }?.let { "%.1f tok/s de media".format(it.average()) } ?: "sin métricas del motor")
+            item.auditPath = File(auditDir, "$id.txt").apply { writeText(outcome.audit.text()) }.absolutePath
             item.script = outcome.script.take(6000)
             item.warnings = outcome.warnings
             progress(3, item.index, "Dividiendo en escenas y eligiendo recursos")
@@ -128,7 +138,8 @@ class FactoryScripts(
                 item.status = BatchItem.SCRIPTED
                 batch.addLog("Video ${item.index + 1}: guion listo «${item.title}» (${item.warnings.size} avisos)")
             } else {
-                fail(item, "Generación del guion", "El guion de la IA no se pudo convertir en un proyecto válido: ${outcome.errors.take(3).joinToString("; ")}")
+                fail(item, "Generación del guion", "No se obtuvo un guion válido: ${outcome.errors.take(4).joinToString("; ")}. " +
+                    "La auditoría completa (prompts y respuestas del modelo) está en «Copiar diagnóstico completo».")
             }
         } catch (e: Throwable) {
             fail(item, "Generación del guion", e.message ?: e.javaClass.simpleName)

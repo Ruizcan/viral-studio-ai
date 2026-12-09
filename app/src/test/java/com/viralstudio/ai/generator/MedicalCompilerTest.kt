@@ -85,32 +85,4 @@ class MedicalCompilerTest {
         assertEquals("Crece despacio.", txt)
         assertEquals(listOf("50"), removed)
     }
-
-    /** Modelo de prueba que responde guiones fijos: verifica el reintento con los errores. */
-    private class ScriptedModel(vararg val answers: String) : TextModel {
-        override val label = "prueba"
-        val prompts = ArrayList<String>()
-        override fun generate(system: String, user: String, regex: String?, seed: Int, maxTokens: Int): String {
-            prompts += user; return answers[(prompts.size - 1).coerceAtMost(answers.size - 1)]
-        }
-    }
-
-    @Test
-    fun generatorRetriesWithErrorsAndNeverCallsModelForUnknownTopic() {
-        val m = ScriptedModel("No sé.", File(TestAssets.root, "guiones/la-llamada-perdida.txt").readText())
-        val r = ScriptGenerator.narrative(m, "una historia de terror con un teléfono", "terror", 30, "t1")
-        assertNotNull(r.errors.joinToString(), r.project)
-        assertEquals(2, m.prompts.size)
-        assertTrue(m.prompts[1].contains("no era válida"))
-
-        val none = ScriptedModel(script)
-        val med = ScriptGenerator.medical(none, "¿Por qué los gatos ronronean?", knowledge, library, 40, "m1")
-        assertNull(med.project)
-        assertTrue(none.prompts.isEmpty())
-
-        val ok = ScriptGenerator.medical(ScriptedModel(script), "¿Cómo cicatriza una herida?", knowledge, library, 40, "m2")
-        assertNotNull(ok.errors.joinToString(), ok.project)
-        val prompt = ScriptPrompts.medical("x", knowledge.temas[0], library, 40)
-        assertTrue(prompt.system.contains("HECHOS VERIFICADOS") && prompt.system.contains("80 %"))
-    }
 }

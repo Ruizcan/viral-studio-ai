@@ -92,6 +92,13 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
       «Copiar diagnóstico completo» (dispositivo, modelo y tokens/s, memoria, tiempos de
       guion/voz/render/audio, avisos y errores). Guía: `docs/INSTALACION_MODELO_Y_VOCES.md`.
       CI conserva la última APK publicada (etapa 3, `beeef4a`) como `v0.2.3-fase3-etapa3`.
+- [x] **Etapa 5.1 — corrección del fallo «El guion no contiene escenas utilizables»**
+      (informado en el 2303ERA42L con Qwen2.5-1.5B q8). Causa reproducida con el mismo archivo
+      y motor en PC: la restricción por regex de LiteRT-LM cortaba la salida en «TITULO:».
+      Nueva generación por etapas (prosa → escenas → dirección con listas cortas → compilación
+      determinista), analizador tolerante, recuperación dirigida con reintentos limitados,
+      auditoría completa por video, memoria máxima medida durante la inferencia, «Probar solo
+      el guion» con vista de escenas y «Renderizar este guion». Herramienta `tools/llm-probe`.
 - [ ] **Prueba física** de TTS, AAC, subtítulos, render médico/narrativo e IA local en el teléfono.
 
 ## Próximas fases (propuestas, histórico de la fase 2)

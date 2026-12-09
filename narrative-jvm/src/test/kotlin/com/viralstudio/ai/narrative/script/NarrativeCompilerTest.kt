@@ -125,4 +125,27 @@ class NarrativeCompilerTest {
             ImageIO.write(sheet, "png", File(out, "guion-${f.nameWithoutExtension}.png"))
         }
     }
+
+    /**
+     * Revisión visual de un proyecto generado fuera de las pruebas (p. ej. por la IA local con
+     * tools/llm-probe): NARRATIVE_PREVIEW_FILE=/ruta/proyecto.json ./gradlew :narrative-jvm:test
+     */
+    @Test
+    fun externalProjectContactSheet() {
+        val path = System.getenv("NARRATIVE_PREVIEW_FILE") ?: return
+        val p = com.viralstudio.ai.narrative.NarrativeCatalog.parse(File(path).readText())
+        assertTrue(com.viralstudio.ai.narrative.NarrativeCatalog.validate(p).toString(), com.viralstudio.ai.narrative.NarrativeCatalog.validate(p).isEmpty())
+        val tl = NarrativeTimeline(p)
+        val rr = NarrativeRenderer(tl)
+        val tw = 216; val th = 384; val n = p.scenes.size.coerceAtLeast(2) * 2
+        val sheet = BufferedImage(tw * n, th, BufferedImage.TYPE_INT_RGB)
+        val sg = sheet.createGraphics()
+        for (k in 0 until n) {
+            val img = BufferedImage(tw, th, BufferedImage.TYPE_INT_ARGB)
+            val g = AwtGfx(img); rr.render(g, ((k + 0.5f) / n * tl.totalFrames).toInt()); g.dispose()
+            sg.drawImage(img, k * tw, 0, null)
+        }
+        sg.dispose()
+        ImageIO.write(sheet, "png", File("build/narrative-preview").apply { mkdirs() }.resolve("externo-${File(path).nameWithoutExtension}.png"))
+    }
 }

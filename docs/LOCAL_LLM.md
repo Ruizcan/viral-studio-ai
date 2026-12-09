@@ -12,6 +12,7 @@
 | Base de conocimiento médica con fuentes | 3 temas verificados a mano | `assets/knowledge/medico.json` |
 | Instrucciones (prompts) con catálogo cerrado | Implementado | `generator/ScriptPrompts.kt` |
 | Orquestación con reintento por errores | Implementado y probado con un modelo de prueba | `generator/ScriptGenerator.kt` |
+| Generación por etapas + auditoría + «Probar solo el guion» | Implementado; probado con el modelo real en PC (`tools/llm-probe`); **pendiente en el teléfono** | `generator/StagedScript.kt` |
 | Pantalla «Fábrica» + gestión del modelo + «Probar modelo» (tokens/s reales vía `getBenchmarkInfo`) | Implementado; **no probado en teléfono** | `ui/FactoryScreen.kt`, `factory/` |
 | Ideas automáticas (narrativo: IA local; médico: sólo temas verificados) | Implementado y probado con un modelo de prueba | `ScriptGenerator.ideas` |
 
@@ -20,26 +21,73 @@ Instalación paso a paso sin computador: [INSTALACION_MODELO_Y_VOCES.md](INSTALA
 **No se declara verificado** el rendimiento, el consumo de RAM ni la calidad de los guiones de la
 IA local: requiere probar la APK con un modelo real en el teléfono.
 
-## Cómo funciona
+## Fallo en el teléfono (etapa 5) y su causa exacta
+
+Error informado en el 2303ERA42L con `Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm`:
+*«El guion de la IA no se pudo convertir en un proyecto válido: El guion no contiene escenas utilizables».*
+
+Se reprodujo **con el mismo archivo** (1 597 922 856 bytes) y la misma versión del motor
+(LiteRT-LM 0.20.1, edición JVM para Linux x86_64) mediante `tools/llm-probe`:
+
+| Generación | Respuesta del modelo |
+|---|---|
+| Con `ResponseFormat.regex("((TITULO\|…): [^\n]{1,320}\n){4,90}")` (lo que hacía la app) | `TITULO:` — 5 tokens y fin |
+| La misma petición sin restricción | Guion de 9 líneas en el formato pedido |
+
+Pruebas con regex mínimas: `TITULO: [^\n]+\n` → `TITULO:` (se corta); `TITULO:[^\n]+\n` (sin
+el espacio) → genera texto. **Causa:** el decodificador restringido de LiteRT-LM compara la
+regex con los tokens tal como están en el vocabulario del modelo; en Qwen (BPE a nivel de
+byte) el espacio va pegado a la palabra siguiente (`ĠLa`), así que ningún token puede cumplir
+«espacio literal» tras los dos puntos y la generación termina. La app sólo repetía sin
+restricción si el motor lanzaba una excepción, no si la respuesta era inservible, así que los
+dos intentos devolvían `TITULO:` y el compilador no encontraba escenas.
+
+Comprobado además:
+- **Plantilla de chat**: el `.litertlm` incluye la plantilla oficial de Qwen (ChatML:
+  `<|im_start|>system/user/assistant`, fin en `<|im_end|>`); LiteRT-LM la aplica. Correcta.
+- **Contexto**: `ekv4096` = 4096 tokens entre entrada y salida. Los prompts nuevos usan
+  250–650 tokens de entrada y ≤ 1000 de salida.
+- **Memoria** (sonda en PC): pico del proceso ≈ 2,2 GB con el modelo cargado y generando
+  (incluye ~0,3 GB de la JVM). En el teléfono se mide con «Probar modelo».
+
+## Cómo funciona ahora: generación por etapas
 
 ```
-idea ─► LiteRT-LM (modelo importado) ─► guion compacto (texto, ~300–800 tokens)
-     ─► compilador determinista ─► proyecto válido (JSON) ─► voz ─► subtítulos ─► render MP4
+idea ─A─► IA: título + narración en prosa (lo que mejor escribe un modelo pequeño)
+     ─B─► código: división en escenas por frases (sin añadir texto)
+     ─C/D► IA: por escena, lugar/personaje/acción/expresión/objeto (o recurso 3D/cámara/rótulo)
+           elegidos de listas CORTAS y relevantes  «N: clave=valor; …»
+     ─E─► código: planos, movimientos, luz, transiciones, efectos, posiciones → guion compacto
+           → NarrativeCompiler / MedicalCompiler → proyecto validado → voz → render → MP4
 ```
 
-1. **Guion compacto.** Una instrucción por línea (`TITULO:`, `GENERO:`, `REPARTO:`, `ESCENA:`,
-   `ACCION:`, `OBJETO:`, `TEXTO:`, `NARRA:`; en médico `TEMA:` y `EXTRA:`). Es 10–20 veces más
-   corto que el JSON del proyecto, que es lo que hace viable un modelo de 1–2 B parámetros.
-2. **Salida restringida.** Se pide a LiteRT-LM `ResponseFormat.regex(Guion.RESPONSE_REGEX)` para
-   que sólo produzca líneas `CLAVE: texto`. Si el modelo no admite la restricción, se reintenta
-   sin ella (el compilador valida igualmente).
-3. **Compilador determinista.** Cada palabra se resuelve contra el catálogo real: exacta →
-   sinónimo → plural/femenino → errata de una letra. Si no hay un recurso coherente se usa una
-   alternativa neutra **y se avisa** en `meta.warnings` (o se omite el elemento). Nunca se
-   emite un id inexistente: el resultado pasa siempre por el validador.
-4. **Retención.** Dos escenas seguidas con el mismo lugar y cámara se re-encuadran.
-5. **Reintento.** Si el guion no compila, se devuelven los errores al modelo una vez. Si
-   vuelve a fallar se informa al usuario; **no** se sustituye en silencio por una plantilla.
+- **Sin decodificación restringida** (ver causa arriba). La estructura la garantizan el
+  analizador tolerante y la validación.
+- **Analizador tolerante** (`generator/ScriptParser.kt`): markdown, bloques ```, mayúsculas,
+  tildes, numeraciones variadas, «Narrador:», acotaciones entre paréntesis, explicaciones
+  antes/después, JSON (extrae los campos de narración) y prosa sin numerar. Rechaza y explica:
+  escenas vacías, demasiado cortas, repetidas, copiadas de las instrucciones o cortadas por el
+  límite de tokens. Nunca inventa texto.
+- **Recuperación** (`generator/StagedScript.kt`): si faltan escenas se pide continuar sólo las
+  que faltan; si la respuesta no tiene formato se pide de nuevo indicando el error; en la
+  dirección se pide corregir sólo las escenas con valores inexistentes. Máximo 3 llamadas para
+  el guion y 2 para la dirección. Si no queda ninguna escena del modelo: error específico, sin
+  plantillas.
+- **Alternativas coherentes**: un valor inexistente se sustituye por uno deducido del propio
+  texto de la escena o de la anterior (protagonista único salvo que el texto nombre a otra
+  persona) y queda registrado en la auditoría.
+- **Auditoría** (`generator/ScriptAudit.kt`): por llamada, prompt, respuesta original, tokens
+  de entrada/salida, tiempo, tok/s y motivo de fin (deducido: fin natural, límite de tokens o
+  vacía); y el resultado del analizador, escenas encontradas/rechazadas, recursos inexistentes,
+  alternativas y errores de validación. Se guarda por video y se copia con «Copiar diagnóstico
+  completo» o desde «Probar solo el guion».
+
+Resultados con el modelo real en la sonda (CPU x86 de 4 núcleos, **no** el teléfono): con la
+versión final, 2/2 ideas narrativas y 2/2 médicas compiladas en 2–3 llamadas (durante el ajuste
+de los prompts, 16/16 ejecuciones compilaron); ≈ 250–650 tokens de entrada y
+50–300 de salida por llamada; ≈ 16–19 tok/s de generación; 25–50 s por guion.
+Calidad: narrativa sencilla y a veces poco coherente (es un modelo de 1,5 B); la médica se
+ciñe a los hechos verificados.
 
 ### Contenido médico: sin datos inventados
 

@@ -32,15 +32,17 @@ class LocalLlm private constructor(private val engine: Engine, val loadSeconds: 
         private set
 
     /**
-     * Genera una respuesta. Con [regex], la salida se restringe al formato de líneas del
-     * guion compacto (decodificación restringida); si el modelo no admite la restricción,
-     * se reintenta sin ella y el compilador valida el resultado igualmente.
+     * Genera una respuesta. La app NO pasa [regex]: con el Qwen2.5 `.litertlm` comprobado, la
+     * decodificación restringida de LiteRT-LM detiene la salida tras «TITULO:» (no admite el
+     * espacio literal). Si se pasa una regex y la respuesta sale vacía o casi vacía, se repite
+     * sin restricción. La plantilla de chat y los tokens especiales los aplica LiteRT-LM a
+     * partir de los metadatos del propio archivo `.litertlm` (plantilla Qwen «<|im_start|>»).
      */
-    override fun generate(system: String, user: String, regex: String?, seed: Int, maxTokens: Int): String {
+    override fun generate(system: String, user: String, regex: String?, seed: Int, maxTokens: Int, temperature: Double): String {
         fun run(constrained: Boolean): String {
             val config = ConversationConfig(
                 systemInstruction = Contents.of(system),
-                samplerConfig = SamplerConfig(topK = 40, topP = 0.9, temperature = 0.8, seed = seed),
+                samplerConfig = SamplerConfig(topK = 40, topP = 0.9, temperature = temperature, seed = seed),
                 enableResponseFormat = constrained,
                 maxOutputToken = maxTokens,
             )
@@ -63,11 +65,9 @@ class LocalLlm private constructor(private val engine: Engine, val loadSeconds: 
                 return text
             }
         }
-        return if (regex == null) run(false) else try {
-            run(true)
-        } catch (e: Exception) {
-            run(false)
-        }
+        if (regex == null) return run(false)
+        val constrained = runCatching { run(true) }.getOrNull()
+        return if (constrained == null || constrained.trim().length < 20) run(false) else constrained
     }
 
     override fun close() = engine.close()

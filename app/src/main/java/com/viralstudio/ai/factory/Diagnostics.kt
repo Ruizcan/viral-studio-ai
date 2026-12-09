@@ -67,6 +67,7 @@ object Diagnostics {
         appendLine("Voz: ${r.voice.name ?: "predeterminada"} · ${r.voice.locale} · tono ${r.voice.pitch} · velocidad ${r.voice.rate} · música ${r.music}")
         appendLine("Ideas: ${if (r.autoIdeas) "automáticas (${batch.ideasSource})" else "escritas por el usuario"}")
         appendLine("Modelo usado: ${batch.model ?: "—"} · carga ${ms(batch.modelLoadMs)}")
+        batch.llmMemory?.let { appendLine("Memoria durante la IA: $it") }
         appendLine("Resultado: ${batch.done} hechos · ${batch.failed} con error · ${batch.items.size - batch.done - batch.failed} pendientes · terminado=${batch.finished}")
         for (it in batch.items) {
             appendLine()
@@ -78,6 +79,13 @@ object Diagnostics {
             it.notes.forEach { n -> appendLine("  Nota: $n") }
             if (it.warnings.isNotEmpty()) appendLine("  Avisos del compilador (${it.warnings.size}): " + it.warnings.take(8).joinToString(" | "))
             it.error?.let { e -> appendLine("  ERROR en «${it.failedStage ?: "?"}»: $e") }
+        }
+        // Auditoría completa de la IA por video (prompt, respuesta original, tokens, analizador…)
+        for (it in batch.items) {
+            val f = it.auditPath?.let(::File)?.takeIf { f -> f.isFile } ?: continue
+            appendLine()
+            appendLine("##### Video ${it.index + 1} #####")
+            append(f.readText().take(24_000))
         }
         if (batch.log.isNotEmpty()) {
             appendLine()

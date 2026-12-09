@@ -1,11 +1,26 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-09 (fase 3, etapa 5).
+Última actualización: 2026-12-09 (fase 3, etapa 5.1: corrección del guion de la IA).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
 
 ## Fase 1 en el teléfono (informado por el usuario, 2303ERA42L)
 ✅ Exportación 1080×1920 · 30 FPS · 12 s · 360/360 frames verificados · render 52,6 s ·
 ≈17,7 MB · vista previa correcta.
+
+## Etapa 5.1 — fallo «El guion no contiene escenas utilizables»
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| Error informado en el teléfono (2303ERA42L, Qwen2.5-1.5B q8 `.litertlm`) | teléfono (usuario) | ❌ → causa encontrada |
+| Reproducción con el MISMO archivo del modelo y LiteRT-LM 0.20.1 (JVM) en PC | `tools/llm-probe` | ✅ reproducido: con la regex la respuesta es `TITULO:` (5 tokens); sin ella, guion completo |
+| Plantilla de chat del `.litertlm` (ChatML de Qwen, fin `<|im_end|>`) | inspección del archivo | ✅ correcta |
+| Generación por etapas con el modelo real (versión final) | PC, CPU x86 | ✅ 2/2 narrativas (6 escenas) y 2/2 médicas (5 escenas); 2–3 llamadas; 16–19 tok/s; 25–50 s por guion; pico ≈ 2,2 GB |
+| Proyecto narrativo generado por Qwen renderizado (hoja de contactos Java2D) | PC | ✅ escenas reales con lugar, personaje, acción y subtítulos |
+| Pruebas nuevas `StagedScriptTest` (respuestas REALES de Qwen + vacías, truncadas, JSON, markdown, parciales, ids inexistentes, escenas sin recursos, narrativo 2D, médico 3D, tamaño del prompt) | local | ✅ 13/13 |
+| Pruebas app (regresión completa) | local | ✅ 95/95 |
+| Pruebas `:narrative-jvm` | local | ✅ 17/17 (la de hoja externa sólo actúa con `NARRATIVE_PREVIEW_FILE`) |
+| `lintDebug` · `assembleRelease` + `verify-apk.sh` · shaders · proyectos | local | ✅ 0 errores (33 avisos) · 32 626 757 bytes · OK · OK |
+| **Guion → video completo en el teléfono, velocidad y memoria reales** | — | ⛔ **Pendiente de la prueba física del usuario** |
 
 ## Fase 3, etapa 5 (Fábrica) — resumen
 

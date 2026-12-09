@@ -65,14 +65,13 @@ class FactoryTest {
     private class FixedModel(val answer: String) : TextModel {
         override val label = "prueba"
         override val lastStats = LlmStats(1.0, decodeTokens = 10, decodeTokensPerSecond = 10.0)
-        override fun generate(system: String, user: String, regex: String?, seed: Int, maxTokens: Int) = answer
+        override fun generate(system: String, user: String, regex: String?, seed: Int, maxTokens: Int, temperature: Double) = answer
     }
 
     @Test fun ideasAreParsedFromModelOutputWithoutDuplicates() {
         val m = FixedModel("Aquí tienes:\nIDEA: ¿Y si los gatos hablaran?\n2. IDEA: El ascensor que no baja\n- IDEA: ¿Y si los gatos hablaran?\n")
         assertEquals(listOf("¿Y si los gatos hablaran?", "El ascensor que no baja"), ScriptGenerator.ideas(m, "auto", 3, 1))
-        assertTrue(Regex(ScriptPrompts.ideasRegex(3)).matches("IDEA: una idea larga\nIDEA: otra idea\n"))
-        assertTrue(ScriptPrompts.narrative("x", "terror", 30, avoid = listOf("Título previo"), angle = ScriptPrompts.ANGLES[0]).user.contains("Título previo"))
+        assertTrue(com.viralstudio.ai.generator.StagedScript.narrativePrompts("x", "terror", 30, avoid = listOf("Título previo"), angle = ScriptPrompts.ANGLES[0]).second.contains("Título previo"))
         assertTrue(m.lastStats.summary().contains("10.0 tok/s"))
     }
 
