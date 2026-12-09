@@ -1,5 +1,55 @@
 # Resultados de pruebas
 
+Última actualización: 2026-12-09 (fase 2).
+Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
+
+## Fase 1 en el teléfono (informado por el usuario, 2303ERA42L)
+✅ Exportación 1080×1920 · 30 FPS · 12 s · 360/360 frames verificados · render 52,6 s ·
+≈17,7 MB · vista previa correcta.
+
+## Fase 2 — resumen
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| Pruebas JVM + Robolectric | local (CI al subir) | ✅ 70/70 |
+| `ProjectEngineTest` (11), `CharacterAssetsTest` (4), `ShapesTest` (2), `GeneratorAndLoaderTest` (8), `SchemaExportTest` (1), `ProjectHarnessExportTest` (1) | local | ✅ nuevas en fase 2 |
+| Pruebas de la fase 1 (Timeline, Mat4, Geometry, EarthCinematicSkill, SkillContract, ExportService, PreviewData) | local | ✅ sin regresiones (43/43) |
+| Esquema JSON generado desde el código = archivo de la Skill | local | ✅ |
+| Demos de la app y ejemplos de la Skill contra el esquema (`validate-projects.py`, jsonschema) | local y CI | ✅ 4 + 4 |
+| Shaders v1 + v2 con glslang (GLSL ES 3.00) | local y CI | ✅ |
+| Render WebGL2 de las 4 demos con los shaders v2 reales (frames evaluados por el motor Kotlin) | local y CI | ✅ sin errores GL; revisado a ojo en hojas de contactos |
+| `lintDebug` | local | ✅ 0 errores |
+| `assembleDebug` / `assembleRelease` | local | ✅ |
+| **Renderer GLES v2 en Android** (vista previa y exportación de proyectos) | — | ⛔ **No ejecutado**: requiere el teléfono |
+| Importación de archivos (SAF), rasterizado de textos con `StaticLayout`, MSAA/sombras en la GPU Mali, control térmico, memoria y tiempos reales | — | ⏳ **Pendiente de prueba física** |
+
+Qué cubren las pruebas nuevas: carga y validación de proyectos (errores con ruta JSON),
+determinismo por frame, cámaras/keyframes/easings, secuencias anidadas y transiciones,
+duraciones 15/30/60/90 s, catálogo completo de la biblioteca, modelos GLB con esqueleto y
+clips, el generador por plantillas (proyecto válido y declarado como no IA), el LLM local
+declarado no disponible, el paquete para asistente externo y el preprocesador de shaders
+(idéntico al de `validate-shaders.sh`).
+
+Limitación: el arnés WebGL2 usa los mismos shaders y datos, pero no es el código
+`ProjectRenderer` de Android (Kotlin + GLES). Su ejecución real sólo se puede comprobar en el
+dispositivo.
+
+## Cómo probar la fase 2 en el teléfono
+1. Instalar la APK de `apk-dev` (o del artefacto de Actions) sobre la anterior.
+2. Pestaña **Proyectos** → abrir cada demo: la vista previa debe animarse; mover el
+   deslizador de frame y saltar entre escenas.
+3. **Exportar** cada demo en calidad *Medio*; anotar la línea de tiempos (eval/GPU/swap/
+   codificador y espera térmica) que aparece en el resultado. Repetir una en *Bajo* y *Alto*.
+4. Crear un borrador desde una idea, editar textos, guardar, exportar y compartir el JSON.
+5. Pestaña **Recursos**: importar un `.glb` y una imagen; usar "Ver".
+6. Lote de 3 videos con la pantalla apagada; comprobar temperatura y que no se cierre.
+7. Si algo falla: copiar el mensaje de error de la app y, si es posible,
+   `adb logcat -s ExportService`.
+
+---
+
+# Fase 1 y revisión de la PR #1 (histórico)
+
 Última actualización: 2026-12-08 (revisión de la PR #1).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**),
 JDK 21 (bytecode 17), AGP 8.13.2, Gradle 8.14.3, compileSdk 36, targetSdk 35.

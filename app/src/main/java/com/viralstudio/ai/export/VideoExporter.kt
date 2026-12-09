@@ -12,7 +12,6 @@ import android.os.SystemClock
 import android.view.Surface
 import com.viralstudio.ai.engine.gl.RenderTarget
 import com.viralstudio.ai.engine.gl.RotatedBlit
-import com.viralstudio.ai.engine.gl.SceneRenderer
 import com.viralstudio.ai.engine.scene.Scene3D
 import java.io.File
 import kotlin.coroutines.cancellation.CancellationException
@@ -34,7 +33,31 @@ data class ExportStats(
     /** true si se codificó en horizontal con marca de rotación de 90° (ver [EncoderChoice]). */
     val rotated: Boolean,
     val elapsedMs: Long,
+    /** Desglose de tiempos (ms) para localizar el cuello de botella. */
+    val timings: ExportTimings = ExportTimings(),
 )
+
+/**
+ * Tiempos acumulados por fase. evalMs = CPU evaluando la escena; renderMs = CPU emitiendo
+ * comandos GL (la GPU trabaja en paralelo); swapMs = eglSwapBuffers, que bloquea cuando la GPU
+ * o el codificador van por detrás; drainMs = copiar la salida del codificador al MP4;
+ * thermalWaitMs = pausas voluntarias por temperatura.
+ */
+data class ExportTimings(
+    val evalMs: Long = 0,
+    val renderMs: Long = 0,
+    val swapMs: Long = 0,
+    val drainMs: Long = 0,
+    val thermalWaitMs: Long = 0,
+    val maxThermalStatus: Int = 0,
+) {
+    fun summary(frames: Int): String {
+        val f = frames.coerceAtLeast(1).toFloat()
+        return "eval %.1f · GL %.1f · swap %.1f · mux %.1f ms/frame · pausa térmica %d ms".format(
+            evalMs / f, (renderMs - evalMs).coerceAtLeast(0) / f, swapMs / f, drainMs / f, thermalWaitMs,
+        )
+    }
+}
 
 /**
  * Codificador elegido. Si el codificador del dispositivo no admite video vertical nativo
@@ -59,10 +82,24 @@ class VideoExporter(private val assets: AssetManager) {
         bitrate: Int = defaultBitrate(scene.config.width, scene.config.height),
         isCancelled: () -> Boolean = { false },
         onProgress: (framesDone: Int, total: Int) -> Unit = { _, _ -> },
+    ): ExportStats = export(Scene3DSource(scene), output, bitrate, isCancelled, { 0 }, onProgress)
+
+    /**
+     * Exporta cualquier [FrameSource]. [thermalStatus] devuelve el estado térmico del sistema
+     * (PowerManager.THERMAL_STATUS_*): con calor severo se pausa entre frames hasta que baja,
+     * priorizando estabilidad sobre velocidad (el resultado es idéntico, sólo tarda más).
+     */
+    fun export(
+        source: FrameSource,
+        output: File,
+        bitrate: Int = defaultBitrate(source.config.width, source.config.height),
+        isCancelled: () -> Boolean = { false },
+        thermalStatus: () -> Int = { 0 },
+        onProgress: (framesDone: Int, total: Int) -> Unit = { _, _ -> },
     ): ExportStats {
-        val errors = scene.validate()
+        val errors = source.validate()
         if (errors.isNotEmpty()) throw ExportException("La escena no es válida: ${errors.joinToString()}")
-        val cfg = scene.config
+        val cfg = source.config
         val start = SystemClock.elapsedRealtime()
 
         val choice = findEncoder(cfg.width, cfg.height, cfg.fps)
@@ -87,7 +124,9 @@ class VideoExporter(private val assets: AssetManager) {
         var inputSurface: Surface? = null
         var egl: EglCore? = null
         var eglSurface: EGLSurface? = null
-        var renderer: SceneRenderer? = null
+        var renderer: FrameRenderer? = null
+        var evalNs = 0L
+        var renderNs = 0L; var swapNs = 0L; var drainNs = 0L; var thermalMs = 0L; var maxThermal = 0
         var target: RenderTarget? = null
         var blit: RotatedBlit? = null
         var muxer: MediaMuxer? = null
@@ -114,9 +153,8 @@ class VideoExporter(private val assets: AssetManager) {
             val es = core.createWindowSurface(surface)
             eglSurface = es
             core.makeCurrent(es)
-            val sceneRenderer = SceneRenderer(assets)
+            val sceneRenderer = source.open(assets)
             renderer = sceneRenderer
-            sceneRenderer.setScene(scene)
             if (choice.rotated) {
                 target = RenderTarget(cfg.width, cfg.height)
                 blit = RotatedBlit(assets)
@@ -164,7 +202,24 @@ class VideoExporter(private val assets: AssetManager) {
 
             for (frame in 0 until total) {
                 if (isCancelled()) throw CancellationException("Exportación cancelada")
+                if (frame % THERMAL_CHECK_EVERY == 0) {
+                    var status = thermalStatus()
+                    maxThermal = maxOf(maxThermal, status)
+                    // SEVERE (3) o peor: pausas de 2 s hasta volver a MODERATE, máximo 2 min por episodio.
+                    var waited = 0L
+                    while (status >= THERMAL_SEVERE && waited < MAX_THERMAL_WAIT_MS) {
+                        if (isCancelled()) throw CancellationException("Exportación cancelada")
+                        drain(false)
+                        Thread.sleep(THERMAL_PAUSE_MS)
+                        waited += THERMAL_PAUSE_MS
+                        status = thermalStatus()
+                    }
+                    thermalMs += waited
+                }
+                val d0 = System.nanoTime()
                 drain(false)
+                val r0 = System.nanoTime()
+                drainNs += r0 - d0
                 val rt = target
                 if (rt != null) {
                     rt.bind()
@@ -173,12 +228,18 @@ class VideoExporter(private val assets: AssetManager) {
                 } else {
                     sceneRenderer.render(frame, cfg.width, cfg.height)
                 }
+                val s0 = System.nanoTime()
+                renderNs += s0 - r0
                 core.setPresentationTime(es, cfg.presentationTimeUs(frame) * 1000L)
                 if (!core.swapBuffers(es)) throw ExportException("eglSwapBuffers falló en el frame $frame")
+                swapNs += System.nanoTime() - s0
                 framesRendered++
                 onProgress(framesRendered, total)
             }
+            val d0 = System.nanoTime()
             drain(true)
+            drainNs += System.nanoTime() - d0
+            evalNs = sceneRenderer.evalNanos
         } catch (e: CancellationException) {
             output.delete()
             throw e
@@ -218,6 +279,7 @@ class VideoExporter(private val assets: AssetManager) {
             encoderName = choice.info.name,
             rotated = choice.rotated,
             elapsedMs = SystemClock.elapsedRealtime() - start,
+            timings = ExportTimings(evalNs / 1_000_000, renderNs / 1_000_000, swapNs / 1_000_000, drainNs / 1_000_000, thermalMs, maxThermal),
         )
     }
 
@@ -252,6 +314,10 @@ class VideoExporter(private val assets: AssetManager) {
 
     companion object {
         const val MIME = MediaFormat.MIMETYPE_VIDEO_AVC
+        private const val THERMAL_CHECK_EVERY = 15
+        private const val THERMAL_SEVERE = 3 // PowerManager.THERMAL_STATUS_SEVERE
+        private const val THERMAL_PAUSE_MS = 2_000L
+        private const val MAX_THERMAL_WAIT_MS = 120_000L
 
         /** ~0.2 bits por píxel a 30 FPS: 1080×1920 ⇒ ≈ 12 Mbps (recomendado para subir a TikTok). */
         fun defaultBitrate(width: Int, height: Int): Int = (width * height * 30 * 0.2).toInt().coerceIn(2_000_000, 20_000_000)

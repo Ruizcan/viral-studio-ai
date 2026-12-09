@@ -66,6 +66,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.viralstudio.ai.export.ExportService
+import com.viralstudio.ai.export.FrameSource
+import com.viralstudio.ai.export.Scene3DSource
 import com.viralstudio.ai.export.ExportState
 import com.viralstudio.ai.export.ExportedVideo
 import com.viralstudio.ai.preview.PreviewRenderer
@@ -112,7 +114,7 @@ fun StudioScreen(vm: StudioViewModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SectionCard(title: String, content: @Composable () -> Unit) {
+internal fun SectionCard(title: String, content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -125,13 +127,23 @@ private fun SectionCard(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun PreviewCard(scene: com.viralstudio.ai.engine.scene.Scene3D, exporting: Boolean) {
+internal fun PreviewCard(scene: com.viralstudio.ai.engine.scene.Scene3D, exporting: Boolean) {
+    val source = remember(scene) { Scene3DSource(scene) }
+    FramePreviewCard(source, exporting)
+}
+
+/**
+ * Vista previa de cualquier [FrameSource] (escena v1 o proyecto v2) con el MISMO renderer que
+ * la exportación, a 540×960. [title] permite indicar qué se está viendo.
+ */
+@Composable
+internal fun FramePreviewCard(source: FrameSource?, exporting: Boolean, title: String = "Vista previa en tiempo real", jumpTo: Int? = null) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var frame by remember { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
-    val cfg = scene.config
+    val cfg = source?.config ?: com.viralstudio.ai.core.timeline.VideoConfig()
 
     val view = remember {
         lateinit var v: PreviewSurfaceView
@@ -143,7 +155,8 @@ private fun PreviewCard(scene: com.viralstudio.ai.engine.scene.Scene3D, exportin
         v = PreviewSurfaceView(context, renderer)
         v
     }
-    LaunchedEffect(scene) { view.previewRenderer.setScene(scene) }
+    LaunchedEffect(source) { error = null; source?.let { view.previewRenderer.setSource(it) } }
+    LaunchedEffect(jumpTo) { jumpTo?.let { view.previewRenderer.seek(it); frame = it } }
     // Durante la exportación la vista previa se congela para dejar toda la GPU al render del MP4.
     LaunchedEffect(exporting) {
         view.renderMode = if (exporting) GLSurfaceView.RENDERMODE_WHEN_DIRTY else GLSurfaceView.RENDERMODE_CONTINUOUSLY
@@ -160,7 +173,7 @@ private fun PreviewCard(scene: com.viralstudio.ai.engine.scene.Scene3D, exportin
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
 
-    SectionCard("Vista previa en tiempo real") {
+    SectionCard(title) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(
                 Modifier
@@ -309,11 +322,11 @@ private fun ExportCard(vm: StudioViewModel) {
             }
         }
         when (val s = state) {
-            is ExportState.Finished -> ResultList("Exportación completada", s.videos, vm)
-            is ExportState.Cancelled -> ResultList("Exportación cancelada", s.completed, vm)
+            is ExportState.Finished -> ResultList("Exportación completada", s.videos) { vm.acknowledgeExport() }
+            is ExportState.Cancelled -> ResultList("Exportación cancelada", s.completed) { vm.acknowledgeExport() }
             is ExportState.Failed -> {
                 Text("Error: ${s.message}", color = MaterialTheme.colorScheme.error)
-                ResultList(null, s.completed, vm)
+                ResultList(null, s.completed) { vm.acknowledgeExport() }
             }
             else -> Unit
         }
@@ -321,7 +334,7 @@ private fun ExportCard(vm: StudioViewModel) {
 }
 
 @Composable
-private fun ResultList(title: String?, videos: List<ExportedVideo>, vm: StudioViewModel) {
+internal fun ResultList(title: String?, videos: List<ExportedVideo>, onAck: () -> Unit) {
     val context = LocalContext.current
     title?.let { Text(it, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary) }
     videos.forEach { v ->
@@ -345,6 +358,10 @@ private fun ResultList(title: String?, videos: List<ExportedVideo>, vm: StudioVi
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (st.timings.renderMs > 0) {
+                Text("Tiempos: " + st.timings.summary(st.framesRendered), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { openVideo(context, v.uri) }) { Text("Reproducir") }
                 FilledTonalButton(onClick = { shareVideo(context, v.uri) }) {
@@ -355,7 +372,7 @@ private fun ResultList(title: String?, videos: List<ExportedVideo>, vm: StudioVi
             }
         }
     }
-    OutlinedButton(onClick = { vm.acknowledgeExport() }) { Text("Aceptar") }
+    OutlinedButton(onClick = onAck) { Text("Aceptar") }
 }
 
 fun openVideo(context: android.content.Context, uri: Uri) {

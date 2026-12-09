@@ -104,3 +104,43 @@ render en CI con Chromium headless (`tools/render-preview`).
 - Sin permiso `INTERNET`: la app es completamente local.
 - Vista previa a 540×960 (`setFixedSize`) para fluidez en gama media; exportación siempre a
   resolución completa, sin límite de tiempo real.
+
+## Fase 2 — motor de proyectos JSON (v2)
+
+```
+VideoProject (JSON) ─► ProjectLoader ─► ProjectResolver ─► ProjectValidator
+                                              │ (biblioteca, componentes, modelos glTF)
+                                              ▼
+                       ProjectTimeline (escenas, secuencias anidadas, transiciones)
+                                              ▼
+              ProjectEvaluator.evaluate(frame) ─► FrameScene (puro, JVM, determinista)
+                                              ▼
+     ProjectRenderer (Android, GLES 3)   ·   harness-v2.js (WebGL2, verificación en CI)
+                 └──── mismos shaders: assets/shaders/v2 (common.glsl + #include) ────┘
+```
+
+- `engine.project` no depende de Android: todo se prueba en JVM. El orden de evaluación es
+  sólo función del frame (keyframes, easings, `spring`, `SeededRandom`).
+- **Pasadas de render**: horneado de texturas procedurales (una vez, con mipmaps) → mapa de
+  sombras con comparación por hardware (PCF) → pasada MSAA (entorno, opacos, atmósferas
+  aditivas, transparentes ordenados, partículas) → *resolve* → DOF (4 pasadas a ½ resolución,
+  CoC en el alfa) → bloom (¼ resolución) → composición (exposición, contraste, viñeta, grano)
+  → textos (rasterizados con `StaticLayout`, alfa premultiplicado) → shader de transición
+  cuando dos escenas se solapan.
+- **Niveles de calidad** (`QualityLevel`): bajo (sin MSAA, sin DOF, 75 % de resolución
+  interna), medio (MSAA 4×, DOF) y alto (sombras 2048, PCF 3×3, más detalle).
+- **Recursos** (`GpuCache`): mallas compartidas (VBO/IBO únicos, VAO instanciado reutilizable
+  con `glBufferSubData`), texturas horneadas e imágenes cacheadas por clave, LRU de 48 textos,
+  objetivos de render reutilizados entre frames y `glInvalidateFramebuffer` tras el *resolve*.
+  `prepare()` precarga todo antes de enlazar un FBO; entre videos de un lote se reutiliza el
+  renderer si la calidad no cambia.
+- **Exportación**: `VideoExporter` trabaja con cualquier `FrameSource` (Skill de la fase 1 o
+  proyecto v2) y mide por separado evaluación (CPU), envío a GPU, `eglSwapBuffers` (espera
+  real de la GPU) y vaciado del codificador; así se identifica el cuello de botella en el
+  teléfono. Control térmico: cada 15 frames lee `PowerManager.currentThermalStatus`; desde
+  SEVERE pausa en tramos de 2 s (máx. 120 s por episodio).
+- **Generadores** (`generator/`): interfaz `ProjectGenerator` con `usesLanguageModel`.
+  `TemplateGenerator` (plantillas, declara que no es IA), `LocalLlmGenerator` (no
+  disponible; punto de enganche para un modelo local futuro, ver docs/LOCAL_LLM.md) y
+  `AgentPrompt` (paquete de instrucciones para un asistente externo). Cualquier generador
+  futuro debe producir JSON que pase el mismo validador.

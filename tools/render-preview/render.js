@@ -9,7 +9,9 @@ const { chromium } = require('playwright');
   const [dataPath, outDir, w = '540', h = '960', every = '1'] = process.argv.slice(2);
   const shaderDir = path.join(__dirname, '../../app/src/main/assets/shaders');
   const shaders = {};
-  for (const f of fs.readdirSync(shaderDir)) shaders[f] = fs.readFileSync(path.join(shaderDir, f), 'utf8');
+  for (const f of fs.readdirSync(shaderDir)) {
+    if (fs.statSync(path.join(shaderDir, f)).isFile()) shaders[f] = fs.readFileSync(path.join(shaderDir, f), 'utf8');
+  }
   const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
   fs.mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

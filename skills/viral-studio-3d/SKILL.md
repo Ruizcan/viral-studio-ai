@@ -1,37 +1,42 @@
 ---
 name: viral-studio-3d
-description: Reglas para crear escenas y Skills de animación 3D para Viral Studio AI (Android, OpenGL ES 3, exportación MP4 1080×1920 a 30 FPS). Úsala al escribir o modificar una Skill de escena, un shader o una escena JSON.
+description: Convierte una idea en un proyecto de video 3D (JSON v2) para Viral Studio AI —app Android offline con OpenGL ES 3 que exporta MP4 1080×1920 a 30 FPS— y enseña a modificar el motor (Skills de escena, shaders, biblioteca). Úsala al escribir un proyecto JSON, una escena, un componente, un shader o un asset de la biblioteca.
 ---
 
 # Viral Studio 3D — Skill para agentes
 
-Viral Studio AI adapta a Android los principios de las Agent Skills de Remotion
-(`remotion-dev/skills`): **el video es una función pura del número de frame**. Esta Skill
-enseña a un agente (Claude Code, Codex, etc.) a producir escenas correctas para el motor.
+Esta Skill son **instrucciones para un agente** (Claude Code, Codex, el asistente que sea). No
+es un modelo de IA dentro de la app: la app reproduce y exporta el JSON sin conexión y sin
+depender de ningún agente.
 
-## Cuándo usarla
-- Crear una nueva `SceneSkill` en `app/src/main/java/com/viralstudio/ai/skills/`.
-- Escribir o editar una escena declarativa (`Scene3D`, JSON).
-- Modificar shaders en `app/src/main/assets/shaders/`.
+Principio heredado de Remotion: **el video es una función pura del número de frame.**
 
-## Reglas esenciales
-1. **Todo depende del frame.** Nunca uses el reloj del sistema, `Math.random()` ni estado
-   mutable dentro de la evaluación o el render. Usa `SceneEvaluator.evaluate(scene, frame)`
-   y `SeededRandom(seed)`. → [rules/timing.md](rules/timing.md)
-2. **Configuración de video explícita.** `VideoConfig.tiktok(segundos)` = 1080×1920, 30 FPS.
-   Convierte segundos a frames con `config.fps`; no escribas "30" a mano.
-3. **Animación con `interpolate`, `spring` y `Easing`** (ports de Remotion en
-   `core/timeline/Timeline.kt`). Nada de animadores de Android (`ValueAnimator`, etc.).
-4. **Ventanas temporales con `Sequence(from, durationInFrames)`**, como `<Sequence>`.
-5. **Escenas declarativas.** Una Skill sólo construye datos (`Scene3D`); no llama a OpenGL.
-   → [rules/scenes.md](rules/scenes.md)
-6. **Valida siempre**: `scene.validate()` debe devolver una lista vacía. Respeta los límites
-   (`MAX_STARS`, `MAX_PARTICLES`, 1 planeta) pensados para gama media.
-7. **Shaders GLSL ES 3.00** y validados con `scripts/validate-shaders.sh`.
-   → [rules/shaders.md](rules/shaders.md)
-8. **Pruebas**: toda Skill nueva necesita pruebas JVM (validez para muchas semillas,
-   determinismo, encuadre del sujeto). Ver `EarthCinematicSkillTest`.
+## A. Crear un video a partir de una idea (sin tocar código)
 
-## Ejemplo
-`examples/earth-cinematic.json` es una escena completa generada por `EarthCinematicSkill`
-(semilla 1, 12 s). Se puede cargar con `Scene3D.fromJson(...)`.
+1. Lee [rules/projects-v2.md](rules/projects-v2.md): estructura, composición vertical, luces y
+   cámaras que funcionan en el motor.
+2. Elige objetos de la biblioteca (`app/src/main/assets/library/*.json`, ids `categoria.objeto`).
+   Para modelos propios: `.glb` importado en la app ⇒ `"model": {"asset": "user:archivo.glb"}`.
+3. Escribe el proyecto siguiendo `schema/video-project.schema.json` (JSON Schema 2020-12,
+   generado desde el modelo Kotlin: campos desconocidos = error).
+4. Valida: `python3 scripts/validate-projects.py tu-proyecto.json` y, en el repo,
+   `./gradlew testDebugUnitTest` (ProjectLoader comprueba además referencias y rangos).
+5. Revisa el render sin teléfono: ver «Arnés v2» en README (`tools/render-preview/render-v2.js`).
+6. En el teléfono: Proyectos → Importar JSON (archivo o pegar) → vista previa → Renderizar.
+
+Ejemplos completos: `examples/projects/` (Tierra sin rotación, cuerpo sin dormir, sistema solar,
+historia con personajes riggeados).
+
+## B. Modificar el motor
+
+- **Todo depende del frame.** Nada de reloj del sistema ni `Math.random()` en evaluación o
+  render: usa `SeededRandom`. → [rules/timing.md](rules/timing.md)
+- `engine.project`, `engine.mesh`, `engine.gltf`, `engine.scene`, `generator` y `skills` son
+  Kotlin puro (pruebas JVM). OpenGL sólo en `render/` (v2) y `engine/gl/` (fase 1).
+- Shaders GLSL ES 3.00 en `assets/shaders/v2`, con `#include "common.glsl"`; valida con
+  `scripts/validate-shaders.sh` y revisa el arnés WebGL2. → [rules/shaders.md](rules/shaders.md)
+- Nuevo asset de biblioteca: añádelo al JSON de su categoría con licencia, etiquetas y
+  `previewDistance`; la prueba `libraryHasAllCategoriesAndEveryItemRenders` lo comprueba.
+- Si cambias el modelo (`Model.kt`), regenera el esquema: `REGENERATE_SCHEMA=1 ./gradlew testDebugUnitTest --tests '*SchemaExportTest*'`.
+- Fase 1 (Skills Kotlin `SceneSkill`, escena de la Tierra): → [rules/scenes.md](rules/scenes.md);
+  ejemplo `examples/earth-cinematic.json`.

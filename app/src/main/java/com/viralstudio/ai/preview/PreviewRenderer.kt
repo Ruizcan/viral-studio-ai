@@ -4,13 +4,16 @@ import android.content.Context
 import android.content.res.AssetManager
 import android.opengl.GLSurfaceView
 import android.os.SystemClock
-import com.viralstudio.ai.engine.gl.SceneRenderer
+import android.opengl.GLES30
+import com.viralstudio.ai.export.FrameRenderer
+import com.viralstudio.ai.export.FrameSource
+import com.viralstudio.ai.export.Scene3DSource
 import com.viralstudio.ai.engine.scene.Scene3D
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 
 /**
- * Renderer de la vista previa. Usa EXACTAMENTE el mismo [SceneRenderer] que el exportador,
+ * Renderer de la vista previa. Usa EXACTAMENTE el mismo [FrameRenderer] que el exportador,
  * por lo que lo que se ve es lo que se exporta (a menor resolución para ir fluido).
  */
 class PreviewRenderer(
@@ -19,13 +22,13 @@ class PreviewRenderer(
     private val onError: (String) -> Unit,
 ) : GLSurfaceView.Renderer {
 
-    @Volatile private var pendingScene: Scene3D? = null
-    @Volatile private var activeScene: Scene3D? = null
+    @Volatile private var pendingSource: FrameSource? = null
+    @Volatile private var activeSource: FrameSource? = null
     @Volatile var playing: Boolean = true
         private set
     @Volatile private var seekFrame: Int = 0
 
-    private var renderer: SceneRenderer? = null
+    private var renderer: FrameRenderer? = null
     private var width = 1
     private var height = 1
     private var playStartMs = 0L
@@ -33,8 +36,11 @@ class PreviewRenderer(
     private var currentFrame = 0
     private var failed = false
 
-    fun setScene(scene: Scene3D) {
-        pendingScene = scene
+    fun setScene(scene: Scene3D) = setSource(Scene3DSource(scene))
+
+    /** Cambia lo que se muestra (escena v1 o proyecto v2). Se aplica en el hilo GL. */
+    fun setSource(source: FrameSource) {
+        pendingSource = source
     }
 
     fun play() {
@@ -58,15 +64,11 @@ class PreviewRenderer(
     }
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
-        // Contexto nuevo (p. ej. tras volver de segundo plano): recrear recursos de GPU.
-        renderer = try {
-            SceneRenderer(assets)
-        } catch (e: Exception) {
-            failed = true
-            onError("No se pudo inicializar OpenGL ES 3: ${e.message}")
-            null
-        }
-        activeScene?.let { if (pendingScene == null) pendingScene = it }
+        // Contexto nuevo (p. ej. tras volver de segundo plano): los recursos anteriores ya no
+        // existen; se recrean al aplicar de nuevo la fuente activa.
+        renderer = null
+        failed = false
+        activeSource?.let { if (pendingSource == null) pendingSource = it }
         playStartMs = SystemClock.elapsedRealtime()
         playStartFrame = currentFrame
     }
@@ -77,28 +79,42 @@ class PreviewRenderer(
     }
 
     override fun onDrawFrame(gl: GL10?) {
-        val r = renderer ?: return
-        if (failed) return
-        pendingScene?.let { s ->
-            pendingScene = null
+        pendingSource?.let { s ->
+            pendingSource = null
             try {
-                r.setScene(s)
-                activeScene = s
+                val errors = s.validate()
+                require(errors.isEmpty()) { errors.joinToString() }
+                val old = renderer
+                val reused = old?.let { s.reuse(it) }
+                if (reused == null) {
+                    runCatching { old?.release() }
+                    renderer = null
+                    renderer = s.open(assets)
+                } else {
+                    renderer = reused
+                }
+                activeSource = s
+                failed = false
             } catch (e: Exception) {
-                onError("Escena inválida: ${e.message}")
+                failed = true
+                onError("No se pudo preparar la vista previa: ${e.message}")
                 return
             }
         }
-        val scene = activeScene ?: return
-        val total = scene.config.durationInFrames
+        val r = renderer ?: return
+        val source = activeSource ?: return
+        if (failed) return
+        val cfg = source.config
+        val total = cfg.durationInFrames
         val frame = if (playing) {
             val elapsed = SystemClock.elapsedRealtime() - playStartMs
-            ((playStartFrame + elapsed * scene.config.fps / 1000L) % total).toInt()
+            ((playStartFrame + elapsed * cfg.fps / 1000L) % total).toInt()
         } else {
             seekFrame.coerceIn(0, total - 1)
         }
         currentFrame = frame
         try {
+            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0)
             r.render(frame, width, height)
         } catch (e: Exception) {
             failed = true

@@ -10,7 +10,36 @@ servicios de pago.
 > La imagen y `docs/preview-earth-cinematic.mp4` proceden del arnés de verificación WebGL2,
 > que ejecuta los **mismos shaders y datos de escena** que la app (ver `tools/render-preview`).
 
-## Qué hace hoy (fase 1)
+## Qué hace hoy (fase 2)
+
+- **Proyectos de video en JSON** (motor v2): varias escenas con duraciones propias, objetos
+  procedurales y modelos glTF/GLB (con esqueletos y clips de animación), materiales y
+  texturas, luces con sombras suaves, cámaras animadas, partículas, jerarquías, textos
+  animados y transiciones. Sin código Kotlin por video: el JSON se valida, se previsualiza y
+  se exporta en el teléfono. Esquema: `skills/viral-studio-3d/schema/video-project.schema.json`.
+- **4 demos multiescena**: *La Tierra deja de girar*, *Tu cuerpo sin dormir*, *Viaje por el
+  sistema solar* y una historia corta con personajes 3D (*Robot al amanecer*).
+- **Biblioteca 3D** de 10 categorías (anatomía, esqueletos, planetas, espacio, animales,
+  personajes, frutas, objetos, tecnología, naturaleza): todo original/procedural. Importación
+  de `.glb/.gltf/.png/.jpg/.webp` desde el almacenamiento del teléfono (pestaña **Recursos**).
+- **Pestaña Proyectos**: escribir una idea, elegir estilo y duración (natural/15/30/60/90 s),
+  importar o pegar JSON, ver escenas, editar textos, vista previa, render (con lotes y nivel
+  de calidad bajo/medio/alto), guardar y compartir el JSON.
+- **Generación a partir de una idea — sin IA integrada.** El botón "Crear borrador con
+  plantilla (sin IA)" monta un proyecto válido con plantillas y palabras clave; los textos
+  quedan marcados con ✏️ para que los escribas tú. "Paquete para asistente externo" copia
+  instrucciones + catálogo para pegarlos en cualquier asistente (Claude, etc.) y luego
+  importar el JSON resultante. El generador con modelo local aparece como **no disponible**
+  (ver [docs/LOCAL_LLM.md](docs/LOCAL_LLM.md)).
+- **Fase 1 intacta**: pestaña **Estudio** con la Skill "Tierra cinematográfica".
+- **Exportación MP4** 1080×1920 H.264 (MediaCodec), verificación del archivo, servicio en
+  primer plano, control térmico (pausa si el teléfono llega a estado SEVERE) y tiempos por
+  fase (evaluación, GPU, swap, codificador) en cada resultado.
+
+Lo que **aún no hace**: audio, generación de texto con IA en el teléfono, edición gráfica de
+la escena (se edita el JSON y los textos).
+
+## Qué hacía la fase 1
 
 - **Skill "Tierra cinematográfica"**: aproximación desde el espacio profundo, primer plano del
   lado nocturno con luces de ciudades, nubes animadas, atmósfera, anillo de partículas
@@ -68,6 +97,11 @@ Verificación visual sin dispositivo:
 npm i --no-save --prefix tools/render-preview playwright@1   # si no está instalado
 NODE_PATH=tools/render-preview/node_modules node tools/render-preview/render.js \
   app/build/preview-data/scene.json tools/render-preview/out 540 960 1
+# Proyectos v2 (las 4 demos): datos en app/build/preview-data/v2/
+for f in app/build/preview-data/v2/*.json; do
+  NODE_PATH=tools/render-preview/node_modules node tools/render-preview/render-v2.js "$f" out-v2 540 960
+done
+python3 scripts/validate-projects.py   # valida los JSON contra el esquema
 ```
 
 ## Documentación
@@ -76,4 +110,5 @@ NODE_PATH=tools/render-preview/node_modules node tools/render-preview/render.js 
 - [PROGRESS.md](PROGRESS.md) — estado y próximos pasos.
 - [TEST_RESULTS.md](TEST_RESULTS.md) — qué se probó y cómo.
 - [skills/viral-studio-3d/SKILL.md](skills/viral-studio-3d/SKILL.md) — Skill para agentes.
+- [docs/LOCAL_LLM.md](docs/LOCAL_LLM.md) — investigación de LLM locales gratuitos.
 - [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)

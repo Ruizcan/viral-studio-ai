@@ -17,6 +17,10 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.viralstudio.ai.MainActivity
 import com.viralstudio.ai.R
+import com.viralstudio.ai.engine.project.ProjectEvaluator
+import com.viralstudio.ai.engine.project.ProjectJson
+import com.viralstudio.ai.engine.project.VideoProject
+import com.viralstudio.ai.render.ProjectAssets
 import com.viralstudio.ai.skills.SkillParams
 import com.viralstudio.ai.skills.SkillRegistry
 import kotlinx.serialization.json.Json
@@ -50,7 +54,8 @@ class ExportService : Service() {
         if (worker?.isAlive == true) return START_NOT_STICKY // ya hay una exportación en curso
         val skillId = intent?.getStringExtra(EXTRA_SKILL)
         val paramsJson = intent?.getStringExtra(EXTRA_PARAMS)
-        if (skillId == null || paramsJson == null) {
+        val projectPath = intent?.getStringExtra(EXTRA_PROJECT_FILE)
+        if (projectPath == null && (skillId == null || paramsJson == null)) {
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
@@ -59,7 +64,11 @@ class ExportService : Service() {
 
         ExportController.resetCancel()
         ExportController.update(ExportState.Running(1, count, 0, 0, 0f))
-        worker = Thread({ runExport(skillId, paramsJson, count) }, "viral-export").also { it.start() }
+        val quality = intent.getStringExtra(EXTRA_QUALITY)
+        worker = Thread({
+            if (projectPath != null) runExport(count) { i -> projectJob(File(projectPath), quality, i) }
+            else runExport(count) { i -> skillJob(skillId!!, paramsJson!!, i) }
+        }, "viral-export").also { it.start() }
         return START_NOT_STICKY
     }
 
@@ -83,26 +92,49 @@ class ExportService : Service() {
         stopSelf()
     }
 
-    private fun runExport(skillId: String, paramsJson: String, count: Int) {
+    /** Un video del lote: qué renderizar y con qué nombre guardarlo. */
+    private class Job(val source: FrameSource, val name: String)
+
+    private fun stamp() = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+
+    private fun skillJob(skillId: String, paramsJson: String, i: Int): Job {
+        val skill = SkillRegistry.byId(skillId) ?: throw ExportException("Skill desconocida: $skillId")
+        val base = Json.decodeFromString(SkillParams.serializer(), paramsJson)
+        // Automatización por lotes: cada video usa una semilla distinta ⇒ variación determinista.
+        val params = base.copy(seed = base.seed + i)
+        return Job(Scene3DSource(skill.build(params)), "ViralStudio_${skill.id}_${stamp()}_s${params.seed}.mp4")
+    }
+
+    private fun projectJob(file: File, quality: String?, i: Int): Job {
+        val pa = ProjectAssets(this)
+        val loaded = ProjectJson.decodeFromString(VideoProject.serializer(), file.readText())
+        val project = loaded.copy(seed = loaded.seed + i, quality = quality ?: loaded.quality)
+        val evaluator = try {
+            ProjectEvaluator(project, pa.library, pa.models)
+        } catch (e: IllegalArgumentException) {
+            throw ExportException(e.message ?: "Proyecto inválido", e)
+        }
+        val id = project.id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
+        return Job(ProjectSource(evaluator, pa), "ViralStudio_${id}_${stamp()}_s${project.seed}.mp4")
+    }
+
+    private fun runExport(count: Int, job: (Int) -> Job) {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ViralStudio:export")
         wakeLock.acquire(2 * 60 * 60 * 1000L)
         val done = mutableListOf<ExportedVideo>()
         try {
-            val skill = SkillRegistry.byId(skillId) ?: throw ExportException("Skill desconocida: $skillId")
-            val base = Json.decodeFromString(SkillParams.serializer(), paramsJson)
             val exporter = VideoExporter(assets)
             for (i in 0 until count) {
-                // Automatización por lotes: cada video usa una semilla distinta ⇒ variación determinista.
-                val params = base.copy(seed = base.seed + i)
-                val scene = skill.build(params)
+                val j = job(i)
                 val tmp = File(cacheDir, "export/render_${System.currentTimeMillis()}.mp4")
                 var lastUi = 0L
                 val t0 = SystemClock.elapsedRealtime()
                 val stats = exporter.export(
-                    scene = scene,
+                    source = j.source,
                     output = tmp,
                     isCancelled = { ExportController.cancelRequested },
+                    thermalStatus = { pm.currentThermalStatus },
                 ) { f, total ->
                     val now = SystemClock.elapsedRealtime()
                     if (now - lastUi > 250 || f == total) {
@@ -115,12 +147,11 @@ class ExportService : Service() {
                         )
                     }
                 }
-                val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-                val name = "ViralStudio_${skill.id}_${stamp}_s${params.seed}.mp4"
+                val name = j.name
                 val uri = GallerySaver.saveVideo(this, stats.file, name)
                 tmp.delete()
                 done += ExportedVideo(uri, name, stats)
-                Log.i(TAG, "Exportado $name: $stats")
+                Log.i(TAG, "Exportado $name: $stats · ${stats.timings.summary(stats.framesRendered)}")
             }
             ExportController.update(ExportState.Finished(done.toList()))
             notifyFinal(getString(R.string.export_done, done.size))
@@ -188,6 +219,17 @@ class ExportService : Service() {
         const val EXTRA_SKILL = "skill"
         const val EXTRA_PARAMS = "params"
         const val EXTRA_COUNT = "count"
+        const val EXTRA_PROJECT_FILE = "project_file"
+        const val EXTRA_QUALITY = "quality"
+
+        /** Exporta un proyecto JSON v2 guardado en [projectFile] (almacenamiento interno). */
+        fun startProject(context: Context, projectFile: File, quality: String?, count: Int) {
+            val i = Intent(context, ExportService::class.java)
+                .putExtra(EXTRA_PROJECT_FILE, projectFile.absolutePath)
+                .putExtra(EXTRA_COUNT, count)
+            if (quality != null) i.putExtra(EXTRA_QUALITY, quality)
+            ContextCompat.startForegroundService(context, i)
+        }
 
         fun start(context: Context, skillId: String, params: SkillParams, count: Int) {
             val i = Intent(context, ExportService::class.java)

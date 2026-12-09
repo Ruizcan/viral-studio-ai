@@ -49,6 +49,11 @@ jobs:
       - name: Validar shaders GLSL ES 3.00
         run: bash scripts/validate-shaders.sh
 
+      - name: Validar proyectos JSON v2 contra el esquema de la Skill
+        run: |
+          python3 -m pip install --quiet jsonschema
+          python3 scripts/validate-projects.py
+
       - name: Pruebas unitarias (JVM + Robolectric Android 15)
         run: ./gradlew --no-daemon testDebugUnitTest
 
@@ -77,6 +82,18 @@ jobs:
           ffmpeg -y -loglevel error -framerate 30 -i build/preview-frames/frame_%04d.png \
             -c:v libx264 -pix_fmt yuv420p -crf 20 build/preview-earth-cinematic.mp4
 
+      # Motor v2: los frames que evalúa el motor Kotlin (ProjectHarnessExportTest, uno cada 45)
+      # se dibujan con los shaders v2 reales y se montan en hojas de contactos por demo.
+      - name: Render de verificación de las demos v2
+        run: |
+          mkdir -p build/preview-v2
+          for f in app/build/preview-data/v2/*.json; do
+            id=$(basename "$f" .json)
+            NODE_PATH=tools/render-preview/node_modules node tools/render-preview/render-v2.js "$f" "build/preview-v2/$id" 540 960
+            ffmpeg -y -loglevel error -pattern_type glob -i "build/preview-v2/$id/*.png" \
+              -vf "scale=270:480,tile=8x6:padding=4" -frames:v 1 "build/preview-v2/$id-hoja.png"
+          done
+
       - name: Publicar APK (artefacto)
         uses: actions/upload-artifact@v5
         with:
@@ -91,6 +108,7 @@ jobs:
           name: viral-studio-ai-reports
           path: |
             build/preview-earth-cinematic.mp4
+            build/preview-v2/*-hoja.png
             app/build/reports/
           if-no-files-found: warn
 
@@ -111,7 +129,8 @@ jobs:
             echo "::warning::apk-dev ya no apunta a la fase 1 ($target); no se crea la release."; exit 0
           fi
           mkdir -p fase1 && gh release download apk-dev --dir fase1
-          (cd fase1 && sha256sum -c SHA256SUMS.txt)
+          # SHA256SUMS.txt usa rutas dist/...: se comprueban los archivos descargados en fase1/.
+          (cd fase1 && sed 's#dist/##' SHA256SUMS.txt | sha256sum -c -)
           gh release create v0.1.0-fase1 fase1/* --target "$FASE1_SHA" \
             --title "Viral Studio AI 0.1.0 — fase 1 estable" \
             --notes "Versión validada en Android 15 (2303ERA42L): 1080×1920 a 30 FPS, 12 s, 360/360 fotogramas, render 52,6 s, ~17,7 MB. Binarios idénticos a los probados (commit a164509)."

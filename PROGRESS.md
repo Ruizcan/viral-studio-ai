@@ -27,12 +27,37 @@
 - [x] `scripts/verify-apk.sh` en CI: firma, SDK, permisos, FGS, 16 KiB, R8.
 - [x] CI en Node 24, firma estable entre compilaciones y pre-release `apk-dev` con el `.apk`.
 
-### Pendiente de verificar en dispositivo real
+### Resultado en el 2303ERA42L (informado por el usuario)
+Exportación correcta: 1080×1920, 30 FPS, 12 s, 360/360 frames verificados, render 52,6 s,
+≈17,7 MB; la vista previa funciona.
+
+### (Histórico) Pendiente de verificar en dispositivo real
 
 La exportación MediaCodec y el render GLES en Android **no se pudieron ejecutar en este
 entorno** (no hay emulador por falta de KVM ni dispositivo conectado). El código compila, el
 lint no da errores, los shaders se validan y se renderizan correctamente en WebGL2, pero
 falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
+
+## Fase 2 — motor universal de proyectos JSON (código completo, pendiente de prueba física)
+
+- [x] Motor de escenas v2 dirigido por datos: objetos procedurales, glTF/GLB con esqueletos
+      y clips, materiales/texturas, luces y sombras suaves, cámaras animadas, partículas,
+      jerarquías, textos animados, entornos, transiciones.
+- [x] Línea de tiempo tipo Remotion: escenas con duración propia, keyframes, easings,
+      secuencias anidadas, componentes reutilizables, duraciones 15/30/60/90 s.
+- [x] Biblioteca 3D original/procedural en 10 categorías + importación desde el teléfono.
+- [x] Skill `viral-studio-3d` ampliada: esquema JSON generado desde el código, reglas de
+      composición, ejemplos validados (`scripts/validate-projects.py`).
+- [x] Investigación de LLM locales gratuitos (`docs/LOCAL_LLM.md`); arquitectura de
+      generadores con LLM local marcado como no disponible; plantilla honesta (sin IA).
+- [x] 4 demos multiescena (Tierra, cuerpo sin dormir, sistema solar, robot).
+- [x] Calidad: MSAA, sombras PCF, DOF, bloom, gradación, transiciones; niveles bajo/medio/alto.
+- [x] Optimización: caché de recursos, instanciado, reutilización de buffers/objetivos,
+      precarga, liberación, control térmico, medición de tiempos por fase, lotes.
+- [x] UI: pestañas Proyectos y Recursos (idea, importar JSON, estilo, duración, escenas,
+      textos, vista previa, render, guardar/compartir).
+- [x] CI: validación del esquema y hojas de contactos de las 4 demos con los shaders reales.
+- [ ] **Prueba en el teléfono** del renderer GLES v2 (ver TEST_RESULTS.md).
 
 ## Próximas fases (propuestas)
 
@@ -40,8 +65,7 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
    codificador del dispositivo no soporta 1080×1920, informar y ofrecer 720×1280).
 2. **Pruebas instrumentadas** (`androidTest`) de exportación: generar 2 s y verificar el MP4.
 3. **Audio**: pista de música/efectos generados proceduralmente (síntesis local) y muxeado AAC.
-4. **Generación de guiones con IA local y gratuita**: modelo on-device opcional (p. ej. vía
-   MediaPipe LLM Inference o Gemini Nano cuando el dispositivo lo ofrezca) que produzca
-   `SkillParams`/`Scene3D` en JSON; sin claves ni servicios de pago obligatorios.
-5. Más Skills: sistema solar, agujero negro, ADN, tipografía cinética 3D.
+4. **Generación con IA local y gratuita** (descargable opcional, ver docs/LOCAL_LLM.md):
+   storyboard compacto con gramática + compilador determinista a `VideoProject`.
+5. Ajustes según los tiempos por fase medidos en el teléfono.
 6. Programación de lotes con WorkManager (p. ej. un video diario).

@@ -16,7 +16,11 @@ Apache License 2.0), alineada a 16 KiB (verificado con `scripts/verify-apk.sh`).
 APIs de la plataforma Android usadas (sin dependencias adicionales): OpenGL ES 3.0, EGL14,
 MediaCodec, MediaMuxer, MediaExtractor, MediaStore.
 
-**Recursos gráficos:** ninguno de terceros. El planeta, las nubes, las luces de ciudades, la
+**Recursos gráficos:** ninguno de terceros. La biblioteca 3D (`assets/library/*.json`) y los
+modelos `robot.glb`, `persona.glb` y `esqueleto.glb` son originales, generados por código en
+este repositorio (`GlbWriter`, prueba `ProjectHarnessExportTest`). No se incluye ningún modelo
+de lenguaje. Los archivos que el usuario importa desde su teléfono son responsabilidad suya y
+no se redistribuyen. El planeta, las nubes, las luces de ciudades, la
 nebulosa, las estrellas y las partículas se generan proceduralmente en los shaders y en
 Kotlin. Los íconos de la app son vectores propios. Los títulos usan la tipografía del sistema
 del dispositivo.
@@ -32,6 +36,7 @@ del dispositivo.
 | AndroidX Test Core 1.7.0 | Pruebas | Apache License 2.0 |
 | glslang (glslangValidator) | Validación de shaders | BSD-3-Clause y otras permisivas |
 | Playwright + Chromium | Render de verificación WebGL2 | Apache License 2.0 / BSD |
+| Python `jsonschema` | Validar los proyectos JSON en CI | MIT |
 | FFmpeg | Ensamblar el MP4 de vista previa en CI | LGPL 2.1+ / GPL según compilación |
 | GitHub Actions (`actions/*`, `gradle/actions`) | CI | MIT |
 
