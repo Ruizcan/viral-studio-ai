@@ -32,7 +32,39 @@ object ScriptPrompts {
         NARRA: Entonces escuchó su propio tono de llamada… al final del pasillo.
     """.trimIndent()
 
-    fun narrative(idea: String, genre: String, seconds: Int): Prompt {
+    /** Enfoques para que varios videos del mismo lote no se parezcan. */
+    val ANGLES = listOf(
+        "Empieza con una pregunta sorprendente.",
+        "Cuéntalo como una historia con un personaje que lo vive.",
+        "Usa una cuenta regresiva o una secuencia de pasos.",
+        "Empieza por el final y luego explica cómo se llegó ahí.",
+        "Usa un contraste: lo que la gente cree frente a lo que ocurre.",
+        "Plantea un reto al espectador al principio y resuélvelo al final.",
+    )
+
+    private fun avoidText(avoid: List<String>) =
+        if (avoid.isEmpty()) "" else "\nYa se hicieron en este lote (no repitas títulos, frases ni la misma estructura): ${avoid.joinToString(" | ").take(600)}"
+
+    /** Lista de ideas para un lote automático. Respuesta: una línea «IDEA: …» por idea. */
+    fun ideas(genre: String, n: Int, avoid: List<String> = emptyList()): Prompt {
+        val g = if (genre == "auto") NarrativeCatalog.GENRES.joinToString(", ") else genre
+        val system = "Eres creador de contenido viral para TikTok en español latinoamericano. Respondes SOLO con líneas «IDEA: texto», sin numerar ni explicar."
+        val user = "Propón $n ideas distintas y originales para videos animados cortos de estos géneros: $g. " +
+            "Cada idea en una frase de menos de 20 palabras, con gancho. Nada de estadísticas ni datos médicos inventados; " +
+            "si es una curiosidad, que sea conocida y verificable." + avoidText(avoid)
+        return Prompt(system, user)
+    }
+
+    fun ideasRegex(n: Int) = "(IDEA: [^\\n]{6,160}\\n){1,$n}"
+
+    /** Ideas de la respuesta, sin duplicados (también tolera viñetas o numeración). */
+    fun parseIdeas(text: String): List<String> = text.lines().map { it.trim().trimStart('-', '*', '•', ' ').replace(Regex("^\\d+[.)]\\s*"), "") }
+        .filter { it.isNotBlank() }
+        .map { if (it.uppercase().startsWith("IDEA:")) it.substring(5).trim() else it }
+        .filter { it.length in 6..200 && !it.endsWith(":") }
+        .distinctBy { com.viralstudio.ai.narrative.script.Guion.norm(it) }
+
+    fun narrative(idea: String, genre: String, seconds: Int, avoid: List<String> = emptyList(), angle: String? = null): Prompt {
         val scenes = (seconds / 6).coerceIn(4, 12)
         val system = buildString {
             appendLine("Eres guionista de videos verticales para TikTok en español latinoamericano.")
@@ -56,11 +88,13 @@ object ScriptPrompts {
             appendLine("Ejemplo de formato:")
             append(NARRATIVE_EXAMPLE)
         }
-        val user = "Idea: ${idea.trim()}\nGénero: $genre\nDuración: unos $seconds segundos (unas $scenes escenas, 1–2 frases de NARRA por escena)."
+        val g = if (genre == "auto") "elige el más adecuado (${NarrativeCatalog.GENRES.joinToString(",")})" else genre
+        val user = "Idea: ${idea.trim()}\nGénero: $g\nDuración: unos $seconds segundos (unas $scenes escenas, 1–2 frases de NARRA por escena)." +
+            (angle?.let { "\nEnfoque: $it" } ?: "") + avoidText(avoid)
         return Prompt(system, user)
     }
 
-    fun medical(idea: String, topic: MedicalTopic, library: AssetLibrary, seconds: Int): Prompt {
+    fun medical(idea: String, topic: MedicalTopic, library: AssetLibrary, seconds: Int, avoid: List<String> = emptyList(), angle: String? = null): Prompt {
         val scenes = (seconds / 7).coerceIn(4, 9)
         val others = library.items.map { it.id }.filter { it.substringBefore('.') in MedicalCompiler.MEDICAL_CATEGORIES && it !in topic.recursos }.sorted()
         val system = buildString {
@@ -80,7 +114,8 @@ object ScriptPrompts {
             appendLine("ESCENA: recurso=${topic.recursos.first()}; camara=acercar; rotulo=${topic.titulo.take(24)}")
             append("NARRA: …")
         }
-        val user = "Idea: ${idea.trim()}\nTEMA: ${topic.id}\nDuración: unos $seconds segundos ($scenes escenas)."
+        val user = "Idea: ${idea.trim()}\nTEMA: ${topic.id}\nDuración: unos $seconds segundos ($scenes escenas)." +
+            (angle?.let { "\nEnfoque: $it" } ?: "") + avoidText(avoid)
         return Prompt(system, user)
     }
 }

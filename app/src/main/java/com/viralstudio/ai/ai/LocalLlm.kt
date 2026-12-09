@@ -1,5 +1,6 @@
 package com.viralstudio.ai.ai
 
+import android.os.SystemClock
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
@@ -8,6 +9,7 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.ResponseFormat
 import com.google.ai.edge.litertlm.SamplerConfig
+import com.viralstudio.ai.generator.LlmStats
 import com.viralstudio.ai.generator.TextModel
 import java.io.File
 
@@ -16,15 +18,18 @@ import java.io.File
  * `.litertlm` lo importa el usuario ([ModelStore]); la app no descarga nada.
  *
  * Memoria: el motor ocupa aproximadamente el tamaño del modelo en RAM. Se crea para escribir
- * los guiones de un pedido y se cierra con [close] ANTES de la voz y del render, de modo que
+ * los guiones de un lote y se cierra con [close] ANTES de la voz y del render, de modo que
  * nunca coinciden en memoria IA, TTS y gráficos.
  *
- * Estado: compilado y empaquetado, pero su rendimiento y la calidad de los guiones NO están
- * verificados en un teléfono real (ver docs/LOCAL_LLM.md).
+ * Estado: compilado y empaquetado; su rendimiento y la calidad de los guiones se miden en el
+ * teléfono (diagnóstico), no están verificados de antemano (ver docs/LOCAL_LLM.md).
  */
-class LocalLlm private constructor(private val engine: Engine) : TextModel, AutoCloseable {
+@OptIn(com.google.ai.edge.litertlm.ExperimentalApi::class)
+class LocalLlm private constructor(private val engine: Engine, val loadSeconds: Double, val modelName: String) : TextModel, AutoCloseable {
 
-    override val label: String = "IA local (LiteRT-LM)"
+    override val label: String = "IA local ($modelName)"
+    override var lastStats: LlmStats? = null
+        private set
 
     /**
      * Genera una respuesta. Con [regex], la salida se restringe al formato de líneas del
@@ -35,14 +40,27 @@ class LocalLlm private constructor(private val engine: Engine) : TextModel, Auto
         fun run(constrained: Boolean): String {
             val config = ConversationConfig(
                 systemInstruction = Contents.of(system),
-                samplerConfig = SamplerConfig(topK = 40, topP = 0.9, temperature = 0.7, seed = seed),
+                samplerConfig = SamplerConfig(topK = 40, topP = 0.9, temperature = 0.8, seed = seed),
                 enableResponseFormat = constrained,
                 maxOutputToken = maxTokens,
             )
+            val t0 = SystemClock.elapsedRealtime()
             engine.createConversation(config).use { conv ->
                 val format = if (constrained && regex != null) ResponseFormat.regex(regex) else null
                 val msg = conv.sendMessage(user, emptyMap(), null, null, null, null, null, format)
-                return msg.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
+                val text = msg.contents.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }
+                val secs = (SystemClock.elapsedRealtime() - t0) / 1000.0
+                val b = runCatching { conv.getBenchmarkInfo() }.getOrNull()
+                lastStats = LlmStats(
+                    seconds = secs,
+                    prefillTokens = b?.lastPrefillTokenCount?.takeIf { it > 0 },
+                    decodeTokens = b?.lastDecodeTokenCount?.takeIf { it > 0 },
+                    prefillTokensPerSecond = b?.lastPrefillTokensPerSecond?.takeIf { it > 0 },
+                    decodeTokensPerSecond = b?.lastDecodeTokensPerSecond?.takeIf { it > 0 },
+                    outputChars = text.length,
+                    constrained = constrained && regex != null,
+                )
+                return text
             }
         }
         return if (regex == null) run(false) else try {
@@ -61,10 +79,17 @@ class LocalLlm private constructor(private val engine: Engine) : TextModel, Auto
             val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull()
             require(abi == "arm64-v8a") { "La IA local necesita un teléfono de 64 bits (arm64); este usa $abi." }
             var engine: Engine? = null
+            val t0 = SystemClock.elapsedRealtime()
+            // Métricas reales (tokens/s) y decodificación restringida en conversaciones:
+            // opciones experimentales de LiteRT-LM; si fallan, el resto funciona igual.
+            runCatching {
+                com.google.ai.edge.litertlm.ExperimentalFlags.enableBenchmark = true
+                com.google.ai.edge.litertlm.ExperimentalFlags.enableConversationConstrainedDecoding = true
+            }
             try {
                 engine = Engine(EngineConfig(model.absolutePath, Backend.CPU(), null, null, maxTokens, null, cacheDir.absolutePath))
                 engine.initialize()
-                return LocalLlm(engine)
+                return LocalLlm(engine, (SystemClock.elapsedRealtime() - t0) / 1000.0, model.name)
             } catch (e: Throwable) { // incluye UnsatisfiedLinkError / falta de memoria
                 runCatching { engine?.close() }
                 throw IllegalStateException("No se pudo cargar ${model.name}: ${e.message ?: e.javaClass.simpleName}", e)

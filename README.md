@@ -10,7 +10,29 @@ servicios de pago.
 > La imagen y `docs/preview-earth-cinematic.mp4` proceden del arnés de verificación WebGL2,
 > que ejecuta los **mismos shaders y datos de escena** que la app (ver `tools/render-preview`).
 
-## Qué hace hoy (fase 2)
+## Qué hace hoy (fase 3, etapa 5 — pendiente de prueba en el teléfono)
+
+- **Fábrica** (pestaña principal): eliges tipo (*animación narrativa 2D/2.5D* o *anatomía
+  médica 3D*), escribes una idea o dejas que la **IA local** proponga ideas, duración
+  15/30/60/90 s, voz en español latino (velocidad y tono), subtítulos, calidad y de 1 a 10
+  videos. **Generar video** hace todo sin pasos manuales: guion (IA local LiteRT-LM en el
+  teléfono) → escenas y recursos (compilador determinista, sin recursos inventados) →
+  dirección → narración TTS → subtítulos sincronizados → render OpenGL → audio AAC → MP4
+  1080×1920 a 30 FPS en *Películas/ViralStudio*. Lotes reanudables, panel de progreso y
+  **Copiar diagnóstico completo**.
+- El modelo de IA (~1,6 GB, gratuito, Apache-2.0) **no va en la APK**: se descarga con el
+  navegador del teléfono y se importa. Pasos exactos, también para las voces sin Internet:
+  [docs/INSTALACION_MODELO_Y_VOCES.md](docs/INSTALACION_MODELO_Y_VOCES.md).
+- Contenido médico sólo a partir de temas con fuentes (`assets/knowledge/medico.json`);
+  las cifras no verificadas se eliminan.
+- Sin modelo instalado, el botón **Renderizar demostraciones incluidas (sin IA)** produce las
+  demos incluidas del tipo elegido (3 narrativas o 3 médicas, según la cantidad) por el
+  mismo proceso de voz, render y audio.
+
+La IA local, las voces, el audio y el render de la fase 3 **aún no se han ejecutado en un
+teléfono**; ver [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Qué hacía la fase 2
 
 - **Proyectos de video en JSON** (motor v2): varias escenas con duraciones propias, objetos
   procedurales y modelos glTF/GLB (con esqueletos y clips de animación), materiales y

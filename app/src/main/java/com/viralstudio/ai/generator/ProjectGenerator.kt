@@ -47,7 +47,7 @@ object LocalLlmGenerator : ProjectGenerator {
     override val label = "Modelo de lenguaje local"
     override val usesLanguageModel = true
     override val available = false
-    override val unavailableReason = "No incluido todavía: ver docs/LOCAL_LLM.md (requiere descargar un modelo de 0,7–2 GB y probarlo en el teléfono)."
+    override val unavailableReason = "La IA local se usa desde la pestaña «Fábrica» (genera videos narrativos y médicos completos). Este editor de proyectos 3D sigue usando plantillas o el JSON importado."
     override fun generate(request: GenerationRequest, library: AssetLibrary): GenerationResult =
         throw UnsupportedOperationException(unavailableReason)
 }

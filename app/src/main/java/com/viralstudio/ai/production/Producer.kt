@@ -32,6 +32,10 @@ data class ProductionOrder(
     val withVoice: Boolean = true,
     val music: Boolean = true,
     val quality: String = "medio",
+    /** narrativo | medico | ninguno; null = el predeterminado de cada tipo de video. */
+    val subtitleStyle: String? = null,
+    /** Posición vertical del subtítulo (fracción de la altura); null = predeterminada. */
+    val subtitleY: Float? = null,
 ) {
     companion object {
         const val MAX_ITEMS = 10
@@ -49,7 +53,11 @@ data class OrderItem(
 )
 
 /** Video listo para renderizar: frames + audio mezclado + notas para el usuario. */
-class PreparedVideo(val source: FrameSource, val audio: Pcm?, val name: String, val notes: List<String>)
+class PreparedVideo(
+    val source: FrameSource, val audio: Pcm?, val name: String, val notes: List<String>,
+    /** Tiempo real de síntesis de voz (ms) y segundos de audio narrado: para el diagnóstico. */
+    val ttsMs: Long = 0, val speechSeconds: Float = 0f,
+)
 
 /**
  * Orquesta la parte "inteligente" de cada video del pedido antes del render.
@@ -57,6 +65,7 @@ class PreparedVideo(val source: FrameSource, val audio: Pcm?, val name: String, 
  * renderizar, de modo que nunca coinciden en memoria voz, IA y recursos gráficos.
  */
 class Producer(private val context: Context, private val cacheDir: File) {
+    private var ttsMs = 0L
 
     fun prepare(order: ProductionOrder, item: OrderItem, index: Int, phase: (String) -> Unit): PreparedVideo = when (item.kind) {
         "narrativo" -> prepareNarrative(order, item, index, phase)
@@ -70,7 +79,10 @@ class Producer(private val context: Context, private val cacheDir: File) {
         } catch (e: Exception) {
             throw ExportException("El proyecto narrativo no se pudo leer: ${e.message}", e)
         }
-        val project = project0.copy(voice = order.voice)
+        val project = project0.copy(
+            voice = order.voice,
+            subtitles = project0.subtitles.copy(style = order.subtitleStyle ?: project0.subtitles.style, y = order.subtitleY ?: project0.subtitles.y),
+        )
         val errors = NarrativeCatalog.validate(project)
         if (errors.isNotEmpty()) throw ExportException("Proyecto no válido: ${errors.take(5).joinToString("; ")}")
         val notes = ArrayList<String>()
@@ -83,7 +95,7 @@ class Producer(private val context: Context, private val cacheDir: File) {
         phase("Mezclando audio")
         val audio = if (order.withVoice || order.music) NarrativeAudio.mix(project, timeline, spoken, music = order.music) else null
         val id = project.id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
-        return PreparedVideo(NarrativeSource(timeline), audio, "ViralStudio_${id}_${index + 1}", notes)
+        return PreparedVideo(NarrativeSource(timeline), audio, "ViralStudio_${id}_${index + 1}", notes, ttsMs, speech(spoken))
     }
 
     /** Proyecto 3D (anatomía): voz → duraciones → evaluador v2 + subtítulos médicos + audio. */
@@ -99,7 +111,8 @@ class Producer(private val context: Context, private val cacheDir: File) {
             notes += "Sin voz: duraciones del proyecto y subtítulos con tiempos estimados."
             narrations.map { null }
         }
-        val plan = MedicalPlan.plan(loaded.copy(quality = order.quality), spoken)
+        val plan = MedicalPlan.plan(loaded.copy(quality = order.quality), spoken,
+            order.subtitleStyle ?: MedicalPlan.SUBTITLE_STYLE, order.subtitleY ?: MedicalPlan.SUBTITLE_Y)
         val pa = ProjectAssets(context)
         val evaluator = try {
             ProjectEvaluator(plan.project, pa.library, pa.models)
@@ -110,14 +123,17 @@ class Producer(private val context: Context, private val cacheDir: File) {
         val audio = if (order.withVoice || order.music) MedicalPlan.mix(plan, spoken, order.music) else null
         val id = loaded.id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
         val source = CaptionedSource(ProjectSource(evaluator, pa), plan.captions)
-        return PreparedVideo(source, audio, "ViralStudio_${id}_${index + 1}", notes)
+        return PreparedVideo(source, audio, "ViralStudio_${id}_${index + 1}", notes, ttsMs, speech(spoken))
     }
+
+    private fun speech(spoken: List<SpokenScene?>) = spoken.sumOf { (it?.pcm?.seconds ?: 0f).toDouble() }.toFloat()
 
     private fun narrate(project: NarrativeProject, index: Int, phase: (String) -> Unit, notes: MutableList<String>): List<SpokenScene?> =
         narrate(project.scenes.map { it.narration }, project.voice, index, phase, notes)
 
     private fun narrate(narrations: List<String>, voice: VoiceSpec, index: Int, phase: (String) -> Unit, notes: MutableList<String>): List<SpokenScene?> = runBlocking {
         phase("Iniciando voz del sistema")
+        val t0 = android.os.SystemClock.elapsedRealtime()
         val tts = SystemTts.create(context)
         try {
             val dir = File(cacheDir, "tts").apply { mkdirs() }
@@ -136,6 +152,7 @@ class Producer(private val context: Context, private val cacheDir: File) {
             out
         } finally {
             tts.shutdown()
+            ttsMs = android.os.SystemClock.elapsedRealtime() - t0
             File(cacheDir, "tts").listFiles()?.forEach { it.delete() }
         }
     }

@@ -143,6 +143,27 @@ jobs:
             --title "Viral Studio AI 0.1.0 — fase 1 estable" \
             --notes "Versión validada en Android 15 (2303ERA42L): 1080×1920 a 30 FPS, 12 s, 360/360 fotogramas, render 52,6 s, ~17,7 MB. Binarios idénticos a los probados, compilados del commit a164509 (la etiqueta apunta a un commit posterior por una limitación del token de Actions)."
 
+      # Conserva la APK de la etapa 4 de la fase 3 (commit bede54a, IA local) antes de que
+      # "apk-dev" pase a la etapa 5. Pre-release: aún no validada en un teléfono.
+      - name: Conservar APK de la etapa 4
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETAPA4_SHA: bede54a28f97d1a6e39f6f9b8ee449cedd0e95f2
+        run: |
+          if gh release view v0.2.4-fase3-etapa4 >/dev/null 2>&1; then
+            echo "La release v0.2.4-fase3-etapa4 ya existe."; exit 0
+          fi
+          target=$(gh release view apk-dev --json targetCommitish --jq .targetCommitish 2>/dev/null || true)
+          if [ "$target" != "$ETAPA4_SHA" ]; then
+            echo "::warning::apk-dev no apunta a la etapa 4 ($target); no se conserva."; exit 0
+          fi
+          mkdir -p etapa4 && gh release download apk-dev --dir etapa4
+          (cd etapa4 && sed 's#dist/##' SHA256SUMS.txt | sha256sum -c -)
+          gh release create v0.2.4-fase3-etapa4 etapa4/* --target "$GITHUB_SHA" --prerelease \
+            --title "Viral Studio AI 0.2 — fase 3, etapa 4 (IA local)" \
+            --notes "Binarios idénticos a los compilados por Actions del commit bede54a (etapa 4: LiteRT-LM, guion compacto, compiladores). No validada aún en un teléfono. La etiqueta apunta a un commit posterior por una limitación del token de Actions."
+
       # Descarga directa del archivo .apk (sin ZIP) desde la página de Releases del repositorio.
       - name: Publicar pre-release "apk-dev"
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'

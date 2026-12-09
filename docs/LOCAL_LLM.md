@@ -1,6 +1,6 @@
 # IA local: guion compacto + compilador determinista (LiteRT-LM)
 
-## Estado (Fase 3, etapa 4)
+## Estado (Fase 3, etapa 5)
 
 | Pieza | Estado | Dónde |
 |---|---|---|
@@ -12,7 +12,10 @@
 | Base de conocimiento médica con fuentes | 3 temas verificados a mano | `assets/knowledge/medico.json` |
 | Instrucciones (prompts) con catálogo cerrado | Implementado | `generator/ScriptPrompts.kt` |
 | Orquestación con reintento por errores | Implementado y probado con un modelo de prueba | `generator/ScriptGenerator.kt` |
-| Pantalla para elegir modelo y generar | **Pendiente (etapa 5, fábrica)** | — |
+| Pantalla «Fábrica» + gestión del modelo + «Probar modelo» (tokens/s reales vía `getBenchmarkInfo`) | Implementado; **no probado en teléfono** | `ui/FactoryScreen.kt`, `factory/` |
+| Ideas automáticas (narrativo: IA local; médico: sólo temas verificados) | Implementado y probado con un modelo de prueba | `ScriptGenerator.ideas` |
+
+Instalación paso a paso sin computador: [INSTALACION_MODELO_Y_VOCES.md](INSTALACION_MODELO_Y_VOCES.md).
 
 **No se declara verificado** el rendimiento, el consumo de RAM ni la calidad de los guiones de la
 IA local: requiere probar la APK con un modelo real en el teléfono.

@@ -3,6 +3,7 @@ package com.viralstudio.ai.ui
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Factory
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material.icons.filled.VideoLibrary
@@ -23,9 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppRoot(vm: StudioViewModel, projects: ProjectsViewModel) {
+fun AppRoot(vm: StudioViewModel, projects: ProjectsViewModel, factory: FactoryViewModel) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val titles = listOf("Proyectos 3D", "Estudio (Skills)", "Recursos 3D", "Mis videos")
+    val titles = listOf("Fábrica de videos", "Proyectos 3D", "Estudio (Skills)", "Recursos 3D", "Mis videos")
     Scaffold(
         topBar = {
             TopAppBar(title = { Text(titles[tab], fontWeight = FontWeight.Bold) })
@@ -34,25 +35,31 @@ fun AppRoot(vm: StudioViewModel, projects: ProjectsViewModel) {
             NavigationBar {
                 NavigationBarItem(
                     selected = tab == 0,
-                    onClick = { tab = 0; projects.refresh() },
+                    onClick = { tab = 0; factory.refreshModels() },
+                    icon = { Icon(Icons.Filled.Factory, contentDescription = null) },
+                    label = { Text("Fábrica") },
+                )
+                NavigationBarItem(
+                    selected = tab == 1,
+                    onClick = { tab = 1; projects.refresh() },
                     icon = { Icon(Icons.Filled.AutoAwesome, contentDescription = null) },
                     label = { Text("Proyectos") },
                 )
                 NavigationBarItem(
-                    selected = tab == 1,
-                    onClick = { tab = 1 },
+                    selected = tab == 2,
+                    onClick = { tab = 2 },
                     icon = { Icon(Icons.Filled.Movie, contentDescription = null) },
                     label = { Text("Estudio") },
                 )
                 NavigationBarItem(
-                    selected = tab == 2,
-                    onClick = { tab = 2; projects.refresh() },
+                    selected = tab == 3,
+                    onClick = { tab = 3; projects.refresh() },
                     icon = { Icon(Icons.Filled.ViewInAr, contentDescription = null) },
                     label = { Text("Recursos") },
                 )
                 NavigationBarItem(
-                    selected = tab == 3,
-                    onClick = { tab = 3; vm.refreshLibrary() },
+                    selected = tab == 4,
+                    onClick = { tab = 4; vm.refreshLibrary() },
                     icon = { Icon(Icons.Filled.VideoLibrary, contentDescription = null) },
                     label = { Text("Videos") },
                 )
@@ -60,9 +67,10 @@ fun AppRoot(vm: StudioViewModel, projects: ProjectsViewModel) {
         },
     ) { padding ->
         when (tab) {
-            0 -> ProjectsScreen(projects, Modifier.padding(padding))
-            1 -> StudioScreen(vm, Modifier.padding(padding))
-            2 -> AssetsScreen(projects, Modifier.padding(padding))
+            0 -> FactoryScreen(factory, openVideos = { tab = 4; vm.refreshLibrary() }, modifier = Modifier.padding(padding))
+            1 -> ProjectsScreen(projects, Modifier.padding(padding))
+            2 -> StudioScreen(vm, Modifier.padding(padding))
+            3 -> AssetsScreen(projects, Modifier.padding(padding))
             else -> LibraryScreen(vm, Modifier.padding(padding))
         }
     }

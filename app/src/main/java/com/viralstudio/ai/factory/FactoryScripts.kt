@@ -1,0 +1,144 @@
+package com.viralstudio.ai.factory
+
+import android.content.Context
+import android.os.SystemClock
+import com.viralstudio.ai.ai.LocalLlm
+import com.viralstudio.ai.ai.ModelStore
+import com.viralstudio.ai.engine.project.ProjectJson
+import com.viralstudio.ai.engine.project.VideoProject
+import com.viralstudio.ai.generator.MedicalKnowledge
+import com.viralstudio.ai.generator.ScriptGenerator
+import com.viralstudio.ai.generator.ScriptPrompts
+import com.viralstudio.ai.generator.TextModel
+import com.viralstudio.ai.narrative.NarrativeCatalog
+import com.viralstudio.ai.render.ProjectAssets
+import java.io.File
+
+/**
+ * Fase de guiones de un lote: carga la IA local UNA vez, escribe (o propone) las ideas y todos
+ * los guiones, guarda cada proyecto compilado en disco y descarga el modelo. Después no queda
+ * nada de la IA en memoria para la voz y el render.
+ */
+class FactoryScripts(
+    private val context: Context,
+    private val batch: FactoryBatch,
+    private val save: () -> Unit,
+    private val progress: (stage: Int, item: Int, detail: String) -> Unit,
+    private val cancelled: () -> Boolean,
+) {
+    private val dir = File(context.filesDir, "factory/projects").apply { mkdirs() }
+
+    fun knowledge(): MedicalKnowledge = MedicalKnowledge.parse(context.assets.open("knowledge/medico.json").bufferedReader().use { it.readText() })
+
+    fun run() {
+        val pending = batch.items.filter { it.status == BatchItem.PENDING }
+        if (pending.isEmpty()) return
+        val modelFile = ModelStore(context).selected()
+        if (modelFile == null) {
+            pending.forEach { fail(it, "Interpretación de la idea", "No hay modelo de IA instalado. Instálalo en «Modelo de IA» (botón de la Fábrica).") }
+            return
+        }
+        progress(1, pending.first().index, "Cargando la IA local (${modelFile.name})")
+        val t0 = SystemClock.elapsedRealtime()
+        val llm = try {
+            LocalLlm.load(modelFile.file, File(context.cacheDir, "llm").apply { mkdirs() })
+        } catch (e: Throwable) {
+            pending.forEach { fail(it, "Interpretación de la idea", e.message ?: "No se pudo cargar el modelo") }
+            return
+        }
+        batch.model = "${modelFile.name} (${modelFile.sizeMb} MB)"
+        batch.modelLoadMs = SystemClock.elapsedRealtime() - t0
+        batch.addLog("IA cargada en ${batch.modelLoadMs} ms")
+        save()
+        try {
+            if (batch.request.autoIdeas) proposeIdeas(llm, pending)
+            for (item in pending) {
+                if (cancelled()) return
+                if (item.status != BatchItem.PENDING) continue
+                writeScript(llm, item)
+                save()
+            }
+        } finally {
+            llm.close()
+            System.gc()
+            batch.addLog("IA descargada de la memoria")
+            save()
+        }
+    }
+
+    private fun proposeIdeas(model: TextModel, pending: List<BatchItem>) {
+        val blank = pending.filter { it.idea.isBlank() }
+        if (blank.isEmpty()) return
+        val r = batch.request
+        if (r.kind == "medico") {
+            // En médico las ideas salen SOLO de temas con datos verificados (no se inventan).
+            val temas = knowledge().temas
+            blank.forEachIndexed { k, it -> it.idea = temas[(k + r.seed).mod(temas.size)].titulo }
+            batch.ideasSource = "temas médicos verificados de la base de conocimiento"
+            return
+        }
+        progress(1, blank.first().index, "La IA está proponiendo ${blank.size} ideas")
+        val t0 = SystemClock.elapsedRealtime()
+        var ideas = runCatching { ScriptGenerator.ideas(model, r.genre, blank.size, r.seed) }.getOrDefault(emptyList())
+        if (ideas.size < blank.size) {
+            ideas = ideas + runCatching { ScriptGenerator.ideas(model, r.genre, blank.size - ideas.size, r.seed + 101, avoid = ideas) }.getOrDefault(emptyList())
+        }
+        batch.ideasSource = "propuestas por la IA local en ${SystemClock.elapsedRealtime() - t0} ms" + (model.lastStats?.let { " · ${it.summary()}" } ?: "")
+        batch.addLog("Ideas: ${ideas.joinToString(" | ")}")
+        blank.forEachIndexed { k, it ->
+            val idea = ideas.getOrNull(k)
+            if (idea != null) it.idea = idea
+            else fail(it, "Interpretación de la idea", "La IA no propuso suficientes ideas distintas; escribe una idea o reintenta.")
+        }
+    }
+
+    private fun writeScript(model: TextModel, item: BatchItem) {
+        val r = batch.request
+        val avoid = batch.items.filter { it.index != item.index && it.title.isNotBlank() }.map { it.title }
+        val angle = ScriptPrompts.ANGLES[(item.index + r.seed).mod(ScriptPrompts.ANGLES.size)]
+        val seed = r.seed * 7919 + item.index * 104729
+        val id = "f${batch.id}-${item.index + 1}"
+        progress(2, item.index, "Escribiendo el guion: ${item.idea.take(60)}")
+        val t0 = SystemClock.elapsedRealtime()
+        item.attempts++
+        try {
+            val outcome = if (r.kind == "narrativo") {
+                ScriptGenerator.narrative(model, item.idea, r.genre, r.seconds, id, r.voice, seed, avoid, angle)
+            } else {
+                ScriptGenerator.medical(model, item.idea, knowledge(), ProjectAssets(context).library, r.seconds, id, seed, avoid, angle)
+            }
+            item.timings = item.timings + ("guion" to SystemClock.elapsedRealtime() - t0)
+            item.llm = model.lastStats?.summary()
+            item.script = outcome.script.take(6000)
+            item.warnings = outcome.warnings
+            progress(3, item.index, "Dividiendo en escenas y eligiendo recursos")
+            val file = File(dir, "$id.json")
+            when (outcome) {
+                is ScriptGenerator.Narrative -> outcome.project?.let { p ->
+                    file.writeText(NarrativeCatalog.encode(p)); item.title = p.title
+                    progress(5, item.index, "${p.scenes.size} escenas, ${p.cast.size} personajes")
+                }
+                is ScriptGenerator.Medical -> outcome.project?.let { p ->
+                    file.writeText(ProjectJson.encodeToString(VideoProject.serializer(), p)); item.title = p.title
+                    progress(5, item.index, "${p.scenes.size} escenas 3D")
+                }
+            }
+            if (file.isFile) {
+                item.projectPath = file.absolutePath
+                item.status = BatchItem.SCRIPTED
+                batch.addLog("Video ${item.index + 1}: guion listo «${item.title}» (${item.warnings.size} avisos)")
+            } else {
+                fail(item, "Generación del guion", "El guion de la IA no se pudo convertir en un proyecto válido: ${outcome.errors.take(3).joinToString("; ")}")
+            }
+        } catch (e: Throwable) {
+            fail(item, "Generación del guion", e.message ?: e.javaClass.simpleName)
+        }
+    }
+
+    private fun fail(item: BatchItem, stage: String, msg: String) {
+        item.status = BatchItem.ERROR
+        item.failedStage = stage
+        item.error = msg
+        batch.addLog("Video ${item.index + 1}: error en $stage: $msg")
+    }
+}

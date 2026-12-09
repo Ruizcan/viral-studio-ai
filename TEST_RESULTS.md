@@ -1,11 +1,27 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-09 (fase 3, etapa 4).
+Última actualización: 2026-12-09 (fase 3, etapa 5).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
 
 ## Fase 1 en el teléfono (informado por el usuario, 2303ERA42L)
 ✅ Exportación 1080×1920 · 30 FPS · 12 s · 360/360 frames verificados · render 52,6 s ·
 ≈17,7 MB · vista previa correcta.
+
+## Fase 3, etapa 5 (Fábrica) — resumen
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| Pruebas app (JVM + Robolectric), incluidas 5 nuevas de la Fábrica | local | ✅ 83/83 |
+| Pruebas `:narrative-jvm` (regresión) | local | ✅ 16/16 |
+| Lote: validación de la petición, reparto de ideas, guardado/carga, «reintentar fallidos» sin repetir la IA | local | ✅ |
+| ETA: sin datos medidos no se muestra; con datos se calcula con los fps y tiempos reales | local | ✅ |
+| Ideas automáticas: análisis de la respuesta, sin duplicados (modelo de prueba sólo en pruebas) | local | ✅ |
+| Servicio de fábrica **sin modelo instalado**: cada video falla con «No hay modelo de IA instalado…», el lote termina y el diagnóstico lo recoge (no se simula nada) | local (Robolectric) | ✅ |
+| `lintDebug` | local | ✅ 0 errores (33 avisos) |
+| `assembleRelease` + `verify-apk.sh` | local | ✅ 32 593 989 bytes |
+| Shaders (glslang) y proyectos contra el esquema | local | ✅ |
+| CI de la etapa 4 (`bede54a`) | GitHub Actions | ✅ |
+| **Idea → MP4 completo en el teléfono (IA local, voz, subtítulos, render, AAC)** | — | ⛔ **No probado**: no hay emulador en este entorno |
 
 ## Fase 3 (etapas 1–4) — resumen
 

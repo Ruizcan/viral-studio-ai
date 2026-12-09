@@ -59,6 +59,12 @@ class ExportService : Service() {
         val paramsJson = intent?.getStringExtra(EXTRA_PARAMS)
         val projectPath = intent?.getStringExtra(EXTRA_PROJECT_FILE)
         val orderPath = intent?.getStringExtra(EXTRA_ORDER_FILE)
+        val factoryPath = intent?.getStringExtra(EXTRA_FACTORY_FILE)
+        if (factoryPath != null) {
+            ExportController.resetCancel()
+            worker = Thread({ runFactory(File(factoryPath)) }, "viral-factory").also { it.start() }
+            return START_NOT_STICKY
+        }
         if (orderPath == null && projectPath == null && (skillId == null || paramsJson == null)) {
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -151,39 +157,13 @@ class ExportService : Service() {
                     ExportController.update(ExportState.Running(i + 1, count, 0, 0, 0f, ph))
                     notify("${i + 1}/$count · $ph", 0, 0)
                 }
-                val tmp = File(cacheDir, "export/render_${System.currentTimeMillis()}.mp4")
-                var lastUi = 0L
-                val t0 = SystemClock.elapsedRealtime()
-                val stats = exporter.export(
-                    source = j.source,
-                    output = tmp,
-                    isCancelled = { ExportController.cancelRequested },
-                    thermalStatus = { pm.currentThermalStatus },
-                ) { f, total ->
-                    val now = SystemClock.elapsedRealtime()
-                    if (now - lastUi > 250 || f == total) {
-                        lastUi = now
-                        val fps = f * 1000f / (now - t0).coerceAtLeast(1)
-                        ExportController.update(ExportState.Running(i + 1, count, f, total, fps, "Renderizando"))
-                        val videoNo: Int = i + 1; val videoCount: Int = count; val frameNo: Int = f; val frameTotal: Int = total
-                        notify(
-                            getString(R.string.export_progress, videoNo, videoCount, frameNo, frameTotal),
-                            f, total,
-                        )
-                    }
+                val video = renderOne(exporter, pm, j, { ExportController.cancelRequested }) { f, total, fps ->
+                    ExportController.update(ExportState.Running(i + 1, count, f, total, fps, if (f < total) "Renderizando" else "Añadiendo audio AAC"))
+                    val videoNo: Int = i + 1; val videoCount: Int = count; val frameNo: Int = f; val frameTotal: Int = total
+                    notify(getString(R.string.export_progress, videoNo, videoCount, frameNo, frameTotal), f, total)
                 }
-                val name = j.name
-                var finalFile = stats.file
-                var audioCheck: AudioCheck? = null
-                if (j.audio != null) {
-                    ExportController.update(ExportState.Running(i + 1, count, total(stats), total(stats), 0f, "Añadiendo audio AAC"))
-                    val withAudio = File(cacheDir, "export/av_${System.currentTimeMillis()}.mp4")
-                    audioCheck = AudioMux.mux(stats.file, j.audio, withAudio)
-                    finalFile = withAudio
-                }
-                val uri = GallerySaver.saveVideo(this, finalFile, name)
-                tmp.delete(); if (finalFile != stats.file) finalFile.delete()
-                done += ExportedVideo(uri, name, stats, audioCheck, j.notes)
+                done += video
+                val name = video.displayName; val stats = video.stats
                 Log.i(TAG, "Exportado $name: $stats · ${stats.timings.summary(stats.framesRendered)}")
             }
             ExportController.update(ExportState.Finished(done.toList()))
@@ -205,6 +185,196 @@ class ExportService : Service() {
     }
 
     private fun total(s: ExportStats) = s.framesRendered
+
+    /** Tiempos de un video renderizado (para el diagnóstico). */
+    class RenderTimes(var renderMs: Long = 0, var audioMs: Long = 0, var saveMs: Long = 0)
+
+    /** Render + audio AAC + copia a la galería de un video. [onFrame] recibe (frame, total, fps). */
+    private fun renderOne(
+        exporter: VideoExporter, pm: PowerManager, j: Job, cancelled: () -> Boolean,
+        times: RenderTimes = RenderTimes(), stage: (Int) -> Unit = {}, onFrame: (Int, Int, Float) -> Unit,
+    ): ExportedVideo {
+        val tmp = File(cacheDir, "export/render_${System.currentTimeMillis()}.mp4").apply { parentFile?.mkdirs() }
+        var lastUi = 0L
+        val t0 = SystemClock.elapsedRealtime()
+        stage(8)
+        val stats = exporter.export(source = j.source, output = tmp, isCancelled = cancelled, thermalStatus = { pm.currentThermalStatus }) { f, total ->
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastUi > 250 || f == total) {
+                lastUi = now
+                onFrame(f, total, f * 1000f / (now - t0).coerceAtLeast(1))
+            }
+        }
+        times.renderMs = SystemClock.elapsedRealtime() - t0
+        var finalFile = stats.file
+        var audioCheck: AudioCheck? = null
+        if (j.audio != null) {
+            stage(9)
+            val ta = SystemClock.elapsedRealtime()
+            val withAudio = File(cacheDir, "export/av_${System.currentTimeMillis()}.mp4")
+            audioCheck = AudioMux.mux(stats.file, j.audio, withAudio)
+            finalFile = withAudio
+            times.audioMs = SystemClock.elapsedRealtime() - ta
+        }
+        stage(10)
+        val ts = SystemClock.elapsedRealtime()
+        val uri = GallerySaver.saveVideo(this, finalFile, j.name)
+        times.saveMs = SystemClock.elapsedRealtime() - ts
+        tmp.delete(); if (finalFile != stats.file) finalFile.delete()
+        return ExportedVideo(uri, j.name, stats, audioCheck, j.notes)
+    }
+
+    // ------------------------------------------------------------------ Fábrica
+
+    /**
+     * Lote de la Fábrica: (1) guiones con la IA local, que se descarga al terminar; (2) por cada
+     * video: voz → subtítulos → render → audio → MP4. El lote se guarda tras cada paso; un video
+     * que falla queda marcado con su error y el lote sigue con el siguiente.
+     */
+    private fun runFactory(file: File) {
+        val batch = com.viralstudio.ai.factory.FactoryBatch.load(file)
+        if (batch == null) {
+            ExportController.update(ExportState.Failed("No se pudo leer el lote de la Fábrica", emptyList()))
+            stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); return
+        }
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        val wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ViralStudio:factory")
+        wakeLock.acquire(6 * 60 * 60 * 1000L)
+        val started = SystemClock.elapsedRealtime()
+        val doneVideos = mutableListOf<ExportedVideo>()
+        val videoMs = ArrayList<Long>()
+        var scriptMs: Long? = null
+        val count = batch.items.size
+        var modelStatus = if (batch.items.any { it.status == com.viralstudio.ai.factory.BatchItem.PENDING }) "pendiente de cargar" else "no necesario (guiones ya escritos)"
+        var lastMem = ""; var lastMemAt = 0L
+        var stage = 0; var item = 0; var detail = "Preparando"; var frame = 0; var total = 0; var fps = 0f
+        fun save() = batch.save(file)
+        fun publish(running: Boolean = true, finished: String? = null) {
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastMemAt > 2000 || !running) { lastMem = com.viralstudio.ai.factory.Diagnostics.memory(this); lastMemAt = now }
+            val scriptsLeft = batch.items.count { it.status == com.viralstudio.ai.factory.BatchItem.PENDING }
+            val toRender = batch.items.count { it.status == com.viralstudio.ai.factory.BatchItem.SCRIPTED }
+            // Peso: guion 15 %, voz 15 %, render+audio+MP4 70 %.
+            val finishedWork = batch.items.sumOf { when (it.status) {
+                com.viralstudio.ai.factory.BatchItem.DONE, com.viralstudio.ai.factory.BatchItem.ERROR -> 1.0
+                com.viralstudio.ai.factory.BatchItem.SCRIPTED -> 0.15
+                else -> 0.0 } }
+            val currentExtra = if (stage >= 8 && total > 0) 0.15 + 0.7 * frame / total else if (stage in 6..7) 0.15 else 0.0
+            val overall = ((finishedWork + currentExtra) / count).toFloat().coerceIn(0f, 1f)
+            val eta = com.viralstudio.ai.factory.FactoryController.eta(videoMs, toRender, total - frame, fps, scriptsLeft, scriptMs)
+            com.viralstudio.ai.factory.FactoryController.update(com.viralstudio.ai.factory.FactoryProgress(
+                batch.id, running, item + 1, count, stage, detail, overall, now - started, if (running) eta else 0L, modelStatus, lastMem,
+                com.viralstudio.ai.factory.Diagnostics.thermalName(pm.currentThermalStatus), fps, frame, total,
+                batch.done, batch.failed, batch.items.filter { it.error != null }.map { "Video ${it.index + 1} (${it.failedStage}): ${it.error}" }, finished,
+            ))
+            ExportController.update(if (running) ExportState.Running(item + 1, count, frame, total, fps, detail) else ExportState.Finished(doneVideos.toList()))
+            if (running) notify("${item + 1}/$count · ${com.viralstudio.ai.factory.FactoryStages.ALL.getOrNull(stage - 1) ?: detail}", frame, total)
+        }
+        try {
+            batch.addLog("Inicio del lote (${batch.done}/$count ya hechos)")
+            save(); publish()
+            // 1) Guiones (IA local en memoria sólo durante esta fase)
+            val t0 = SystemClock.elapsedRealtime()
+            val scripts = com.viralstudio.ai.factory.FactoryScripts(this, batch, ::save, { st, i, d ->
+                stage = st; item = i; detail = d
+                if (st == 1 && d.startsWith("Cargando")) modelStatus = "cargando…"
+                else if (st >= 1) modelStatus = "en uso: ${batch.model ?: "cargando"}"
+                publish()
+            }, { ExportController.cancelRequested })
+            val pendingScripts = batch.items.count { it.status == com.viralstudio.ai.factory.BatchItem.PENDING }
+            scripts.run()
+            if (pendingScripts > 0) {
+                scriptMs = (SystemClock.elapsedRealtime() - t0) / pendingScripts
+                modelStatus = "descargado de la memoria" + (batch.modelLoadMs?.let { " (carga ${it / 1000} s)" } ?: "")
+            }
+            if (ExportController.cancelRequested) throw CancellationException()
+            // 2) Voz, subtítulos, render, audio y MP4: un video cada vez
+            val r = batch.request
+            val order = ProductionOrder(
+                items = batch.items.map { com.viralstudio.ai.production.OrderItem(r.kind, it.projectPath ?: "", it.title) },
+                voice = r.voice, withVoice = true, music = r.music, quality = r.quality,
+                subtitleStyle = r.subtitleStyle, subtitleY = r.subtitleY,
+            )
+            val exporter = VideoExporter(assets)
+            for (it in batch.items) {
+                if (it.status != com.viralstudio.ai.factory.BatchItem.SCRIPTED) continue
+                if (ExportController.cancelRequested) throw CancellationException()
+                item = it.index; frame = 0; total = 0; fps = 0f
+                val tv = SystemClock.elapsedRealtime()
+                var failedStage = "Generación de narración"
+                try {
+                    coolDown(pm) { d -> stage = 0; detail = d; publish() }
+                    checkStorage()
+                    stage = 6; detail = "Narrando"; publish()
+                    val prepared = Producer(this, File(cacheDir, "produce")).prepare(order, order.items[it.index], it.index) { ph -> detail = ph; publish() }
+                    failedStage = "Sincronización de subtítulos"
+                    stage = 7; detail = "Subtítulos sincronizados con la voz"; publish()
+                    val times = RenderTimes()
+                    val safe = it.title.ifBlank { "video" }.replace(Regex("[^A-Za-z0-9áéíóúñÁÉÍÓÚÑ ]"), "").trim().replace(' ', '_').take(40)
+                    val job = Job(prepared.source, "ViralStudio_${safe}_${stamp()}.mp4", prepared.audio, prepared.notes)
+                    failedStage = "Renderizado"
+                    val video = renderOne(exporter, pm, job, { ExportController.cancelRequested }, times, { st ->
+                        stage = st; failedStage = com.viralstudio.ai.factory.FactoryStages.ALL[st - 1]
+                        detail = failedStage; publish()
+                    }) { f, tot, v -> frame = f; total = tot; fps = v; detail = "Frame $f de $tot"; publish() }
+                    doneVideos += video
+                    it.status = com.viralstudio.ai.factory.BatchItem.DONE
+                    it.outputUri = video.uri.toString(); it.outputName = video.displayName
+                    it.notes = prepared.notes + listOfNotNull(video.audio?.let { a -> "Audio AAC verificado: %.1f s (video %.1f s)".format(a.audioSeconds, a.videoSeconds) })
+                    it.timings = it.timings + mapOf("voz" to prepared.ttsMs, "render" to times.renderMs, "audio" to times.audioMs, "guardado" to times.saveMs,
+                        "total_video" to SystemClock.elapsedRealtime() - tv)
+                    it.notes = it.notes + "Render: ${video.stats.framesRendered} frames · %.1f fps · %s · %d MB · %s".format(
+                        video.stats.framesRendered * 1000f / times.renderMs.coerceAtLeast(1), video.stats.encoderName, video.stats.sizeBytes / (1024 * 1024),
+                        video.stats.timings.summary(video.stats.framesRendered)) + " · voz %.1f s de audio".format(prepared.speechSeconds)
+                    videoMs += SystemClock.elapsedRealtime() - tv
+                    batch.addLog("Video ${it.index + 1}: listo ${video.displayName}")
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    Log.e(TAG, "Fallo en el video ${it.index + 1}", e)
+                    it.status = com.viralstudio.ai.factory.BatchItem.ERROR
+                    it.failedStage = failedStage
+                    it.error = e.message ?: e.javaClass.simpleName
+                    batch.addLog("Video ${it.index + 1}: error en $failedStage: ${it.error}")
+                } finally {
+                    File(cacheDir, "export").listFiles()?.forEach { f -> f.delete() }
+                    save()
+                }
+            }
+            batch.finished = true
+            save()
+            stage = 0; detail = "Terminado"
+            val msg = "Lote terminado: ${batch.done} video(s) listos" + if (batch.failed > 0) ", ${batch.failed} con error" else ""
+            publish(running = false, finished = msg)
+            notifyFinal(msg)
+        } catch (e: CancellationException) {
+            batch.addLog("Lote detenido por el usuario"); save()
+            publish(running = false, finished = "Lote detenido. Puedes continuarlo: los videos terminados se conservan.")
+            ExportController.update(ExportState.Cancelled(doneVideos.toList()))
+            notifyFinal(getString(R.string.export_cancelled))
+        } catch (e: Throwable) {
+            Log.e(TAG, "Fallo en el lote", e)
+            batch.addLog("Fallo del lote: ${e.message}"); runCatching { save() }
+            publish(running = false, finished = "El lote se detuvo: ${e.message ?: e.javaClass.simpleName}. Puedes continuarlo.")
+            ExportController.update(ExportState.Failed(e.message ?: e.javaClass.simpleName, doneVideos.toList()))
+            notifyFinal(getString(R.string.export_failed, e.message ?: ""))
+        } finally {
+            File(cacheDir, "export").listFiles()?.forEach { it.delete() }
+            if (wakeLock.isHeld) wakeLock.release()
+            stopForeground(STOP_FOREGROUND_DETACH)
+            stopSelf()
+        }
+    }
+
+    /** Entre videos: si el teléfono está muy caliente, espera (máx. 5 min) a que se enfríe. */
+    private fun coolDown(pm: PowerManager, report: (String) -> Unit) {
+        var waited = 0
+        while (pm.currentThermalStatus >= PowerManager.THERMAL_STATUS_SEVERE && waited < 300) {
+            if (ExportController.cancelRequested) throw CancellationException()
+            report("Enfriando el teléfono antes del siguiente video (${waited} s)")
+            Thread.sleep(5000); waited += 5
+        }
+    }
 
     /** Comprueba espacio libre antes de cada video (render temporal + copia final). */
     private fun checkStorage() {
@@ -262,10 +432,15 @@ class ExportService : Service() {
         const val EXTRA_COUNT = "count"
         const val EXTRA_PROJECT_FILE = "project_file"
         const val EXTRA_ORDER_FILE = "order_file"
+        const val EXTRA_FACTORY_FILE = "factory_file"
         private const val MIN_FREE_BYTES = 400L * 1024 * 1024
         const val EXTRA_QUALITY = "quality"
 
-        /** Exporta un proyecto JSON v2 guardado en [projectFile] (almacenamiento interno). */
+        /** Inicia (o continúa) un lote de la Fábrica guardado en [batchFile]. */
+        fun startFactory(context: Context, batchFile: File) {
+            ContextCompat.startForegroundService(context, Intent(context, ExportService::class.java).putExtra(EXTRA_FACTORY_FILE, batchFile.absolutePath))
+        }
+
         /** Inicia un pedido de producción (lote de hasta 10 videos). */
         fun startOrder(context: Context, orderFile: File) {
             val i = Intent(context, ExportService::class.java).putExtra(EXTRA_ORDER_FILE, orderFile.absolutePath)

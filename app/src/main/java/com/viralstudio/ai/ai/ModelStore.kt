@@ -26,6 +26,10 @@ class ModelStore(private val context: Context) {
         return all.firstOrNull { it.name == prefs.getString(KEY_SELECTED, null) } ?: all.singleOrNull()
     }
 
+    /** Resultado de la última «Prueba del modelo» (medida real en este teléfono). */
+    fun lastBenchmark(): String? = prefs.getString(KEY_BENCH, null)
+    fun saveBenchmark(text: String) = prefs.edit().putString(KEY_BENCH, text).apply()
+
     fun select(m: Model) = prefs.edit().putString(KEY_SELECTED, m.name).apply()
 
     fun delete(m: Model): Boolean = m.file.delete()
@@ -67,5 +71,6 @@ class ModelStore(private val context: Context) {
         /** Modelos de hasta ~2 B parámetros cuantizados; los mayores no caben bien en RAM. */
         const val MAX_BYTES = 3L * 1024 * 1024 * 1024
         private const val KEY_SELECTED = "selected"
+        private const val KEY_BENCH = "benchmark"
     }
 }

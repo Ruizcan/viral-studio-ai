@@ -23,7 +23,7 @@ object MedicalPlan {
 
     class Plan(val project: VideoProject, val timings: List<SceneTiming>, val captions: CaptionTrack)
 
-    fun plan(project0: VideoProject, spoken: List<SpokenScene?>): Plan {
+    fun plan(project0: VideoProject, spoken: List<SpokenScene?>, subtitleStyle: String = SUBTITLE_STYLE, subtitleY: Float = SUBTITLE_Y): Plan {
         // La narración manda: se ignora la duración objetivo fija.
         val project = project0.copy(targetDurationSeconds = null)
         val scenes = project.scenes
@@ -32,7 +32,7 @@ object MedicalPlan {
         val timings = NarrativeAudio.timings(scenes.map { it.narration }, scenes.map { it.durationSeconds }, project.fps, spoken, extra)
         val retimed = project.copy(scenes = scenes.mapIndexed { i, s -> stretch(s, timings[i].duration) })
         val tl = ProjectTimeline(retimed)
-        val track = CaptionTrack(tl.sceneStarts.toList(), timings.map { it.words }, SUBTITLE_STYLE, SUBTITLE_Y)
+        val track = CaptionTrack(tl.sceneStarts.toList(), timings.map { it.words }, subtitleStyle, subtitleY)
         return Plan(retimed, timings, track)
     }
 

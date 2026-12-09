@@ -75,9 +75,23 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
       compacto», compiladores deterministas narrativo y médico con alternativas y avisos,
       base de conocimiento médica con fuentes y filtro de cifras no verificadas. Ver
       `docs/LOCAL_LLM.md`. Kotlin actualizado a 2.4.21 (lo exige LiteRT-LM).
-- [ ] **Etapa 5**: pantalla «Fábrica» (tipo, idea, duración, voz, calidad, cantidad ≤ 10) que
-      ejecuta todo el proceso idea → MP4; selección/importación del modelo; control de
-      temperatura y almacenamiento entre videos.
+- [x] **Etapa 4** confirmada en CI (`bede54a`).
+- [x] **Etapa 5** (código completo, sin probar en el teléfono): pestaña **Fábrica** como
+      pantalla principal (tipo, idea o ideas automáticas de la IA local, duración 15/30/60/90,
+      voz latina con velocidad/tono y prueba de escucha, estilo y altura de subtítulos,
+      calidad, música, 1–10 videos). «Generar video» ejecuta sin pasos manuales las 10 etapas
+      (idea → guion → escenas → recursos → dirección → narración → subtítulos → render →
+      audio → MP4) en el servicio en primer plano: la IA se carga una vez, escribe todos los
+      guiones (cada uno con enfoque distinto y evitando repetir títulos) y se libera antes de
+      la voz y el render. El lote se guarda tras cada paso (`factory/batch.json`): se puede
+      continuar tras un cierre o reintentar sólo los fallidos sin repetir la IA. Panel de
+      progreso (video/etapa, total, tiempo, ETA medido, modelo, memoria, temperatura, fps,
+      errores), espera por temperatura y comprobación de espacio entre videos. Pantalla de
+      modelo (recomendado, página oficial, tamaño, formato, RAM, licencia, estado, velocidad
+      medida con «Probar modelo»), descarga desde el navegador del teléfono e importación.
+      «Copiar diagnóstico completo» (dispositivo, modelo y tokens/s, memoria, tiempos de
+      guion/voz/render/audio, avisos y errores). Guía: `docs/INSTALACION_MODELO_Y_VOCES.md`.
+      CI conserva la APK de la etapa 4 como `v0.2.4-fase3-etapa4`.
 - [ ] **Prueba física** de TTS, AAC, subtítulos, render médico/narrativo e IA local en el teléfono.
 
 ## Próximas fases (propuestas, histórico de la fase 2)
