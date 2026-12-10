@@ -1,0 +1,152 @@
+@hum-01 | humor | situacion | situacion | La dieta empieza el lunes | dieta,comida,propositos
+Este lunes empecé la dieta con una disciplina militar. [r]
+A las nueve tiré a la basura todas las galletas de la casa, con ceremonia. [r]
+A las once las saqué de la basura, porque estaban en su empaque y sería un desperdicio. [r]
+A las doce me comí una para comprobar que seguían en buen estado. [r]
+A la una ya había comprobado el estado de todo el paquete. [r]
+La dieta empieza el lunes. El próximo. [r]
+= Escalada lógica de excusas; el remate retoma la frase inicial y la convierte en un bucle.
+
+@hum-02 | humor | expectativa_realidad | afirmacion | Mi primer día en el gimnasio | gimnasio,ejercicio,propositos
+Hoy iba a ser mi primer día como atleta. [r]
+En mi mente, levantaba pesas mientras sonaba música épica. [r]
+En la realidad, tardé quince minutos en entender cómo se ajusta el asiento de una máquina. [r]
+En mi mente, la gente me miraba con admiración. [r]
+En la realidad, un señor de setenta años me preguntó si necesitaba ayuda con la mancuerna rosa. [r]
+Le dije que no. Mentí. [r]
+= Expectativa contra realidad, punto por punto; remate de cinco palabras que no explica nada.
+
+@hum-03 | humor | giro_comico | situacion | El ruido en la cocina | noche,cocina,giro
+Eran las tres de la mañana y escuché un ruido en la cocina. [r]
+Agarré lo primero que encontré: una escoba. [r]
+Bajé las escaleras despacio, conteniendo la respiración. [r]
+Encendí la luz de golpe, preparado para lo peor. [r]
+Era mi papá, comiéndose a escondidas el pastel que me tenía prohibido tocar. [r]
+Ahora compartimos un secreto, y la mitad del pastel. [r]
+= Tensión de película de terror desinflada por un giro trivial; el remate añade complicidad.
+
+@hum-04 | humor | escalada_temporal | consecuencia | Le dije a mi abuela cómo usar el teléfono | abuela,tecnologia,familia
+Le enseñé a mi abuela a mandar notas de voz y ahora me arrepiento. [r]
+Primer día. Me mandó una nota de voz de cuatro minutos para decirme «hola». [r]
+Primera semana. Ya manda notas de voz en el grupo familiar mientras ve la novela. [r]
+Primer mes. Descubrió los stickers y ahora contesta todo con un gato bailando. [r]
+Seis meses después. Me pidió que le enseñara a silenciar el grupo familiar, porque la molestamos. [r]
+= Progresión de la abuela, de aprendiz a experta; el remate invierte los papeles.
+
+@hum-05 | humor | situacion | in_medias_res | La planta que no muere | plantas,casa,cuidados
+Estoy hablándole a una planta de plástico para que crezca. [r]
+Me la regalaron diciendo que era imposible matarla. [r]
+La regué todos los días durante un mes, con mucho cariño. [r]
+Le puse música clásica y la saqué al sol para que se pusiera contenta. [r]
+Ayer descubrí que era de plástico, al leer la etiqueta. [r]
+Lo raro es que se ve más verde. [r]
+= In medias res absurdo, explicación paso a paso y un remate que mantiene la lógica del personaje.
+
+@hum-06 | humor | expectativa_realidad | contradiccion | Trabajar desde casa | trabajo,casa,rutina
+Dicen que trabajar desde casa es más cómodo. [r]
+Sí: ahora mi oficina es la cama, mi sala de reuniones es la cama y mi comedor es la cama. [r]
+Me pongo camisa elegante para las videollamadas y pantalón de pijama con dinosaurios. [r]
+Mi compañero de trabajo más cercano es el gato, que pisa el teclado y envía correos al jefe. [r]
+Y aun así, su último correo fue el más claro de toda la semana. [r]
+= Contradicción irónica, detalles concretos y un remate que retoma al gato con un giro inesperado.
+
+@hum-07 | humor | giro_comico | revelacion_parcial | La cita perfecta | cita,romance,giro
+Fue la mejor cita de mi vida, hasta que llegó la cuenta. [r]
+Hablamos durante horas de libros, viajes y de lo mucho que odiamos la gente impuntual. [r]
+Pedimos postre, café y hasta otra ronda de postre. [r]
+Cuando llegó la cuenta, los dos sacamos la cartera al mismo tiempo. [r]
+Y los dos descubrimos que habíamos olvidado la nuestra en casa. [r]
+Lavar platos juntos también cuenta como segunda cita. [r]
+= Revelación parcial, situación ideal y un problema compartido; el remate convierte el desastre en romance.
+
+@hum-08 | humor | situacion | situacion | La reunión que pudo ser un correo | trabajo,reunion,oficina
+Mi jefe convocó una reunión urgente de dos horas. [r]
+Durante la primera hora, intentamos que funcionara el proyector. [r]
+Durante la segunda, discutimos si la reunión debería haber sido un correo. [r]
+Votamos, y ganó el correo por unanimidad. [r]
+Ahora tenemos una reunión el lunes para redactarlo. [r]
+= Lógica burocrática que se muerde la cola; cada paso es razonable y el conjunto, absurdo.
+
+@hum-09 | humor | escalada_temporal | situacion | Adopté un gato tímido | gato,mascota,casa
+Adopté un gato que, según el refugio, era muy tímido. [r]
+Primer día. Se escondió debajo de la cama y no salió ni para comer. [r]
+Primera semana. Salió de noche y tiró, uno por uno, todos mis vasos de la mesa. [r]
+Primer mes. Duerme en mi almohada y yo duermo en el borde de la cama. [r]
+Seis meses después. Las visitas preguntan quién vive aquí y él responde mirándome a mí. [r]
+Tímido, sí. Para pagar el alquiler. [r]
+= Escalada temporal del gato y un remate seco que retoma el adjetivo inicial.
+
+@hum-10 | humor | expectativa_realidad | afirmacion | Cocinar como en los videos | cocina,videos,recetas
+La receta del video decía: «lista en quince minutos». [r]
+Minuto uno. El chef corta una cebolla en tres segundos. [r]
+Minuto veinte. Yo sigo llorando frente a la primera mitad. [r]
+El video dice: «agregue una pizca de sal». [r]
+Mi pizca terminó en un plato que podría conservar jamones. [r]
+Al final, el plato quedó exactamente igual al de la foto: la foto del pedido a domicilio. [r]
+= Expectativa contra realidad con números concretos; el remate tiene un giro en su última palabra.
+
+@hum-11 | humor | giro_comico | situacion | El examen de manejo | auto,examen,giro
+El día de mi examen de manejo, llegué con tres horas de práctica y mucha fe. [r]
+Arranqué sin frenar, estacioné en dos lugares a la vez y saludé al examinador con el limpiaparabrisas. [r]
+Él escribió en silencio durante todo el recorrido. [r]
+Al bajar, me dio un papel y una palmada en el hombro. [r]
+No era el resultado: era el teléfono de su escuela de manejo. [r]
+= Desastre en escalada, tensión por la espera y un giro que evita el cliché del «aprobé».
+
+@hum-12 | humor | situacion | consecuencia | El grupo de la familia | familia,mensajes,grupo
+Así es como terminé saliendo del grupo familiar a las dos de la mañana. [r]
+Mi tía mandó una foto de un atardecer con el mensaje «buenas noches, bendiciones». [r]
+Mi tío respondió con un audio de siete minutos sobre política. [r]
+Mi mamá preguntó quién era el señor que hablaba en el audio. [r]
+Era mi tío, y ella lleva treinta años casada con él. [r]
+Me salí. Volví a los cinco minutos: no podía perderme cómo terminaba. [r]
+= Consecuencia como gancho, escalada de mensajes reconocibles y un remate que muestra la adicción al drama.
+
+@hum-13 | humor | expectativa_realidad | contradiccion | Ir al supermercado con lista | compras,supermercado
+Fui al supermercado con una lista de tres cosas. [r]
+Volví con dieciocho bolsas, un cactus y una sartén que hace waffles. [r]
+De la lista, compré una sola cosa. [r]
+Y la que más necesitaba, el papel higiénico, se quedó en el carrito del estacionamiento. [r]
+El cactus está bien, gracias por preguntar. [r]
+= Contraste numérico y un remate lateral que ignora el problema principal.
+
+@hum-14 | humor | giro_comico | in_medias_res | La foto de grupo | foto,amigos,giro
+Diez amigos, una cámara con temporizador y diez segundos para correr a la foto. [r]
+Me tocó apretar el botón, así que salí corriendo como si fuera una carrera olímpica. [r]
+Tropecé con una silla, rodé por el pasto y llegué justo cuando sonó el clic. [r]
+Todos salieron sonriendo. [r]
+Yo salgo en la foto: solo una zapatilla, volando por encima de sus cabezas. [r]
+= In medias res, escalada física y un remate visual concreto que se puede animar.
+
+@hum-15 | humor | escalada_temporal | afirmacion | Prometí no volver a comprar libros | libros,propositos,compras
+Prometí no comprar más libros hasta terminar los que tengo. [r]
+Primera semana. Compré un estante, porque los libros necesitan dónde esperar. [r]
+Primer mes. Compré un libro sobre cómo leer más rápido, para cumplir antes. [r]
+Tercer mes. Compré otro sobre la fuerza de voluntad, que tampoco he leído. [r]
+Seis meses después. Ya no tengo dónde sentarme a leer. [r]
+= Promesa solemne y cada solución que agrava el problema; remate breve y visual.
+
+@hum-16 | humor | situacion | situacion | La alarma inteligente | tecnologia,alarma,mañana
+Compré una alarma inteligente que te despierta en la fase ideal del sueño. [r]
+El primer día, me despertó a las cuatro de la mañana, feliz y descansado. [r]
+El segundo, sonó durante una reunión porque detectó que me estaba durmiendo. [r]
+El tercero, me sugirió con voz amable que cambiara de trabajo. [r]
+Hoy la desconecté, y el despertador viejo me miró desde el cajón con resentimiento. [r]
+= Situación tecnológica que se complica; personificación final que retoma un objeto olvidado.
+
+@hum-17 | humor | expectativa_realidad | afirmacion | Ser adulto | adultez,vida,ironia
+De niño creía que ser adulto era comer helado en la cena todos los días. [r]
+Ahora soy adulto y puedo hacerlo. [r]
+Pero me emociono porque encontré una sartén en oferta. [r]
+Y mi plan del viernes es dormirme a las diez sin que nadie me obligue. [r]
+Mi yo de diez años estaría decepcionado; mi espalda, en cambio, está feliz. [r]
+= Expectativa infantil contra la realidad adulta; el remate da voz a dos partes del personaje.
+
+@hum-18 | humor | giro_comico | revelacion_parcial | El fantasma de la oficina | oficina,fantasma,giro
+Todos en la oficina juraban que había un fantasma en el tercer piso. [r]
+Las luces se encendían solas por la noche y el café aparecía hecho cada mañana. [r]
+Un día me quedé hasta tarde para descubrir la verdad, con la linterna del teléfono. [r]
+A medianoche, alguien salió del archivo con una taza en la mano. [r]
+Era Ramírez, de contabilidad: lleva tres años viviendo ahí para no pagar alquiler. [r]
+Desde entonces, el café lo hace él, y nadie pregunta. [r]
+= Misterio de terror resuelto con un giro cotidiano; el remate convierte el secreto en pacto.

@@ -1,0 +1,37 @@
+{
+ "id": "educativo", "name": "Historias educativas", "version": 1, "genres": ["educativo"],
+ "description": "Enseñar un concepto con una historia o un ejemplo cotidiano, de forma que se recuerde.",
+ "instructions": [
+  "Enseña UNA idea central; todo el video sirve para que se entienda y se recuerde.",
+  "Parte de algo que el espectador ya conoce y construye desde ahí.",
+  "Cada dato que presentes como cierto debe venir de los hechos verificados que se te dan.",
+  "Usa una analogía concreta para la parte difícil.",
+  "Cierra con una aplicación práctica o una pregunta que el espectador pueda comprobar."
+ ],
+ "structures": [
+  {"id": "concepto", "name": "Concepto con analogía", "format": "explicacion_cientifica", "temporal": false, "hooks": ["pregunta", "afirmacion", "contradiccion"],
+   "beats": "inicio: la pregunta o el fenómeno · medio: el concepto con una analogía y un ejemplo · final: cómo comprobarlo tú",
+   "when": "conceptos científicos o técnicos"},
+  {"id": "comparacion", "name": "Comparación", "format": "comparacion", "temporal": false, "hooks": ["contradiccion", "afirmacion"],
+   "beats": "inicio: dos cosas que se confunden · medio: diferencias punto por punto · final: la regla fácil para distinguirlas",
+   "when": "conceptos que se confunden"},
+  {"id": "historia", "name": "Historia que enseña", "format": "giro_inesperado", "temporal": false, "hooks": ["situacion", "in_medias_res"],
+   "beats": "inicio: alguien con un problema concreto · medio: descubre el concepto que lo resuelve · final: el concepto aplicado",
+   "when": "conceptos prácticos"},
+  {"id": "pasos", "name": "Paso a paso", "format": "causa_consecuencia", "temporal": false, "hooks": ["consecuencia", "pregunta"],
+   "beats": "inicio: el resultado final · medio: los pasos que llevan a él · final: el paso que casi nadie conoce",
+   "when": "procesos naturales o técnicos"}
+ ],
+ "hooks": [
+  {"type": "pregunta", "guide": "Una pregunta que el espectador cree saber responder… y no."},
+  {"type": "contradiccion", "guide": "Corrige una idea muy extendida."},
+  {"type": "situacion", "guide": "Alguien concreto en un apuro que el concepto resolverá."},
+  {"type": "afirmacion", "guide": "El dato central, dicho de la forma más clara posible."}
+ ],
+ "progressions": ["de lo conocido a lo nuevo", "de la analogía al concepto real", "del concepto a la práctica"],
+ "avoid": ["Datos sin respaldo.", "Listas de definiciones sin historia.", "Tono de clase aburrida («hoy vamos a aprender»).", "Más de una idea central."],
+ "emotion": ["Voz cercana y entusiasta, ritmo claro.", "Énfasis en la palabra clave del concepto."],
+ "visual": ["Un icono por concepto; el mismo objeto para la analogía en todo el video.", "Rótulo con la palabra clave."],
+ "criteria": ["¿Se entiende la idea central?", "¿La analogía es correcta y concreta?", "¿Los datos están respaldados?", "¿El cierre es práctico?"],
+ "factPolicy": "solo_verificado", "humor": false
+}

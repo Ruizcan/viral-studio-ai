@@ -1,0 +1,711 @@
+[
+ {
+  "id": "hip-01",
+  "skill": "hipotetico",
+  "structure": "progresion_temporal",
+  "hook": "pregunta",
+  "title": "Si tu sombra se independizara",
+  "tags": [
+   "sombra",
+   "cuerpo",
+   "cotidiano"
+  ],
+  "lines": [
+   {
+    "t": "¿Y si mañana tu sombra dejara de copiar tus movimientos?",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primer minuto. Levantas la mano para saludar y tu sombra se queda con los brazos cruzados.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primera hora. En el autobús, tu sombra se acomoda en el asiento de al lado, aunque está ocupado.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Día uno. Por la noche, sin luz, no sabes dónde está, y eso te inquieta más de lo que esperabas.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Día siete. Descubres que de noche sale a pasear por calles que tú nunca has pisado.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Un mes después. Ya no le pides que te imite; le preguntas, en voz baja, qué vio hoy.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Progresión con un detalle imposible que pasa de lo gracioso a lo íntimo; cada momento añade una consecuencia distinta."
+ },
+ {
+  "id": "hip-02",
+  "skill": "hipotetico",
+  "structure": "progresion_temporal",
+  "hook": "situacion",
+  "title": "El día que dejaste de necesitar comer",
+  "tags": [
+   "cuerpo",
+   "comida",
+   "social"
+  ],
+  "lines": [
+   {
+    "t": "Te sientas a desayunar y descubres que no tienes hambre, ni ese día ni nunca más.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primera hora. Te sobra tanto tiempo en la mañana que llegas temprano al trabajo por primera vez.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Día uno. En la comida familiar todos comen y tú solo sostienes un vaso de agua, sin saber qué hacer con las manos.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Día siete. Tu billetera engorda, pero tus amigos dejan de invitarte a cenar.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Un mes después. Pasas frente a una panadería, el olor te detiene y te das cuenta de que extrañas algo que no era hambre.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Un año después. Organizas cenas solo para ver comer a los demás: era la mesa, no la comida.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Arranque de situación sin pregunta; mezcla consecuencias prácticas, sociales y emocionales y cierra con una idea humana."
+ },
+ {
+  "id": "hip-03",
+  "skill": "hipotetico",
+  "structure": "progresion_temporal",
+  "hook": "consecuencia",
+  "title": "Si recordaras absolutamente todo",
+  "tags": [
+   "memoria",
+   "mente"
+  ],
+  "lines": [
+   {
+    "t": "Hoy no pudiste olvidar ni un solo detalle de los últimos diez años, y eso te está agotando.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primer minuto. Recuerdas la matrícula de cada auto que viste ayer, sin haberlo intentado.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primera hora. Una canción en la radio te devuelve, con todos sus olores, una tarde de hace quince años.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Día uno. Ganas cada discusión, porque recuerdas palabra por palabra lo que dijo cada uno.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Día siete. Nadie quiere discutir contigo, y empiezas a extrañar que alguien te lleve la contraria.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Un año después. Pagarías por olvidar una sola cosa: la cara de tu abuela el último día que la viste.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Gancho de consecuencia: arranca por el coste y luego muestra cómo se llega ahí; el final convierte la ventaja en carga."
+ },
+ {
+  "id": "hip-04",
+  "skill": "hipotetico",
+  "structure": "transformacion_progresiva",
+  "hook": "situacion",
+  "title": "Si empezaras a ver los colores de los sonidos",
+  "tags": [
+   "sentidos",
+   "musica"
+  ],
+  "lines": [
+   {
+    "t": "Suena tu alarma y, por un instante, la ves: una mancha amarilla que vibra sobre la mesa de noche.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primer día. Tu jefe habla en gris y la risa de tu compañera deja chispas naranjas en el aire.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primera semana. Cierras los ojos en un concierto y aun así ves la música pintar el escenario.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primer mes. Las calles con tráfico te marean: son una tormenta de colores sucios.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Seis meses después. Te mudas a un pueblo silencioso, y por primera vez el silencio tiene un color: azul oscuro.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Transformación que empieza pequeña y crece; cada etapa cambia la relación con el entorno, sin datos científicos."
+ },
+ {
+  "id": "hip-05",
+  "skill": "hipotetico",
+  "structure": "transformacion_progresiva",
+  "hook": "in_medias_res",
+  "title": "Si te encogieras un centímetro cada día",
+  "tags": [
+   "cuerpo",
+   "tamaño"
+  ],
+  "lines": [
+   {
+    "t": "Ya no alcanzas el estante de la cocina, y hace una semana te sobraban diez centímetros.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primer mes. Compras ropa en la sección infantil y aprendes a no dar explicaciones.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Tercer mes. Tu gato, que antes te ignoraba, ahora te mira como a una presa.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Sexto mes. Recorres tu casa como un explorador: el sofá es una montaña y la alfombra, un bosque.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Un año después. Una gota de lluvia te empapa de pies a cabeza, y te ríes como un niño.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Empieza en plena consecuencia; la transformación pasa del problema al peligro y termina en asombro."
+ },
+ {
+  "id": "hip-06",
+  "skill": "hipotetico",
+  "structure": "transformacion_progresiva",
+  "hook": "revelacion_parcial",
+  "title": "Si tu voz se volviera la de otra persona",
+  "tags": [
+   "voz",
+   "identidad"
+  ],
+  "lines": [
+   {
+    "t": "El día que tu madre no reconoció tu voz por teléfono, empezó todo.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primer día. Hablas y sale la voz grave de un señor mayor que no conoces.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primera semana. Practicas frente al espejo para que tu cara coincida con lo que oyes.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primer mes. Un desconocido te detiene en la calle: jura que esa voz era de su padre.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Seis meses después. Grabas un audio para él, y por primera vez esa voz te parece tuya.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Revelación parcial al inicio; cada etapa profundiza la extrañeza hasta un final emotivo que resignifica el cambio."
+ },
+ {
+  "id": "hip-07",
+  "skill": "hipotetico",
+  "structure": "supervivencia",
+  "hook": "in_medias_res",
+  "title": "Si te quedaras solo en una ciudad vacía",
+  "tags": [
+   "soledad",
+   "ciudad"
+  ],
+  "lines": [
+   {
+    "t": "La avenida más transitada de tu ciudad está vacía, y llevas tres días sin oír otra voz.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Lo primero que haces es tocar todas las puertas del edificio, una por una.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Después aprendes qué tiendas dejaron comida y cuáles solo dejaron silencio.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Encender una radio y oír solo estática se convierte en tu ritual de cada mañana.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Pintas en una azotea, con letras enormes, la palabra AQUÍ.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Una noche, a lo lejos, otra luz se enciende y se apaga tres veces.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Supervivencia sin etiquetas de tiempo: decisiones concretas con su coste emocional y un final abierto con esperanza."
+ },
+ {
+  "id": "hip-08",
+  "skill": "hipotetico",
+  "structure": "supervivencia",
+  "hook": "situacion",
+  "title": "Si se acabara el agua dulce de tu ciudad",
+  "tags": [
+   "agua",
+   "ciudad",
+   "escasez"
+  ],
+  "lines": [
+   {
+    "t": "El grifo tose, escupe aire y se queda en silencio.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En el supermercado, la última botella de agua se convierte en una discusión entre desconocidos.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Aprendes a lavar los platos con el agua de cocinar la pasta.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Los vecinos instalan lonas en las azoteas para atrapar cada gota de lluvia.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Cuando por fin vuelve el agua, te quedas mirando el chorro, incapaz de cerrar la llave.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Situación inicial muy visual; cada línea es una adaptación concreta; el final se queda en una imagen emocional."
+ },
+ {
+  "id": "hip-09",
+  "skill": "hipotetico",
+  "structure": "supervivencia",
+  "hook": "consecuencia",
+  "title": "Si despertaras sin poder hablar el idioma de nadie",
+  "tags": [
+   "idioma",
+   "comunicacion"
+  ],
+  "lines": [
+   {
+    "t": "Hoy pediste un café y te sirvieron una sopa, y no supiste explicar el error.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Al despertar, todos hablaban un idioma que nunca habías oído, y tú solo el tuyo.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Aprendes que señalar, sonreír y dibujar resuelven más de lo que creías.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Una niña te enseña cinco palabras a cambio de que le hagas avioncitos de papel.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Una semana después, sueñas por primera vez en el idioma nuevo, y te despiertas llorando.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Arranca por una consecuencia pequeña y absurda; la supervivencia se cuenta en aprendizajes, con un final ambiguo."
+ },
+ {
+  "id": "hip-10",
+  "skill": "hipotetico",
+  "structure": "consecuencias_inesperadas",
+  "hook": "afirmacion",
+  "title": "Si nadie pudiera mentir",
+  "tags": [
+   "sociedad",
+   "verdad"
+  ],
+  "lines": [
+   {
+    "t": "Nadie en el mundo puede mentir desde esta mañana, y parecía una gran noticia.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En el desayuno, tu hermano te dice exactamente lo que piensa de tu peinado.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En la oficina, las reuniones duran cinco minutos y terminan en silencio incómodo.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Los anuncios de televisión desaparecen, porque nadie se atreve a prometer nada.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Por la noche, alguien te pregunta si lo quieres, y por primera vez te asusta la respuesta.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Afirmación que suena positiva y se tuerce; consecuencias en cadena de lo cómico a lo íntimo."
+ },
+ {
+  "id": "hip-11",
+  "skill": "hipotetico",
+  "structure": "consecuencias_inesperadas",
+  "hook": "pregunta",
+  "title": "Si cada persona solo pudiera decir cien palabras al día",
+  "tags": [
+   "palabras",
+   "comunicacion"
+  ],
+  "lines": [
+   {
+    "t": "¿Qué dirías si solo tuvieras cien palabras al día?",
+    "c": "ficcion"
+   },
+   {
+    "t": "Por la mañana gastas veinte discutiendo con el despertador, y te arrepientes enseguida.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En el trabajo, los correos se vuelven poemas: nadie escribe nada que no importe.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Las parejas aprenden a pelear con miradas y a reconciliarse con gestos.",
+    "c": "ficcion"
+   },
+   {
+    "t": "A las once de la noche, te queda una sola palabra, y decides gastarla en un «gracias».",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Pregunta directa y personal; la regla imposible genera consecuencias inesperadas y un remate tierno."
+ },
+ {
+  "id": "hip-12",
+  "skill": "hipotetico",
+  "structure": "consecuencias_inesperadas",
+  "hook": "consecuencia",
+  "title": "Si los gatos pudieran hablar",
+  "tags": [
+   "animales",
+   "mascotas",
+   "humor"
+  ],
+  "lines": [
+   {
+    "t": "Tu gato acaba de pedirte, con educación, que cambies de marca de croquetas.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Los veterinarios ya no adivinan: los pacientes se quejan con todo detalle.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Las redes se llenan de gatos opinando, y resulta que tienen opiniones sobre todo.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Te enteras de lo que tu gato pensaba de tu exnovio, y no era nada bueno.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Lo más raro llega después: cuando por fin puede hablar, casi siempre prefiere quedarse callado.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Consecuencia llamativa como gancho; humor ligero con escalada y un remate que da la vuelta a la premisa."
+ },
+ {
+  "id": "hip-13",
+  "skill": "hipotetico",
+  "structure": "causa_efecto",
+  "hook": "afirmacion",
+  "title": "Si la Tierra dejara de girar",
+  "tags": [
+   "tierra",
+   "planeta",
+   "dia"
+  ],
+  "lines": [
+   {
+    "t": "La Tierra gira sobre su eje aproximadamente cada 24 horas, y eso nos da el día y la noche.",
+    "c": "hecho",
+    "f": "tierra-02"
+   },
+   {
+    "t": "Imagina que deja de hacerlo, aunque fuera de forma suave y sin catástrofe.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En tu casa, el sol se quedaría fijo en el mismo punto del cielo durante meses.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En tu ciudad, el lado de día se volvería un horno, y el de noche, un congelador.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En el mundo, la gente migraría hacia la franja del atardecer, la única templada.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Y el amanecer, eso que nunca miras, se convertiría en un recuerdo de los abuelos.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "El único dato real va al inicio y está respaldado; el resto es ficción declarada («imagina») en escalas: casa, ciudad, mundo."
+ },
+ {
+  "id": "hip-14",
+  "skill": "hipotetico",
+  "structure": "causa_efecto",
+  "hook": "consecuencia",
+  "title": "Si la luz del Sol tardara un día en llegar",
+  "tags": [
+   "sol",
+   "luz",
+   "espacio"
+  ],
+  "lines": [
+   {
+    "t": "La luz del Sol tarda unos 8 minutos y 20 segundos en llegar a la Tierra.",
+    "c": "hecho",
+    "f": "sol-01"
+   },
+   {
+    "t": "Eso significa que, si el Sol desapareciera, seguiríamos viéndolo brillar durante esos minutos.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Ahora imagina que, por un capricho del universo, la luz tardara un día entero.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Cada amanecer sería una noticia vieja: verías el sol de ayer.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Y si algo le pasara, tendrías un día completo de cielo normal sin saberlo.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Un hecho verificado, una deducción presentada como hipótesis y después ficción clara; sin cifras inventadas."
+ },
+ {
+  "id": "hip-15",
+  "skill": "hipotetico",
+  "structure": "causa_efecto",
+  "hook": "pregunta",
+  "title": "Si desapareciera internet un mes",
+  "tags": [
+   "internet",
+   "sociedad"
+  ],
+  "lines": [
+   {
+    "t": "¿Qué cambiaría primero si internet se apagara un mes?",
+    "c": "ficcion"
+   },
+   {
+    "t": "En tu casa, el silencio de la primera noche sería extraño, casi incómodo.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En tu barrio, la gente volvería a preguntar por direcciones y a recomendar médicos de boca en boca.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En tu ciudad, los bancos harían filas que no se veían desde hace décadas.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En el mundo, muchos descubrirían que no saben el número de teléfono de su propia madre.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Escalas de causa y efecto con un cierre que conecta lo global con lo personal."
+ },
+ {
+  "id": "hip-16",
+  "skill": "hipotetico",
+  "structure": "cotidiano_que_evoluciona",
+  "hook": "situacion",
+  "title": "Si tu reflejo tardara un segundo",
+  "tags": [
+   "espejo",
+   "cotidiano"
+  ],
+  "lines": [
+   {
+    "t": "Te lavas los dientes y tu reflejo termina un segundo después que tú.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Al principio es divertido: le haces muecas y él te las devuelve con retraso.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Luego te peinas mirando el pasado, y siempre sales despeinado de casa.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Un día te mueves rápido y, por un instante, tu reflejo te mira sin hacer nada.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Ahora te lavas los dientes de espaldas al espejo, por si acaso.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Rutina con un detalle imposible que evoluciona de lo cómico a lo inquietante y vuelve a la rutina transformada."
+ },
+ {
+  "id": "hip-17",
+  "skill": "hipotetico",
+  "structure": "cotidiano_que_evoluciona",
+  "hook": "in_medias_res",
+  "title": "Si las plantas de tu casa crecieran de noche un metro",
+  "tags": [
+   "plantas",
+   "casa"
+  ],
+  "lines": [
+   {
+    "t": "La planta del salón llegó al techo anoche, y el helecho ya está empujando la puerta.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Por la mañana, recortas hojas antes de poder llegar a la cafetera.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Tus vecinos te piden esquejes: nadie había visto tomates tan grandes en un balcón.",
+    "c": "ficcion"
+   },
+   {
+    "t": "La casa huele siempre a bosque mojado, y duermes mejor que nunca.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Un día te sorprendes cerrando las ventanas para que no se escape el jardín.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Arranque en plena acción; la rareza se vuelve costumbre y el final es la nueva normalidad."
+ },
+ {
+  "id": "hip-18",
+  "skill": "hipotetico",
+  "structure": "cotidiano_que_evoluciona",
+  "hook": "consecuencia",
+  "title": "Si los relojes avanzaran según tu ánimo",
+  "tags": [
+   "tiempo",
+   "emociones"
+  ],
+  "lines": [
+   {
+    "t": "Llegaste dos horas tarde al trabajo porque estabas demasiado feliz desayunando.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Desde hoy, todos los relojes que miras corren rápido si estás contento y lento si estás triste.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Las tardes con amigos se te escapan en minutos; las colas del banco duran días.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Aprendes a ponerte triste a propósito cuando quieres que una buena noche dure más.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Y entiendes, por fin, por qué tu abuelo siempre decía que los veranos de niño eran eternos.",
+    "c": "opinion"
+   }
+  ],
+  "why": "Consecuencia como gancho; la regla fantástica dramatiza una sensación real y cierra con una opinión, no con un dato."
+ },
+ {
+  "id": "hip-19",
+  "skill": "hipotetico",
+  "structure": "progresion_temporal",
+  "hook": "situacion",
+  "title": "Si cada mentira te hiciera estornudar",
+  "tags": [
+   "cuerpo",
+   "verdad",
+   "humor"
+  ],
+  "lines": [
+   {
+    "t": "Le dices a tu jefe que el tráfico estaba terrible y estornudas tan fuerte que se te cae el café.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primer día. Descubres que cada mentira, por pequeña que sea, termina en un estornudo.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primera semana. En las reuniones, todos te miran cuando alguien pregunta si leíste el informe.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primer mes. Tu suegra te pregunta si te gusta su sopa, y llevas pañuelos por si acaso.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Seis meses después. Eres el único invitado al que todos le piden opinión sincera.",
+    "c": "humor"
+   }
+  ],
+  "why": "Mezcla hipótesis y humor; progresión temporal con escalada social y un remate ligero."
+ },
+ {
+  "id": "hip-20",
+  "skill": "hipotetico",
+  "structure": "consecuencias_inesperadas",
+  "hook": "afirmacion",
+  "title": "Si todos tuviéramos el mismo rostro",
+  "tags": [
+   "identidad",
+   "sociedad"
+  ],
+  "lines": [
+   {
+    "t": "Desde esta mañana, todas las personas del mundo tienen exactamente la misma cara.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Las fotos de pasaporte dejan de servir y los aeropuertos se paralizan.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Las parejas inventan señas secretas para reconocerse en la calle.",
+    "c": "ficcion"
+   },
+   {
+    "t": "La moda explota: sombreros, tatuajes y peinados imposibles para ser alguien distinto.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Y descubres que reconoces a tu madre desde lejos, solo por cómo camina.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Afirmación imposible y masiva; consecuencias en cadena y un final íntimo que da sentido a la premisa."
+ }
+]

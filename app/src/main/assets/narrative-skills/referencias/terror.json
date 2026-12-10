@@ -1,0 +1,532 @@
+[
+ {
+  "id": "ter-01",
+  "skill": "terror",
+  "structure": "misterio",
+  "hook": "in_medias_res",
+  "title": "El vecino del cuarto piso",
+  "tags": [
+   "edificio",
+   "vecino",
+   "ruidos"
+  ],
+  "lines": [
+   {
+    "t": "Otra vez el ruido de muebles arrastrándose, justo encima de mi cama, a las tres de la mañana.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Subí a quejarme y la puerta del cuarto piso estaba cubierta de polvo.",
+    "c": "ficcion"
+   },
+   {
+    "t": "El portero me dijo que ese departamento lleva vacío desde que él trabaja aquí.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Esa noche, el ruido cambió: ya no arrastraban muebles, arrastraban algo pesado hacia la ventana.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Hoy me llegó una carta sin remitente: «Por favor, deja de golpear el techo».",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Empieza en la acción; pistas que se acercan y una revelación que invierte quién molesta a quién."
+ },
+ {
+  "id": "ter-02",
+  "skill": "terror",
+  "structure": "noches",
+  "hook": "revelacion_parcial",
+  "title": "La niña del monitor",
+  "tags": [
+   "bebe",
+   "monitor",
+   "noche"
+  ],
+  "lines": [
+   {
+    "t": "La tercera noche, la niña del monitor de bebé ya sabía mi nombre.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primera noche. Oí una voz suave en el monitor, cantándole a mi hija una canción que no conozco.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Segunda noche. Corrí al cuarto y mi hija dormía sola, con la ventana cerrada por dentro.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Tercera noche. La voz dejó de cantar y dijo, despacio: «Ya puedes venir tú también».",
+    "c": "ficcion"
+   },
+   {
+    "t": "Cuarta noche. Desconecté el monitor, y la canción empezó a sonar desde mi propio teléfono.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Revelación parcial y progresión noche a noche; cada noche la amenaza se acerca al protagonista."
+ },
+ {
+  "id": "ter-03",
+  "skill": "terror",
+  "structure": "giro",
+  "hook": "situacion",
+  "title": "La llamada de mi madre",
+  "tags": [
+   "llamada",
+   "familia",
+   "giro"
+  ],
+  "lines": [
+   {
+    "t": "Mi madre me llamó para decirme que había alguien dentro de mi casa.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Le pregunté cómo lo sabía, y me dijo que estaba viendo las cámaras desde su teléfono.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Me encerré en el baño, en silencio, y escuché pasos lentos en el pasillo.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Ella me susurró que la persona se había detenido justo frente a mi puerta.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Entonces recordé que nunca instalé cámaras en esta casa.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Situación que parece de ayuda, decisiones razonables y un giro final que convierte al aliado en amenaza."
+ },
+ {
+  "id": "ter-04",
+  "skill": "terror",
+  "structure": "descubrimiento",
+  "hook": "revelacion_parcial",
+  "title": "Las fotos del rollo viejo",
+  "tags": [
+   "fotos",
+   "camara",
+   "descubrimiento"
+  ],
+  "lines": [
+   {
+    "t": "Compré una cámara antigua en un mercado y el rollo todavía tenía fotos sin revelar.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En la primera, una familia sonriendo frente a una casa de madera.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En la quinta, la misma casa de noche, con todas las luces encendidas.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En la décima, alguien fotografiado mientras duerme, desde muy cerca.",
+    "c": "ficcion"
+   },
+   {
+    "t": "La última foto es mi cuarto, y la cama está deshecha exactamente como la dejé esta mañana.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Hallazgos en orden de inquietud creciente; el último apunta directamente al protagonista."
+ },
+ {
+  "id": "ter-05",
+  "skill": "terror",
+  "structure": "misterio",
+  "hook": "situacion",
+  "title": "El ascensor que para en el piso trece",
+  "tags": [
+   "ascensor",
+   "edificio"
+  ],
+  "lines": [
+   {
+    "t": "El edificio donde trabajo no tiene piso trece, pero el ascensor se detuvo ahí.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Las puertas se abrieron a un pasillo idéntico al nuestro, solo que todo estaba en silencio.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Al fondo, una mujer con mi uniforme regaba unas plantas secas.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Volteó despacio, y tenía mi credencial colgada del cuello.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Las puertas se cerraron antes de que pudiera ver su cara.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Lugar cotidiano con un detalle imposible y una revelación que se insinúa sin explicarse del todo."
+ },
+ {
+  "id": "ter-06",
+  "skill": "terror",
+  "structure": "noches",
+  "hook": "in_medias_res",
+  "title": "Los pasos en la nieve",
+  "tags": [
+   "nieve",
+   "cabaña",
+   "noches"
+  ],
+  "lines": [
+   {
+    "t": "Hay huellas descalzas alrededor de la cabaña, y no hemos salido desde que empezó a nevar.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primera noche. Las huellas dan una vuelta completa a la cabaña y se pierden en el bosque.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Segunda noche. Llegan hasta la ventana de la cocina y se quedan ahí, quietas.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Tercera noche. Las huellas ya no vienen del bosque: salen de nuestra puerta.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Amenaza que se acerca por noches y un final que invierte el origen del peligro."
+ },
+ {
+  "id": "ter-07",
+  "skill": "terror",
+  "structure": "giro",
+  "hook": "in_medias_res",
+  "title": "El niño que no quería dormir",
+  "tags": [
+   "niñera",
+   "niño",
+   "giro"
+  ],
+  "lines": [
+   {
+    "t": "El niño que cuido no quiere dormir: dice que el hombre del armario hoy está enojado.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Abrí el armario delante de él: solo ropa y una caja de juguetes.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Lo arropé, apagué la luz y le dije que los monstruos no existen.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Desde dentro del armario, una voz grave murmuró: «Gracias, a mí tampoco me deja dormir».",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Situación normal de niñera, decisión razonable y un remate que mezcla miedo e ironía."
+ },
+ {
+  "id": "ter-08",
+  "skill": "terror",
+  "structure": "descubrimiento",
+  "hook": "situacion",
+  "title": "Las notas de voz",
+  "tags": [
+   "telefono",
+   "audio",
+   "descubrimiento"
+  ],
+  "lines": [
+   {
+    "t": "Mi teléfono tiene notas de voz que yo no grabé.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En la primera solo se oye mi respiración mientras duermo.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En la segunda, alguien camina descalzo por mi habitación.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En la tercera, una voz muy cerca del micrófono susurra la hora exacta en que me despierto.",
+    "c": "ficcion"
+   },
+   {
+    "t": "La cuarta nota de voz se está grabando ahora mismo.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Descubrimiento progresivo con un detalle sonoro por línea; el final trae el peligro al presente."
+ },
+ {
+  "id": "ter-09",
+  "skill": "terror",
+  "structure": "misterio",
+  "hook": "revelacion_parcial",
+  "title": "El espejo del pasillo",
+  "tags": [
+   "espejo",
+   "casa"
+  ],
+  "lines": [
+   {
+    "t": "Nadie en mi familia recuerda haber colgado el espejo del pasillo.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Mi hermana jura que de noche refleja una puerta que no existe.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Anoche me acerqué con una linterna, y la puerta del reflejo estaba entreabierta.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Hoy, en el reflejo, la puerta está cerrada, y hay huellas de manos por dentro.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Misterio con objeto cotidiano y pistas visuales concretas; la revelación queda insinuada."
+ },
+ {
+  "id": "ter-10",
+  "skill": "terror",
+  "structure": "giro",
+  "hook": "situacion",
+  "title": "La casa rural perfecta",
+  "tags": [
+   "viaje",
+   "casa",
+   "giro"
+  ],
+  "lines": [
+   {
+    "t": "Alquilamos una casa rural perfecta, con la despensa llena y las camas hechas.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En la nevera había una nota: «Coman lo que quieran, pero no abran el sótano».",
+    "c": "ficcion"
+   },
+   {
+    "t": "Respetamos la nota tres días, hasta que oímos a alguien llamar desde abajo, pidiendo ayuda.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Bajamos con una linterna y encontramos a una familia, encerrada, con los ojos llenos de alivio.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Su primera pregunta fue: «¿Ya se fueron los que alquilaron la casa antes que ustedes?».",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Situación agradable, una regla, una decisión moral y un giro que redefine a todos los personajes."
+ },
+ {
+  "id": "ter-11",
+  "skill": "terror",
+  "structure": "noches",
+  "hook": "revelacion_parcial",
+  "title": "La luz del faro",
+  "tags": [
+   "faro",
+   "mar",
+   "noches"
+  ],
+  "lines": [
+   {
+    "t": "El último guardián del faro dejó escrito: «La luz no es para los barcos».",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primera noche. Encendí el faro y algo enorme se movió bajo el agua, lejos.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Segunda noche. Se movió más cerca, siguiendo el haz de luz como una polilla.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Tercera noche. El faro se apagó por una tormenta, y oí cómo algo subía por las rocas.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Ahora entiendo: la luz no los atrae; los mantiene lejos.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Revelación parcial al inicio que se resignifica en la última línea."
+ },
+ {
+  "id": "ter-12",
+  "skill": "terror",
+  "structure": "descubrimiento",
+  "hook": "in_medias_res",
+  "title": "La lista de la compra",
+  "tags": [
+   "nota",
+   "casa",
+   "descubrimiento"
+  ],
+  "lines": [
+   {
+    "t": "Encontré una lista de la compra pegada en mi nevera, con mi letra, pero yo no la escribí.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Pan, leche, cinta adhesiva, cuerda.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Debajo, más pequeño: «No olvidar: ella llega a las seis».",
+    "c": "ficcion"
+   },
+   {
+    "t": "Yo llego a casa todos los días a las seis.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Hallazgo cotidiano, detalles cada vez más inquietantes y un final de una sola línea que apunta al protagonista."
+ },
+ {
+  "id": "ter-13",
+  "skill": "terror",
+  "structure": "misterio",
+  "hook": "in_medias_res",
+  "title": "El autobús nocturno",
+  "tags": [
+   "autobus",
+   "noche",
+   "viaje"
+  ],
+  "lines": [
+   {
+    "t": "El autobús nocturno lleva una hora sin parar, y ningún pasajero ha dicho una palabra.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Me acerqué al conductor para preguntar cuánto faltaba, y no me respondió.",
+    "c": "ficcion"
+   },
+   {
+    "t": "En el reflejo de la ventana, los asientos de detrás estaban vacíos.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Al voltear, todos los pasajeros me miraban, y llevaban la misma ropa que el día de un accidente que salió en las noticias.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Misterio en movimiento; cada pista sube la tensión y la revelación conecta con algo que el espectador puede imaginar."
+ },
+ {
+  "id": "ter-14",
+  "skill": "terror",
+  "structure": "giro",
+  "hook": "revelacion_parcial",
+  "title": "La cámara de seguridad",
+  "tags": [
+   "camaras",
+   "tienda",
+   "giro"
+  ],
+  "lines": [
+   {
+    "t": "Trabajo de noche vigilando las cámaras de una tienda cerrada.",
+    "c": "ficcion"
+   },
+   {
+    "t": "A las dos, en la cámara cuatro, apareció un hombre parado entre los pasillos, sin moverse.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Llamé a la policía y les describí cada detalle: su chaqueta gris, su gorra, su espalda.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Cuando llegaron, me dijeron que la cámara cuatro es la que apunta a mi cabina.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Giro que convierte al observador en observado; cada línea añade un detalle verificable en pantalla."
+ },
+ {
+  "id": "ter-15",
+  "skill": "terror",
+  "structure": "noches",
+  "hook": "in_medias_res",
+  "title": "El perro que mira la puerta",
+  "tags": [
+   "perro",
+   "casa",
+   "noches"
+  ],
+  "lines": [
+   {
+    "t": "Mi perro lleva cuatro noches gruñéndole a la puerta del sótano.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Primera noche. Pensé que había un ratón, y dejé una trampa en la escalera.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Segunda noche. La trampa apareció arriba, en la cocina, desarmada con cuidado.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Tercera noche. Mi perro dejó de gruñir y empezó a mover la cola frente a la puerta.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Cuarta noche. Algo, desde el otro lado, le está enseñando a abrirla.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Progresión con un animal como sensor del peligro; el cambio de conducta del perro es la pista más inquietante."
+ },
+ {
+  "id": "ter-16",
+  "skill": "terror",
+  "structure": "descubrimiento",
+  "hook": "situacion",
+  "title": "El diario de la casa nueva",
+  "tags": [
+   "diario",
+   "casa",
+   "descubrimiento"
+  ],
+  "lines": [
+   {
+    "t": "En el ático de mi casa nueva encontré un diario de la anterior dueña.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Las primeras páginas hablan de flores, recetas y de lo tranquila que es la calle.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Luego empieza a escribir que alguien cambia las cosas de lugar mientras duerme.",
+    "c": "ficcion"
+   },
+   {
+    "t": "La última página tiene fecha de mañana, y está escrita con mi letra.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Hallazgo que empieza amable y se oscurece; el final rompe la lógica del tiempo y señala al protagonista."
+ }
+]

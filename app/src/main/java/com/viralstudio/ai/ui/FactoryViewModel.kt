@@ -90,6 +90,17 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         val compare: Compare? = null,
         /** Último informe de la voz escuchada (motor, tiempos, intenciones aplicadas). */
         val voiceReport: String? = null,
+        /** Proveedor del guion y skill usada. */
+        val provider: String = "",
+        val skill: List<String> = emptyList(),
+        /** Afirmaciones por línea (tipo y respaldo) y si bloquean la exportación automática. */
+        val claims: List<String> = emptyList(),
+        val claimsSummary: String = "",
+        val blocked: Boolean = false,
+        /** Remates evaluados (humor). */
+        val humor: List<String> = emptyList(),
+        /** Comparación Qwen ↔ Gemini con la misma idea (texto del informe). */
+        val providerComparison: String? = null,
     )
 
     data class SceneView(val index: Int, val role: String?, val narration: String, val cue: com.viralstudio.ai.narrative.VoiceCueSpec?,
@@ -100,7 +111,8 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Estado editable del guion narrativo de la prueba (no se vuelve a llamar a la IA para recompilar). */
     private class StoryState(val idea: String, var story: com.viralstudio.ai.generator.StagedScript.Story, val audit: com.viralstudio.ai.generator.ScriptAudit,
-                             val opt: com.viralstudio.ai.narrative.script.NarrativeCompiler.Options, val seconds: Int, val seed: Int, val path: File, val summary: String)
+                             val opt: com.viralstudio.ai.narrative.script.NarrativeCompiler.Options, val seconds: Int, val seed: Int, val path: File, val summary: String,
+                             val providerId: String = com.viralstudio.ai.generator.ScriptProvider.QWEN, val wallMs: Long = 0, val memory: String? = null)
     private var storyState: StoryState? = null
     private val _scriptPreview = MutableStateFlow<ScriptPreview?>(null)
     val scriptPreview: StateFlow<ScriptPreview?> = _scriptPreview.asStateFlow()
@@ -149,6 +161,53 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         _request.value = r
     }
 
+    // ---------------------------------------------------------------- guionista (Qwen / Gemini)
+
+    val geminiScript = com.viralstudio.ai.factory.GeminiScriptSettings(app)
+    private val _scriptCfg = MutableStateFlow(0)
+    /** Cambia cada vez que se modifican los ajustes del guionista (para refrescar la pantalla). */
+    val scriptCfg: StateFlow<Int> = _scriptCfg.asStateFlow()
+    private fun bump() { _scriptCfg.value = _scriptCfg.value + 1 }
+
+    fun setGeminiScriptConsent(v: Boolean) { geminiScript.consent = v; bump() }
+    fun setGeminiScriptModel(m: String) { if (m.isNotBlank()) geminiScript.model = m; bump() }
+    fun setGeminiScriptLimit(n: Int) { geminiScript.dailyLimit = n; bump() }
+    fun setGeminiGrounding(v: Boolean) { geminiScript.grounding = v; bump() }
+    fun scriptProviderProblem(id: String): String? = when (id) {
+        com.viralstudio.ai.generator.ScriptProvider.GEMINI -> com.viralstudio.ai.factory.ScriptEngines.geminiProblem(ctx)
+        else -> if (store.selected() == null) "Instala primero el modelo de IA local (botón «Modelo de IA»)." else null
+    }
+
+    /** Lista los modelos de texto que ofrece tu conexión de Gemini (no consume la cuota de generación). */
+    fun fetchGeminiModels() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                if (!geminiScript.consent) { _message.value = "Activa primero la autorización para enviar datos a Google."; return@launch }
+                val list = com.viralstudio.ai.factory.ScriptEngines.listModels(ctx)
+                geminiScript.knownModels = list.map { it.first }
+                bump()
+                _message.value = if (list.isEmpty()) "El servicio no devolvió modelos de texto." else "Modelos de texto disponibles: ${list.size}. Elige uno; Flash-Lite suele tener la cuota gratuita diaria más alta."
+            } catch (e: Exception) { _message.value = "No se pudo obtener la lista de modelos: ${e.message}" }
+        }
+    }
+
+    /**
+     * Modos: profesional = Gemini escribe y Gemini TTS o Chatterbox narran (animación y render
+     * siempre locales); autónomo = Qwen + Chatterbox, sin conexión; personalizado = libre.
+     */
+    fun setMode(mode: String) {
+        update { r ->
+            when (mode) {
+                "profesional" -> r.copy(mode = mode, scriptProvider = com.viralstudio.ai.generator.ScriptProvider.GEMINI,
+                    voice = if (r.voice.engine in setOf("gemini", "chatterbox")) r.voice else r.voice.copy(engine = "gemini", name = null))
+                "autonomo" -> r.copy(mode = mode, scriptProvider = com.viralstudio.ai.generator.ScriptProvider.QWEN, voice = r.voice.copy(engine = "chatterbox", name = null))
+                else -> r.copy(mode = mode)
+            }
+        }
+    }
+
+    fun setScriptProvider(id: String) = update { it.copy(scriptProvider = id, mode = "personalizado") }
+
     fun setIdeas(text: String) { _ideasText.value = text }
     fun dismissMessage() { _message.value = null }
 
@@ -169,7 +228,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         val r = _request.value.copy(ideas = _ideasText.value.lines().map { it.trim() }.filter { it.isNotEmpty() })
         val errs = r.validate()
         if (errs.isNotEmpty()) { _message.value = errs.joinToString("\n"); return }
-        if (store.selected() == null) { _message.value = "Instala primero el modelo de IA local (botón «Modelo de IA»)."; return }
+        scriptProviderProblem(r.scriptProvider)?.let { _message.value = it; return }
         engineProblem(r.voice.engine)?.let { _message.value = it; return }
         archiveBatch()
         val id = SimpleDateFormat("MMdd-HHmmss", Locale.US).format(Date())
@@ -242,6 +301,30 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         nb.save(batchFile)
         _lastBatch.value = nb
         ExportService.startFactory(ctx, batchFile)
+    }
+
+    /** Aprueba manualmente un guion en revisión (datos sin respaldo) y lo pone en la cola de render. */
+    fun approveReviewed(index: Int) {
+        if (running()) return
+        val b = FactoryBatch.load(batchFile) ?: return
+        val it = b.items.getOrNull(index)?.takeIf { it.status == BatchItem.REVIEW } ?: return
+        it.status = BatchItem.SCRIPTED
+        it.notes = it.notes + "Aprobado manualmente con ${it.claims.size} afirmaciones sin respaldo: ${it.claims.joinToString(" | ")}"
+        it.error = null; it.failedStage = null
+        b.finished = false
+        b.save(batchFile); _lastBatch.value = b
+        ExportService.startFactory(ctx, batchFile)
+    }
+
+    /** Descarta un guion en revisión (no se exporta). */
+    fun discardReviewed(index: Int) {
+        if (running()) return
+        val b = FactoryBatch.load(batchFile) ?: return
+        val it = b.items.getOrNull(index)?.takeIf { it.status == BatchItem.REVIEW } ?: return
+        it.status = BatchItem.ERROR
+        it.failedStage = "Verificación de datos"
+        it.error = "Descartado por el usuario: afirmaciones sin respaldo."
+        b.save(batchFile); _lastBatch.value = b
     }
 
     fun retryFailed() {
@@ -350,73 +433,126 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Ejecuta [block] con el proveedor de guion elegido (carga y descarga la IA local si es Qwen). */
+    private suspend fun <T> withProvider(id: String, block: suspend (com.viralstudio.ai.generator.ScriptProvider, MemoryPeak?) -> T): T {
+        val lib = com.viralstudio.ai.factory.ScriptEngines.library(ctx)
+        if (id == com.viralstudio.ai.generator.ScriptProvider.GEMINI) return block(com.viralstudio.ai.factory.ScriptEngines.gemini(ctx), null)
+        val m = store.selected() ?: error("Instala primero el modelo de IA local (botón «Modelo de IA»).")
+        val mem = MemoryPeak(ctx)
+        try {
+            return LocalLlm.load(m.file, File(ctx.cacheDir, "llm").apply { mkdirs() }, threads = store.threads(), conditions = { DeviceState.snapshot(ctx) }).use { llm ->
+                block(com.viralstudio.ai.generator.QwenLocalScriptProvider(llm, lib), mem)
+            }
+        } finally { mem.close() }
+    }
+
+    private fun summaryOf(audit: com.viralstudio.ai.generator.ScriptAudit, mem: MemoryPeak?, wallMs: Long): String {
+        val calls = audit.calls
+        return "${calls.size} llamadas · ${calls.sumOf { it.stats?.prefillTokens ?: 0 }} tokens de entrada · ${calls.sumOf { it.stats?.decodeTokens ?: 0 }} generados · " +
+            "%.0f s de modelo · %.0f s en total".format(calls.sumOf { it.stats?.seconds ?: 0.0 }, wallMs / 1000.0) +
+            (calls.mapNotNull { it.stats?.decodeTokensPerSecond }.takeIf { it.isNotEmpty() }?.let { " · %.1f tok/s".format(it.average()) } ?: "") +
+            " · memoria: " + (mem?.summary() ?: "en línea (sin modelo local)")
+    }
+
     /**
-     * Diagnóstico: genera SOLO el guion con la IA local (sin voz ni render) para la idea y el
-     * tipo elegidos, y muestra el guion, las escenas compiladas y la auditoría completa.
+     * Diagnóstico: genera SOLO el guion (sin voz ni render) con el guionista elegido (IA local o
+     * Gemini) y muestra el guion, la clasificación de datos, el humor, la dirección y la auditoría.
      */
     fun testScript() {
-        val m = store.selected() ?: run { _message.value = "Instala primero el modelo de IA local (botón «Modelo de IA»)."; return }
-        if (_scriptBusy.value != null || _modelBusy.value != null || running()) { _message.value = "Espera a que termine la tarea en curso."; return }
         val r = _request.value
+        scriptProviderProblem(r.scriptProvider)?.let { _message.value = it; return }
+        if (_scriptBusy.value != null || _modelBusy.value != null || running()) { _message.value = "Espera a que termine la tarea en curso."; return }
         val written = _ideasText.value.lines().map { it.trim() }.firstOrNull { it.isNotBlank() }
         viewModelScope.launch(Dispatchers.Default) {
-            _scriptBusy.value = "Cargando la IA local…"
+            _scriptBusy.value = if (r.scriptProvider == com.viralstudio.ai.generator.ScriptProvider.GEMINI) "Conectando con Gemini…" else "Cargando la IA local…"
             val awake = awake("prueba-guion")
-            val mem = MemoryPeak(ctx)
             try {
-                LocalLlm.load(m.file, File(ctx.cacheDir, "llm").apply { mkdirs() }, threads = store.threads(), conditions = { DeviceState.snapshot(ctx) }).use { llm ->
+                withProvider(r.scriptProvider) { provider, mem ->
+                    val llm = provider.model
                     val knowledge = MedicalKnowledge.parse(ctx.assets.open("knowledge/medico.json").bufferedReader().use { it.readText() })
                     val idea = written ?: if (r.kind == "medico") knowledge.temas[r.seed.mod(knowledge.temas.size)].titulo else {
                         _scriptBusy.value = "La IA propone una idea…"
                         ScriptGenerator.ideas(llm, r.genre, 1, r.seed).firstOrNull() ?: error("La IA no propuso ninguna idea; escribe una.")
                     }
-                    _scriptBusy.value = "Escribiendo el guion por etapas: $idea"
+                    _scriptBusy.value = "Escribiendo el guion (${provider.label}): $idea"
                     val id = "prueba-" + SimpleDateFormat("MMdd-HHmmss", Locale.US).format(Date())
+                    val t0 = SystemClock.elapsedRealtime()
                     if (r.kind != "medico") {
-                        val opt = com.viralstudio.ai.narrative.script.NarrativeCompiler.Options(id = id, idea = idea, targetSeconds = r.seconds, voice = r.voice, seed = r.seed, generator = llm.label)
+                        val opt = com.viralstudio.ai.narrative.script.NarrativeCompiler.Options(id = id, idea = idea, targetSeconds = r.seconds, voice = r.voice, seed = r.seed, generator = provider.label)
                         val audit = com.viralstudio.ai.generator.ScriptAudit("narrativo 2D/2.5D", idea)
-                        val st = com.viralstudio.ai.generator.StagedScript.writeStory(llm, audit, idea, r.genre, r.seconds, emptyList(), r.seed)
-                        mem.close()
-                        val calls = audit.calls
-                        val summary = "${calls.size} llamadas · ${calls.sumOf { it.stats?.prefillTokens ?: 0 }} tokens de entrada · ${calls.sumOf { it.stats?.decodeTokens ?: 0 }} generados · " +
-                            "%.0f s".format(calls.sumOf { it.stats?.seconds ?: 0.0 }) + " · memoria: ${mem.summary()}"
+                        audit.provider = provider.label
+                        val st = provider.story(audit, idea, r.genre, r.seconds, emptyList(), r.seed, emptyList(), emptyList(), emptyList())
+                        if (st != null) {
+                            _scriptBusy.value = "Eligiendo recursos y dirección visual…"
+                            com.viralstudio.ai.generator.StagedScript.compileStory(if (st.directions != null) null else llm, audit, idea, st, r.seconds, opt, r.seed, st.directions)
+                        }
+                        mem?.close()
+                        val wall = SystemClock.elapsedRealtime() - t0
+                        val summary = summaryOf(audit, mem, wall)
                         if (st == null) {
                             audit.result = "ERROR: el modelo no produjo ninguna escena utilizable"
-                            _scriptPreview.value = ScriptPreview(false, idea, summary, emptyList(), emptyList(), listOf("El modelo no produjo ninguna escena utilizable."), audit.text(), null)
+                            _scriptPreview.value = ScriptPreview(false, idea, summary, emptyList(), emptyList(), listOf("El modelo no produjo ninguna escena utilizable."), audit.text(), null,
+                                provider = provider.label)
                         } else {
-                            _scriptBusy.value = "Eligiendo recursos y dirección visual…"
-                            com.viralstudio.ai.generator.StagedScript.compileStory(llm, audit, idea, st, r.seconds, opt, r.seed)
                             val proj = File(dir, "projects").apply { mkdirs() }.let { File(it, "$id.json") }
-                            storyState = StoryState(idea, st, audit, opt, r.seconds, r.seed, proj, summary)
+                            storyState = StoryState(idea, st, audit, opt, r.seconds, r.seed, proj, summary, provider.id, wall, mem?.summary())
                             refreshStory(compile = true)
                         }
-                        return@use
+                        return@withProvider
                     }
-                    val o = if (r.kind == "medico") ScriptGenerator.medical(llm, idea, knowledge, com.viralstudio.ai.render.ProjectAssets(ctx).library, r.seconds, id, r.seed)
-                    else ScriptGenerator.narrative(llm, idea, r.genre, r.seconds, id, r.voice, r.seed)
-                    mem.close()
-                    o.audit.parser += "Memoria durante la IA: ${mem.summary()}"
-                    o.audit.parser += "CPU: ${DeviceState.cpu()} · hilos pedidos al motor: ${llm.threads ?: "los del motor"}"
+                    val o = ScriptGenerator.medical(llm, idea, knowledge, com.viralstudio.ai.render.ProjectAssets(ctx).library, r.seconds, id, r.seed,
+                        skills = com.viralstudio.ai.factory.ScriptEngines.library(ctx))
+                    mem?.close()
+                    o.audit.parser += "Memoria durante la IA: ${mem?.summary() ?: "en línea"}"
                     val proj = File(dir, "projects").apply { mkdirs() }.let { File(it, "$id.json") }
-                    val title = when (o) {
-                        is ScriptGenerator.Narrative -> o.project?.let { proj.writeText(NarrativeCatalog.encode(it)); it.title }
-                        is ScriptGenerator.Medical -> o.project?.let { proj.writeText(ProjectJson.encodeToString(VideoProject.serializer(), it)); it.title }
-                    }
+                    val title = o.project?.let { proj.writeText(ProjectJson.encodeToString(VideoProject.serializer(), it as VideoProject)); it.title }
                     val audit = o.audit.text()
                     File(dir, "audit").mkdirs(); File(dir, "audit/prueba-guion.txt").writeText(audit)
-                    val calls = o.audit.calls
-                    val summary = "${calls.size} llamadas · ${calls.sumOf { it.stats?.prefillTokens ?: 0 }} tokens de entrada · ${calls.sumOf { it.stats?.decodeTokens ?: 0 }} generados · " +
-                        "%.0f s".format(calls.sumOf { it.stats?.seconds ?: 0.0 }) +
-                        (calls.mapNotNull { it.stats?.decodeTokensPerSecond }.takeIf { it.isNotEmpty() }?.let { " · %.1f tok/s".format(it.average()) } ?: "") +
-                        " · memoria: ${mem.summary()}"
-                    _scriptPreview.value = ScriptPreview(title != null, title ?: idea, summary, scenesOf(o.script), o.warnings, o.errors, audit, proj.takeIf { it.isFile }?.absolutePath)
+                    val c = o.audit.claims
+                    _scriptPreview.value = ScriptPreview(title != null, title ?: idea, summaryOf(o.audit, mem, SystemClock.elapsedRealtime() - t0), scenesOf(o.script), o.warnings, o.errors,
+                        audit, proj.takeIf { it.isFile }?.absolutePath, provider = provider.label, skill = o.audit.skill.toList(),
+                        claims = c?.lines().orEmpty(), claimsSummary = c?.summary().orEmpty(), blocked = c?.blocked == true)
                 }
             } catch (e: Throwable) {
                 _scriptPreview.value = ScriptPreview(false, "Error", "", emptyList(), emptyList(), listOf(e.message ?: e.javaClass.simpleName), "La prueba falló: ${e.message ?: e}", null)
             } finally {
-                mem.close()
                 if (awake.isHeld) awake.release()
                 System.gc()
+                _scriptBusy.value = null
+            }
+        }
+    }
+
+    /**
+     * Escribe la MISMA idea con el otro guionista (Qwen ↔ Gemini) y muestra la comparación con
+     * métricas medidas y los dos guiones. No elige ganador.
+     */
+    fun compareProviders() {
+        val s = storyState ?: return
+        val other = if (s.providerId == com.viralstudio.ai.generator.ScriptProvider.GEMINI) com.viralstudio.ai.generator.ScriptProvider.QWEN else com.viralstudio.ai.generator.ScriptProvider.GEMINI
+        scriptProviderProblem(other)?.let { _message.value = "Para comparar: $it"; return }
+        if (_scriptBusy.value != null || running()) { _message.value = "Espera a que termine la tarea en curso."; return }
+        viewModelScope.launch(Dispatchers.Default) {
+            val awake = awake("comparar")
+            try {
+                _scriptBusy.value = "Escribiendo la misma idea con el otro guionista…"
+                withProvider(other) { provider, mem ->
+                    val audit = com.viralstudio.ai.generator.ScriptAudit("narrativo 2D/2.5D", s.idea)
+                    audit.provider = provider.label
+                    val t0 = SystemClock.elapsedRealtime()
+                    val st = provider.story(audit, s.idea, _request.value.genre, s.seconds, emptyList(), s.seed, emptyList(), emptyList(), emptyList())
+                    mem?.close()
+                    val wall = SystemClock.elapsedRealtime() - t0
+                    val a = com.viralstudio.ai.generator.ProviderComparison.Side(s.audit.provider, s.story, s.audit, s.wallMs, s.memory)
+                    val b = com.viralstudio.ai.generator.ProviderComparison.Side(provider.label, st, audit, wall, mem?.summary())
+                    val text = com.viralstudio.ai.generator.ProviderComparison.text(s.idea, a, b) + "\n\n" + audit.text()
+                    File(dir, "audit").mkdirs(); File(dir, "audit/comparacion-guionistas.txt").writeText(text)
+                    _scriptPreview.value = _scriptPreview.value?.copy(providerComparison = text)
+                }
+            } catch (e: Throwable) {
+                _message.value = "No se pudo comparar: ${e.message ?: e}"
+            } finally {
+                if (awake.isHeld) awake.release()
                 _scriptBusy.value = null
             }
         }
@@ -458,7 +594,18 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         val ok = s.path.isFile && (r?.ok ?: true)
         _scriptPreview.value = ScriptPreview(ok, (r?.project?.title ?: prev?.title ?: s.idea), s.summary, scenesOf(script), r?.warnings ?: prev?.warnings.orEmpty(),
             r?.errors ?: prev?.errors.orEmpty(), s.audit.text(), s.path.takeIf { it.isFile }?.absolutePath, prev?.importedSeconds,
-            details, s.audit.plan.toList(), qc.issues.filter { it.line < 0 }.map { it.message }, voiceInfo, compare ?: prev?.compare, voiceReport ?: prev?.voiceReport)
+            details, s.audit.plan.toList(), qc.issues.filter { it.line < 0 }.map { it.message }, voiceInfo, compare ?: prev?.compare, voiceReport ?: prev?.voiceReport,
+            provider = s.audit.provider, skill = s.audit.skill.toList(), claims = st.claims?.lines().orEmpty(), claimsSummary = st.claims?.summary().orEmpty(),
+            blocked = st.claims?.blocked == true, humor = st.humor?.lines().orEmpty(), providerComparison = prev?.providerComparison)
+    }
+
+    /** Vuelve a clasificar y verificar SÓLO la línea cambiada (las demás conservan su revisión). */
+    private fun recheckClaim(st: com.viralstudio.ai.generator.StagedScript.Story, lines: List<String>, index: Int): com.viralstudio.ai.narrative.story.ClaimReport? {
+        val old = st.claims ?: return null
+        if (lines[index] == st.lines[index]) return old
+        val lib = com.viralstudio.ai.factory.ScriptEngines.library(ctx)
+        val fresh = com.viralstudio.ai.narrative.story.ClaimGuard.check(listOf(lines[index]), st.plan.genre, lib.facts).claims[0].copy(line = index)
+        return com.viralstudio.ai.narrative.story.ClaimReport(old.claims.map { if (it.line == index) fresh else it })
     }
 
     /** Edita a mano el texto y/o la interpretación de una escena (sin IA). */
@@ -471,7 +618,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
             else com.viralstudio.ai.narrative.story.VoiceDirector.cues(lines, s.story.plan.roles, s.story.plan.genre, s.story.plan.hook).let { fresh ->
                 s.story.cues.toMutableList().also { it[index] = cue?.copy(emphasis = fresh[index].emphasis) ?: fresh[index] } }
         if (text != s.story.lines[index]) s.audit.directions = s.audit.directions - (index + 1) // la dirección visual se deduce del texto nuevo
-        s.story = s.story.copy(lines = lines, cues = cues)
+        s.story = s.story.copy(lines = lines, cues = cues, claims = recheckClaim(s.story, lines, index))
         s.audit.quality += "Escena ${index + 1} editada a mano."
         viewModelScope.launch(Dispatchers.Default) { refreshStory(compile = true) }
     }
@@ -479,13 +626,14 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
     /** Pide a la IA local una versión nueva SÓLO de esta escena, con el resto del guion como contexto. */
     fun regenerateScene(index: Int) {
         val s = storyState ?: return
-        val m = store.selected() ?: run { _message.value = "Instala primero el modelo de IA local."; return }
+        scriptProviderProblem(s.providerId)?.let { _message.value = it; return }
         if (_scriptBusy.value != null || running()) { _message.value = "Espera a que termine la tarea en curso."; return }
         viewModelScope.launch(Dispatchers.Default) {
             _scriptBusy.value = "Reescribiendo la escena ${index + 1}…"
             val awake = awake("escena")
             try {
-                LocalLlm.load(m.file, File(ctx.cacheDir, "llm").apply { mkdirs() }, threads = store.threads(), conditions = { DeviceState.snapshot(ctx) }).use { llm ->
+                withProvider(s.providerId) { provider, _ ->
+                    val llm = provider.model
                     val st = s.story
                     val report = com.viralstudio.ai.narrative.story.QcReport(listOf(com.viralstudio.ai.narrative.story.QcIssue(index, "regenerar",
                         "escríbela de nuevo con otro hecho concreto que siga la historia; no repitas ninguna otra línea")))
@@ -497,7 +645,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
                     else {
                         s.audit.directions = s.audit.directions - (index + 1)
                         val cues = com.viralstudio.ai.narrative.story.VoiceDirector.cues(out, st.plan.roles, st.plan.genre, st.plan.hook)
-                        s.story = st.copy(lines = out, cues = st.cues.toMutableList().also { it[index] = cues[index] })
+                        s.story = st.copy(lines = out, cues = st.cues.toMutableList().also { it[index] = cues[index] }, claims = recheckClaim(st, out, index))
                         refreshStory(compile = true)
                     }
                 }
@@ -529,9 +677,9 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
     fun stopPlayback() { player?.release(); player = null }
 
     /** Sintetiza [narrations] con el motor elegido y devuelve un WAV sólo de voz, con las pausas reales. */
-    private suspend fun voiceOnly(narrations: List<String>, cues: List<com.viralstudio.ai.narrative.VoiceCueSpec?>, genre: String, projectId: String, out: File): String {
-        val r = _request.value
-        val res = com.viralstudio.ai.voice.Narrator(ctx).narrate(narrations, "narrativo", genre, r.voice, projectId,
+    private suspend fun voiceOnly(narrations: List<String>, cues: List<com.viralstudio.ai.narrative.VoiceCueSpec?>, genre: String, projectId: String, out: File,
+                                  voice: com.viralstudio.ai.narrative.VoiceSpec = _request.value.voice): String {
+        val res = com.viralstudio.ai.voice.Narrator(ctx).narrate(narrations, "narrativo", genre, voice, projectId,
             File(ctx.cacheDir, "tts-preview").apply { mkdirs() }, { _scriptBusy.value = it }, cues)
         val timings = com.viralstudio.ai.audio.NarrativeAudio.timings(narrations, narrations.map { null }, 30, res.spoken)
         val starts = timings.runningFold(0f) { a, t -> a + t.duration }
@@ -581,6 +729,40 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Comparar voces: la MISMA escena con la voz actual (A) y con otra voz del mismo motor (B).
+     * Las narraciones quedan en la caché: repetir la comparación no vuelve a llamar al servicio.
+     */
+    fun compareVoice(index: Int, otherVoice: String) {
+        val s = storyState ?: return
+        val r = _request.value
+        engineProblem(r.voice.engine)?.let { _message.value = it; return }
+        if (_scriptBusy.value != null || running()) { _message.value = "Espera a que termine la tarea en curso."; return }
+        val text = s.story.lines[index]
+        val cue = s.story.cues.getOrNull(index)
+        viewModelScope.launch(Dispatchers.Default) {
+            try {
+                val a = File(ctx.cacheDir, "voz-a.wav"); val b = File(ctx.cacheDir, "voz-b.wav")
+                voiceOnly(listOf(text), listOf(cue), s.story.plan.genre, s.opt.id, a)
+                val report = voiceOnly(listOf(text), listOf(cue), s.story.plan.genre, s.opt.id, b, r.voice.copy(name = otherVoice))
+                val cmp = Compare(index, a.absolutePath, "A: ${r.voice.name ?: "voz elegida"}", b.absolutePath, "B: $otherVoice")
+                refreshStory(compile = false, compare = cmp, voiceReport = report)
+                withContext(Dispatchers.Main) { play(listOf(a, b)) }
+            } catch (e: Throwable) {
+                _message.value = "No se pudo comparar: ${e.message ?: e}"
+            } finally { _scriptBusy.value = null }
+        }
+    }
+
+    private val _engineVoices = MutableStateFlow<List<com.viralstudio.ai.voice.VoiceOption>>(emptyList())
+    /** Voces del motor elegido (para comparar voces con el mismo guion). */
+    val engineVoices: StateFlow<List<com.viralstudio.ai.voice.VoiceOption>> = _engineVoices.asStateFlow()
+    fun loadEngineVoices() {
+        viewModelScope.launch(Dispatchers.IO) {
+            _engineVoices.value = runCatching { voiceRegistry.get(_request.value.voice.engine).voices() }.getOrDefault(emptyList())
+        }
+    }
+
     fun playFile(path: String) = play(listOf(File(path)))
 
     fun dismissPreview() { _scriptPreview.value = null; storyState = null; stopPlayback() }
@@ -591,20 +773,24 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Renderiza el guion revisado en «Probar solo el guion» (no se vuelve a llamar a la IA). */
-    fun renderPreview() {
+    fun renderPreview(confirmUnsupported: Boolean = false) {
         val p = _scriptPreview.value ?: return
         val path = p.projectPath ?: return
         if (running()) { _message.value = "Ya hay una generación en curso."; return }
+        // Un aviso no basta: con datos sin respaldo hace falta tu aprobación explícita.
+        if (p.blocked && !confirmUnsupported) { _message.value = "El guion tiene afirmaciones sin respaldo verificado. Corrígelas (editar o regenerar la escena) o apruébalo explícitamente bajo tu responsabilidad."; return }
         val r0 = _request.value
         val r = if (p.importedSeconds != null) r0.copy(voice = r0.voice.copy(engine = "importado")) else r0
         if (p.importedSeconds == null) engineProblem(r.voice.engine)?.let { _message.value = it; return }
         archiveBatch()
         val id = SimpleDateFormat("MMdd-HHmmss", Locale.US).format(Date())
         val b = FactoryBatch.create(id, System.currentTimeMillis(), r.copy(autoIdeas = false, ideas = listOf(p.title), count = 1))
-        b.ideasSource = "guion de «Probar solo el guion» (IA local)"
+        b.ideasSource = "guion de «Probar solo el guion» (${p.provider})"
         b.items[0].apply {
             title = p.title; projectPath = path; status = BatchItem.SCRIPTED
             auditPath = File(dir, "audit/prueba-guion.txt").takeIf { it.isFile }?.absolutePath
+            provider = p.provider
+            if (p.blocked) notes = notes + "Aprobado manualmente con afirmaciones sin respaldo: ${p.claimsSummary}"
         }
         b.save(batchFile)
         _lastBatch.value = b

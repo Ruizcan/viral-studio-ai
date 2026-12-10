@@ -47,11 +47,24 @@ class ScriptAudit(val kind: String, val idea: String) {
     val visual = ArrayList<String>()
     /** Dirección C+D recibida (para recompilar al editar una escena sin volver a llamar al modelo). */
     var directions: Map<Int, Map<String, String>> = emptyMap()
+    /** Proveedor de guion y skill narrativa usados. */
+    var provider: String = ""
+    val skill = ArrayList<String>()
+    /** Clasificación y respaldo de cada afirmación (null = no se revisó). */
+    var claims: com.viralstudio.ai.narrative.story.ClaimReport? = null
+    val claimLog = ArrayList<String>()
+    /** Remates alternativos evaluados (humor). */
+    var humor: com.viralstudio.ai.narrative.story.HumorReport? = null
 
     fun text(full: Boolean = true): String = buildString {
         appendLine("=== Auditoría del guion ($kind) ===")
         appendLine("Idea: $idea")
         appendLine("Resultado: $result")
+        if (provider.isNotBlank()) appendLine("Proveedor del guion: $provider")
+        if (skill.isNotEmpty()) { appendLine(); appendLine("Skill narrativa:"); skill.forEach { appendLine("- $it") } }
+        claims?.let { c -> appendLine(); appendLine("Afirmaciones: ${c.summary()}"); c.lines().forEach { appendLine("- $it") } }
+        if (claimLog.isNotEmpty()) { appendLine("Correcciones de datos:"); claimLog.forEach { appendLine("- $it") } }
+        humor?.let { h -> appendLine(); appendLine("Humor (remates evaluados):"); h.lines().forEach { appendLine("- $it") } }
         if (plan.isNotEmpty()) { appendLine(); appendLine("Plan narrativo:"); plan.forEach { appendLine("- $it") } }
         calls.forEachIndexed { i, c ->
             appendLine()

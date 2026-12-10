@@ -1,0 +1,979 @@
+{
+ "version": 1,
+ "nota": "Hechos verificados con su fuente. Sólo conocimiento bien establecido; se usan para respaldar afirmaciones de los guiones.",
+ "hechos": [
+  {
+   "id": "sueno-01",
+   "tema": "sueño",
+   "claves": [
+    "sueño",
+    "dormir",
+    "memoria",
+    "recuerdos",
+    "cerebro"
+   ],
+   "texto": "Mientras dormimos, el cerebro consolida recuerdos: refuerza parte de lo aprendido durante el día.",
+   "fuente": "NINDS (NIH): Brain Basics, Understanding Sleep"
+  },
+  {
+   "id": "sueno-02",
+   "tema": "sueño",
+   "claves": [
+    "sueño",
+    "dormir",
+    "horas",
+    "adulto",
+    "noche"
+   ],
+   "texto": "Los adultos necesitan, en general, siete horas o más de sueño por noche.",
+   "fuente": "CDC / American Academy of Sleep Medicine"
+  },
+  {
+   "id": "sueno-03",
+   "tema": "sueño",
+   "claves": [
+    "sueño",
+    "dormir",
+    "privación",
+    "insomnio",
+    "atención",
+    "reacción",
+    "cansancio"
+   ],
+   "texto": "Dormir poco empeora la atención, la memoria y el tiempo de reacción.",
+   "fuente": "NINDS (NIH): Brain Basics, Understanding Sleep"
+  },
+  {
+   "id": "sueno-04",
+   "tema": "sueño",
+   "claves": [
+    "melatonina",
+    "oscuridad",
+    "noche",
+    "luz",
+    "sueño"
+   ],
+   "texto": "La melatonina, una hormona que favorece el sueño, aumenta cuando oscurece.",
+   "fuente": "MedlinePlus: Melatonin"
+  },
+  {
+   "id": "sueno-05",
+   "tema": "sueño",
+   "claves": [
+    "sueños",
+    "rem",
+    "ojos",
+    "soñar"
+   ],
+   "texto": "Los sueños más vívidos suelen ocurrir en la fase REM, cuando los ojos se mueven rápido bajo los párpados.",
+   "fuente": "NINDS (NIH): Brain Basics, Understanding Sleep"
+  },
+  {
+   "id": "estornudo-01",
+   "tema": "estornudo",
+   "claves": [
+    "estornudo",
+    "estornudar",
+    "nariz",
+    "reflejo",
+    "irritante"
+   ],
+   "texto": "El estornudo es un reflejo que expulsa aire con fuerza por la nariz y la boca para sacar lo que irrita la nariz.",
+   "fuente": "MedlinePlus: Sneezing"
+  },
+  {
+   "id": "estornudo-02",
+   "tema": "estornudo",
+   "claves": [
+    "estornudo",
+    "estornudar",
+    "luz",
+    "sol",
+    "reflejo",
+    "fótico"
+   ],
+   "texto": "Algunas personas estornudan al mirar una luz brillante: es el reflejo fótico del estornudo, que se hereda.",
+   "fuente": "MedlinePlus Genetics: Photic sneeze reflex"
+  },
+  {
+   "id": "estornudo-03",
+   "tema": "estornudo",
+   "claves": [
+    "estornudo",
+    "alergia",
+    "polen",
+    "fiebre",
+    "heno"
+   ],
+   "texto": "En la alergia al polen, el cuerpo reacciona a algo inofensivo como si fuera dañino, y eso provoca estornudos.",
+   "fuente": "MedlinePlus: Allergic rhinitis"
+  },
+  {
+   "id": "bostezo-01",
+   "tema": "bostezo",
+   "claves": [
+    "bostezo",
+    "bostezar",
+    "contagioso"
+   ],
+   "texto": "Ver bostezar a otra persona aumenta las ganas de bostezar: el bostezo es contagioso.",
+   "fuente": "Provine RR. Yawning. American Scientist, 2005"
+  },
+  {
+   "id": "hipo-01",
+   "tema": "hipo",
+   "claves": [
+    "hipo",
+    "diafragma",
+    "cuerdas",
+    "vocales"
+   ],
+   "texto": "El hipo es una contracción involuntaria del diafragma seguida del cierre brusco de las cuerdas vocales, que produce el sonido.",
+   "fuente": "MedlinePlus: Hiccups"
+  },
+  {
+   "id": "corazon-01",
+   "tema": "corazón",
+   "claves": [
+    "corazón",
+    "latido",
+    "latir",
+    "pulso",
+    "minuto"
+   ],
+   "texto": "En reposo, el corazón de un adulto suele latir entre 60 y 100 veces por minuto.",
+   "fuente": "American Heart Association"
+  },
+  {
+   "id": "corazon-02",
+   "tema": "corazón",
+   "claves": [
+    "corazón",
+    "cavidades",
+    "aurículas",
+    "ventrículos"
+   ],
+   "texto": "El corazón tiene cuatro cavidades: dos aurículas y dos ventrículos.",
+   "fuente": "NHLBI (NIH): How the Heart Works"
+  },
+  {
+   "id": "sangre-01",
+   "tema": "sangre",
+   "claves": [
+    "sangre",
+    "glóbulos",
+    "rojos",
+    "oxígeno",
+    "hemoglobina",
+    "hierro"
+   ],
+   "texto": "Los glóbulos rojos llevan el oxígeno gracias a la hemoglobina, una proteína que contiene hierro.",
+   "fuente": "NHLBI (NIH)"
+  },
+  {
+   "id": "sangre-02",
+   "tema": "sangre",
+   "claves": [
+    "glóbulos",
+    "rojos",
+    "vida",
+    "días"
+   ],
+   "texto": "Un glóbulo rojo vive unos 120 días.",
+   "fuente": "NHLBI (NIH) / MedlinePlus"
+  },
+  {
+   "id": "sangre-03",
+   "tema": "sangre",
+   "claves": [
+    "plaquetas",
+    "coágulo",
+    "herida",
+    "sangrado"
+   ],
+   "texto": "Cuando te cortas, las plaquetas se pegan a la herida y ayudan a formar un coágulo que frena el sangrado.",
+   "fuente": "NHLBI (NIH): Platelets / StatPearls Wound Healing"
+  },
+  {
+   "id": "huesos-01",
+   "tema": "huesos",
+   "claves": [
+    "huesos",
+    "esqueleto",
+    "adulto"
+   ],
+   "texto": "El esqueleto de un adulto tiene 206 huesos.",
+   "fuente": "MedlinePlus / Encyclopaedia Britannica"
+  },
+  {
+   "id": "huesos-02",
+   "tema": "huesos",
+   "claves": [
+    "bebé",
+    "huesos",
+    "fusionan",
+    "crecer"
+   ],
+   "texto": "Un bebé nace con más huesos que un adulto: varios se van fusionando al crecer.",
+   "fuente": "Nemours KidsHealth / Britannica"
+  },
+  {
+   "id": "huesos-03",
+   "tema": "huesos",
+   "claves": [
+    "estribo",
+    "oído",
+    "hueso",
+    "pequeño"
+   ],
+   "texto": "El hueso más pequeño del cuerpo es el estribo, en el oído medio.",
+   "fuente": "Encyclopaedia Britannica"
+  },
+  {
+   "id": "piel-01",
+   "tema": "piel",
+   "claves": [
+    "piel",
+    "órgano",
+    "grande"
+   ],
+   "texto": "La piel es el órgano más grande del cuerpo humano.",
+   "fuente": "MedlinePlus"
+  },
+  {
+   "id": "piel-02",
+   "tema": "piel",
+   "claves": [
+    "dedos",
+    "arrugan",
+    "agua",
+    "arrugados",
+    "nervios",
+    "vasos"
+   ],
+   "texto": "Los dedos se arrugan en el agua porque el sistema nervioso estrecha los vasos de las yemas; si los nervios del dedo están dañados, no se arrugan.",
+   "fuente": "Wilder-Smith & Chow, Clin Auton Res 2003"
+  },
+  {
+   "id": "piel-03",
+   "tema": "piel",
+   "claves": [
+    "piel",
+    "gallina",
+    "vellos",
+    "frío",
+    "músculos"
+   ],
+   "texto": "La piel de gallina aparece porque unos músculos diminutos levantan los vellos.",
+   "fuente": "Encyclopaedia Britannica: goose bumps"
+  },
+  {
+   "id": "cerebro-01",
+   "tema": "cerebro",
+   "claves": [
+    "cerebro",
+    "energía",
+    "consumo",
+    "peso"
+   ],
+   "texto": "El cerebro pesa cerca del 2 % del cuerpo, pero gasta alrededor del 20 % de su energía en reposo.",
+   "fuente": "Raichle & Gusnard, PNAS 2002"
+  },
+  {
+   "id": "cerebro-02",
+   "tema": "cerebro",
+   "claves": [
+    "cerebro",
+    "dolor",
+    "operación",
+    "despierto"
+   ],
+   "texto": "El tejido del cerebro no tiene receptores de dolor; por eso algunas operaciones se hacen con el paciente despierto.",
+   "fuente": "StatPearls: Awake Craniotomy"
+  },
+  {
+   "id": "ojo-01",
+   "tema": "ojos",
+   "claves": [
+    "ojo",
+    "punto",
+    "ciego",
+    "retina",
+    "nervio",
+    "óptico"
+   ],
+   "texto": "Cada ojo tiene un punto ciego donde el nervio óptico sale de la retina, y el cerebro rellena ese hueco.",
+   "fuente": "American Academy of Ophthalmology"
+  },
+  {
+   "id": "ojo-02",
+   "tema": "ojos",
+   "claves": [
+    "pupila",
+    "oscuridad",
+    "luz",
+    "ojo"
+   ],
+   "texto": "La pupila se agranda en la oscuridad para dejar entrar más luz.",
+   "fuente": "American Academy of Ophthalmology"
+  },
+  {
+   "id": "cafeina-01",
+   "tema": "cafeína",
+   "claves": [
+    "cafeína",
+    "café",
+    "adenosina",
+    "sueño",
+    "cansancio"
+   ],
+   "texto": "La cafeína bloquea los receptores de adenosina, una sustancia que se acumula en el cerebro y favorece la sensación de sueño.",
+   "fuente": "NIH / StatPearls: Caffeine"
+  },
+  {
+   "id": "azucar-01",
+   "tema": "azúcar",
+   "claves": [
+    "azúcar",
+    "azúcares",
+    "oms",
+    "dieta",
+    "dulce"
+   ],
+   "texto": "La OMS recomienda que los azúcares libres sean menos del 10 % de la energía diaria, e idealmente menos del 5 %.",
+   "fuente": "OMS, Guideline: Sugars intake, 2015"
+  },
+  {
+   "id": "agua-01",
+   "tema": "cuerpo",
+   "claves": [
+    "agua",
+    "cuerpo",
+    "porcentaje"
+   ],
+   "texto": "Alrededor del 60 % del cuerpo de un adulto es agua.",
+   "fuente": "USGS: The Water in You"
+  },
+  {
+   "id": "cielo-01",
+   "tema": "cielo",
+   "claves": [
+    "cielo",
+    "azul",
+    "luz",
+    "atmósfera",
+    "rayleigh"
+   ],
+   "texto": "El cielo es azul porque la atmósfera dispersa más la luz azul que la roja, en todas direcciones: es la dispersión de Rayleigh.",
+   "fuente": "NASA Space Place: Why is the sky blue?"
+  },
+  {
+   "id": "cielo-02",
+   "tema": "cielo",
+   "claves": [
+    "atardecer",
+    "rojo",
+    "naranja",
+    "sol",
+    "luz"
+   ],
+   "texto": "Los atardeceres se ven rojizos porque la luz cruza más atmósfera y gran parte del azul se dispersa antes de llegar a nosotros.",
+   "fuente": "NOAA SciJinks: Why is the sunset red?"
+  },
+  {
+   "id": "rayo-01",
+   "tema": "rayo",
+   "claves": [
+    "rayo",
+    "trueno",
+    "luz",
+    "sonido",
+    "tormenta"
+   ],
+   "texto": "Vemos el rayo antes de oír el trueno porque la luz viaja muchísimo más rápido que el sonido.",
+   "fuente": "NOAA National Weather Service"
+  },
+  {
+   "id": "rayo-02",
+   "tema": "rayo",
+   "claves": [
+    "sonido",
+    "kilómetro",
+    "segundos",
+    "trueno",
+    "distancia"
+   ],
+   "texto": "En el aire, el sonido recorre aproximadamente un kilómetro cada tres segundos.",
+   "fuente": "NOAA National Weather Service"
+  },
+  {
+   "id": "rayo-03",
+   "tema": "rayo",
+   "claves": [
+    "rayo",
+    "temperatura",
+    "calor",
+    "sol"
+   ],
+   "texto": "Un rayo puede calentar el aire a unos 27 000 °C, unas cinco veces la temperatura de la superficie del Sol.",
+   "fuente": "NOAA National Weather Service"
+  },
+  {
+   "id": "arcoiris-01",
+   "tema": "arcoíris",
+   "claves": [
+    "arcoíris",
+    "gotas",
+    "lluvia",
+    "luz",
+    "colores"
+   ],
+   "texto": "El arcoíris aparece cuando la luz del Sol se refracta y se refleja dentro de las gotas de lluvia, que separan sus colores.",
+   "fuente": "NOAA SciJinks: What causes a rainbow?"
+  },
+  {
+   "id": "arcoiris-02",
+   "tema": "arcoíris",
+   "claves": [
+    "arcoíris",
+    "sol",
+    "espalda"
+   ],
+   "texto": "Para ver un arcoíris, el Sol tiene que estar a tu espalda.",
+   "fuente": "NOAA SciJinks"
+  },
+  {
+   "id": "luna-01",
+   "tema": "luna",
+   "claves": [
+    "luna",
+    "aleja",
+    "centímetros",
+    "año",
+    "distancia"
+   ],
+   "texto": "La Luna se aleja de la Tierra unos 3,8 centímetros cada año.",
+   "fuente": "NASA"
+  },
+  {
+   "id": "luna-02",
+   "tema": "luna",
+   "claves": [
+    "luna",
+    "mareas",
+    "mar",
+    "gravedad",
+    "océano"
+   ],
+   "texto": "Las mareas se deben sobre todo a la gravedad de la Luna, y en menor medida a la del Sol.",
+   "fuente": "NOAA Ocean Service: Tides"
+  },
+  {
+   "id": "luna-03",
+   "tema": "luna",
+   "claves": [
+    "luna",
+    "cara",
+    "misma",
+    "gira"
+   ],
+   "texto": "Siempre vemos la misma cara de la Luna porque tarda lo mismo en girar sobre sí misma que en dar la vuelta a la Tierra.",
+   "fuente": "NASA Moon Facts"
+  },
+  {
+   "id": "luna-04",
+   "tema": "luna",
+   "claves": [
+    "luna",
+    "eje",
+    "inclinación",
+    "clima",
+    "estabiliza"
+   ],
+   "texto": "La Luna ayuda a estabilizar la inclinación del eje de la Tierra, lo que hace el clima más estable a largo plazo.",
+   "fuente": "NASA Science: Earth's Moon"
+  },
+  {
+   "id": "sol-01",
+   "tema": "sol",
+   "claves": [
+    "sol",
+    "luz",
+    "minutos",
+    "tarda",
+    "llegar"
+   ],
+   "texto": "La luz del Sol tarda unos 8 minutos y 20 segundos en llegar a la Tierra.",
+   "fuente": "NASA"
+  },
+  {
+   "id": "sol-02",
+   "tema": "sol",
+   "claves": [
+    "sol",
+    "masa",
+    "sistema",
+    "solar"
+   ],
+   "texto": "El Sol contiene más del 99 % de la masa del sistema solar.",
+   "fuente": "NASA Science: Sun Facts"
+  },
+  {
+   "id": "tierra-01",
+   "tema": "tierra",
+   "claves": [
+    "estaciones",
+    "inclinación",
+    "eje",
+    "invierno",
+    "verano"
+   ],
+   "texto": "Las estaciones se deben a la inclinación del eje de la Tierra, no a su distancia al Sol.",
+   "fuente": "NASA Space Place: What causes the seasons?"
+  },
+  {
+   "id": "tierra-02",
+   "tema": "tierra",
+   "claves": [
+    "tierra",
+    "gira",
+    "día",
+    "noche",
+    "horas"
+   ],
+   "texto": "La Tierra da una vuelta sobre su eje aproximadamente cada 24 horas, y eso produce el día y la noche.",
+   "fuente": "NASA"
+  },
+  {
+   "id": "espacio-01",
+   "tema": "espacio",
+   "claves": [
+    "espacio",
+    "sonido",
+    "vacío",
+    "aire"
+   ],
+   "texto": "En el espacio no hay aire, así que el sonido no se puede propagar.",
+   "fuente": "NASA"
+  },
+  {
+   "id": "espacio-02",
+   "tema": "espacio",
+   "claves": [
+    "estación",
+    "espacial",
+    "astronautas",
+    "amaneceres"
+   ],
+   "texto": "En la Estación Espacial Internacional los astronautas ven unos 16 amaneceres cada día.",
+   "fuente": "NASA"
+  },
+  {
+   "id": "luz-01",
+   "tema": "luz",
+   "claves": [
+    "luz",
+    "velocidad",
+    "kilómetros",
+    "segundo"
+   ],
+   "texto": "La luz viaja a casi 300 000 kilómetros por segundo en el vacío.",
+   "fuente": "NIST"
+  },
+  {
+   "id": "estrellas-01",
+   "tema": "estrellas",
+   "claves": [
+    "estrella",
+    "luz",
+    "años",
+    "pasado"
+   ],
+   "texto": "Cuando miras una estrella, ves luz que salió de ella hace años, a veces cientos o miles.",
+   "fuente": "NASA Space Place"
+  },
+  {
+   "id": "venus-01",
+   "tema": "planetas",
+   "claves": [
+    "venus",
+    "día",
+    "año"
+   ],
+   "texto": "En Venus, un día dura más que un año: gira sobre sí mismo más despacio de lo que tarda en rodear el Sol.",
+   "fuente": "NASA Science: Venus Facts"
+  },
+  {
+   "id": "marte-01",
+   "tema": "planetas",
+   "claves": [
+    "marte",
+    "rojo",
+    "óxido",
+    "hierro"
+   ],
+   "texto": "Marte es rojo por el óxido de hierro de su superficie.",
+   "fuente": "NASA Science: Mars Facts"
+  },
+  {
+   "id": "hielo-01",
+   "tema": "agua",
+   "claves": [
+    "hielo",
+    "flota",
+    "densidad",
+    "agua"
+   ],
+   "texto": "El hielo flota porque es menos denso que el agua líquida.",
+   "fuente": "USGS Water Science School"
+  },
+  {
+   "id": "agua-02",
+   "tema": "agua",
+   "claves": [
+    "agua",
+    "hierve",
+    "altura",
+    "montaña",
+    "presión"
+   ],
+   "texto": "En la montaña el agua hierve a menos de 100 °C porque la presión del aire es menor.",
+   "fuente": "USGS Water Science School"
+  },
+  {
+   "id": "pulpo-01",
+   "tema": "animales",
+   "claves": [
+    "pulpo",
+    "corazones",
+    "sangre",
+    "azul",
+    "cobre"
+   ],
+   "texto": "El pulpo tiene tres corazones y sangre azul, por una proteína con cobre llamada hemocianina.",
+   "fuente": "Smithsonian Ocean / NOAA"
+  },
+  {
+   "id": "pulpo-02",
+   "tema": "animales",
+   "claves": [
+    "pulpo",
+    "neuronas",
+    "brazos"
+   ],
+   "texto": "Gran parte de las neuronas de un pulpo está en sus brazos.",
+   "fuente": "Smithsonian Ocean"
+  },
+  {
+   "id": "miel-01",
+   "tema": "animales",
+   "claves": [
+    "miel",
+    "abejas",
+    "conserva",
+    "bacterias"
+   ],
+   "texto": "La miel bien cerrada puede conservarse muchísimo tiempo: tiene muy poca agua y es ácida, y eso frena a las bacterias.",
+   "fuente": "Smithsonian Magazine: The science behind honey's eternal shelf life"
+  },
+  {
+   "id": "abejas-01",
+   "tema": "animales",
+   "claves": [
+    "abejas",
+    "danza",
+    "flores",
+    "comunican"
+   ],
+   "texto": "Las abejas indican a la colmena dónde están las flores con una danza.",
+   "fuente": "Encyclopaedia Britannica: waggle dance"
+  },
+  {
+   "id": "gato-01",
+   "tema": "animales",
+   "claves": [
+    "gato",
+    "ronronea",
+    "ronroneo"
+   ],
+   "texto": "Los gatos ronronean cuando están tranquilos, pero a veces también cuando están estresados o heridos.",
+   "fuente": "Encyclopaedia Britannica: purring"
+  },
+  {
+   "id": "perro-01",
+   "tema": "animales",
+   "claves": [
+    "perro",
+    "olfato",
+    "nariz",
+    "olor"
+   ],
+   "texto": "El olfato de un perro es muchísimo más sensible que el humano: tiene cientos de millones de receptores olfativos.",
+   "fuente": "PBS NOVA / American Kennel Club"
+  },
+  {
+   "id": "delfin-01",
+   "tema": "animales",
+   "claves": [
+    "delfín",
+    "duermen",
+    "cerebro",
+    "mitad"
+   ],
+   "texto": "Los delfines duermen con la mitad del cerebro mientras la otra mitad sigue alerta.",
+   "fuente": "NOAA Fisheries / Rattenborg et al. 2000"
+  },
+  {
+   "id": "tiburon-01",
+   "tema": "animales",
+   "claves": [
+    "tiburón",
+    "árboles",
+    "antiguos",
+    "millones"
+   ],
+   "texto": "Los tiburones existen desde antes que los árboles: aparecieron hace más de 400 millones de años.",
+   "fuente": "Smithsonian Ocean / Natural History Museum"
+  },
+  {
+   "id": "ballena-01",
+   "tema": "animales",
+   "claves": [
+    "ballena",
+    "azul",
+    "grande",
+    "dinosaurios"
+   ],
+   "texto": "La ballena azul es el animal más grande que se conoce, incluidos los dinosaurios.",
+   "fuente": "NOAA Fisheries"
+  },
+  {
+   "id": "colibri-01",
+   "tema": "animales",
+   "claves": [
+    "colibrí",
+    "volar",
+    "atrás"
+   ],
+   "texto": "Los colibríes pueden volar hacia atrás.",
+   "fuente": "Smithsonian National Zoo"
+  },
+  {
+   "id": "plantas-01",
+   "tema": "plantas",
+   "claves": [
+    "plantas",
+    "fotosíntesis",
+    "oxígeno",
+    "luz",
+    "hojas"
+   ],
+   "texto": "Las plantas fabrican su alimento con la luz del Sol, agua y dióxido de carbono, y liberan oxígeno: es la fotosíntesis.",
+   "fuente": "Encyclopaedia Britannica: photosynthesis"
+  },
+  {
+   "id": "oceano-01",
+   "tema": "océano",
+   "claves": [
+    "océano",
+    "oxígeno",
+    "fitoplancton"
+   ],
+   "texto": "Al menos la mitad del oxígeno de la Tierra lo produce el fitoplancton: algas y otros organismos diminutos que flotan en el océano.",
+   "fuente": "NOAA Ocean Service"
+  },
+  {
+   "id": "oceano-02",
+   "tema": "océano",
+   "claves": [
+    "océano",
+    "fondo",
+    "explorado",
+    "profundo"
+   ],
+   "texto": "La mayor parte del fondo del océano nunca se ha explorado directamente.",
+   "fuente": "NOAA Ocean Service"
+  },
+  {
+   "id": "volcan-01",
+   "tema": "volcanes",
+   "claves": [
+    "lava",
+    "volcán",
+    "temperatura"
+   ],
+   "texto": "La lava puede superar los 1000 °C.",
+   "fuente": "USGS Volcano Hazards Program"
+  },
+  {
+   "id": "terremoto-01",
+   "tema": "terremotos",
+   "claves": [
+    "terremoto",
+    "placas",
+    "tectónicas",
+    "sismo"
+   ],
+   "texto": "La mayoría de los terremotos ocurre en los bordes de las placas tectónicas.",
+   "fuente": "USGS Earthquake Hazards Program"
+  },
+  {
+   "id": "risa-01",
+   "tema": "risa",
+   "claves": [
+    "risa",
+    "reír",
+    "compañía",
+    "personas"
+   ],
+   "texto": "Nos reímos mucho más a menudo con otras personas que a solas.",
+   "fuente": "Provine RR. Laughter. American Scientist, 1996"
+  },
+  {
+   "id": "sudor-01",
+   "tema": "cuerpo",
+   "claves": [
+    "sudor",
+    "sudar",
+    "calor",
+    "enfría"
+   ],
+   "texto": "El sudor enfría el cuerpo cuando se evapora de la piel.",
+   "fuente": "MedlinePlus: Sweating"
+  },
+  {
+   "id": "escalofrio-01",
+   "tema": "cuerpo",
+   "claves": [
+    "tiritar",
+    "escalofrío",
+    "frío",
+    "calor",
+    "músculos"
+   ],
+   "texto": "Tiritar es una forma de producir calor: los músculos se contraen rápido y sin control.",
+   "fuente": "MedlinePlus / Britannica"
+  },
+  {
+   "id": "lengua-01",
+   "tema": "gusto",
+   "claves": [
+    "lengua",
+    "mapa",
+    "sabores",
+    "mito"
+   ],
+   "texto": "El mapa de la lengua con una zona para cada sabor es un mito: toda la lengua detecta los sabores básicos.",
+   "fuente": "NIH: Taste receptors (Chandrashekar et al., Nature 2006)"
+  },
+  {
+   "id": "picante-01",
+   "tema": "gusto",
+   "claves": [
+    "picante",
+    "capsaicina",
+    "chile",
+    "calor",
+    "dolor"
+   ],
+   "texto": "El picante no es un sabor: la capsaicina activa los receptores de calor y dolor de la boca.",
+   "fuente": "Nobel Prize in Physiology or Medicine 2021 (Julius)"
+  },
+  {
+   "id": "unas-01",
+   "tema": "cuerpo",
+   "claves": [
+    "uñas",
+    "crecen",
+    "manos",
+    "pies"
+   ],
+   "texto": "Las uñas de las manos crecen más rápido que las de los pies.",
+   "fuente": "American Academy of Dermatology"
+  },
+  {
+   "id": "pelo-01",
+   "tema": "cuerpo",
+   "claves": [
+    "pelo",
+    "cabello",
+    "crece",
+    "centímetro"
+   ],
+   "texto": "El pelo de la cabeza crece algo más de un centímetro al mes.",
+   "fuente": "American Academy of Dermatology"
+  },
+  {
+   "id": "huellas-01",
+   "tema": "cuerpo",
+   "claves": [
+    "huellas",
+    "dactilares",
+    "gemelos"
+   ],
+   "texto": "Incluso los gemelos idénticos tienen huellas dactilares distintas.",
+   "fuente": "FBI / NIST"
+  },
+  {
+   "id": "respirar-01",
+   "tema": "cuerpo",
+   "claves": [
+    "respirar",
+    "respiración",
+    "minuto"
+   ],
+   "texto": "En reposo, un adulto respira entre 12 y 20 veces por minuto.",
+   "fuente": "MedlinePlus: Vital signs"
+  },
+  {
+   "id": "olfato-01",
+   "tema": "sentidos",
+   "claves": [
+    "olor",
+    "olfato",
+    "memoria",
+    "recuerdos"
+   ],
+   "texto": "Los olores despiertan recuerdos con facilidad porque el olfato llega muy directo a zonas del cerebro ligadas a la memoria y la emoción.",
+   "fuente": "Harvard Gazette / Herz RS, 2016"
+  },
+  {
+   "id": "musculo-01",
+   "tema": "cuerpo",
+   "claves": [
+    "músculo",
+    "ejercicio",
+    "fibras",
+    "crecen"
+   ],
+   "texto": "Con el entrenamiento de fuerza, las fibras musculares crecen al repararse tras el esfuerzo.",
+   "fuente": "StatPearls: Physiology, Skeletal Muscle"
+  },
+  {
+   "id": "cielo-03",
+   "tema": "cielo",
+   "claves": [
+    "luz",
+    "blanca",
+    "colores",
+    "sol",
+    "atmósfera",
+    "moléculas"
+   ],
+   "texto": "La luz blanca del Sol es una mezcla de todos los colores; al cruzar la atmósfera, choca con las moléculas del aire.",
+   "fuente": "NASA Space Place: Why is the sky blue?"
+  },
+  {
+   "id": "corazon-03",
+   "tema": "corazón",
+   "claves": [
+    "aurículas",
+    "ventrículos",
+    "sangre",
+    "bombean"
+   ],
+   "texto": "Las dos aurículas reciben la sangre que llega al corazón y los dos ventrículos la bombean hacia fuera.",
+   "fuente": "NHLBI (NIH): How the Heart Works"
+  }
+ ]
+}

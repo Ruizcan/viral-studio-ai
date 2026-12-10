@@ -1,0 +1,36 @@
+{
+ "id": "terror", "name": "Historias de terror", "version": 1, "genres": ["terror"],
+ "description": "Miedo construido con detalles cotidianos que se vuelven extraños; la explicación se retiene hasta el final.",
+ "instructions": [
+  "Ancla la historia en un lugar y una rutina normales: el miedo nace de lo que no encaja.",
+  "Usa detalles sensoriales concretos (un sonido, una luz, un olor), uno por línea.",
+  "Cada línea sube la tensión; nada se explica antes de la última.",
+  "El final revela o insinúa algo que obliga a releer lo anterior.",
+  "Sin gore ni violencia explícita: sugerir da más miedo."
+ ],
+ "structures": [
+  {"id": "misterio", "name": "Misterio con revelación", "format": "misterio_revelacion", "temporal": false, "hooks": ["in_medias_res", "situacion", "revelacion_parcial"],
+   "beats": "inicio: algo pequeño fuera de lugar · medio: pistas que se acercan · final: la revelación que lo explica todo",
+   "when": "historias con una explicación final"},
+  {"id": "noches", "name": "Noche tras noche", "format": "progresion_temporal", "temporal": true, "hooks": ["in_medias_res", "revelacion_parcial"],
+   "beats": "inicio: la primera señal · medio: cada noche la señal está más cerca · final: la última noche",
+   "when": "amenazas que se acercan con el tiempo"},
+  {"id": "giro", "name": "Giro final", "format": "giro_inesperado", "temporal": false, "hooks": ["situacion", "in_medias_res"],
+   "beats": "inicio: una situación aparentemente segura · medio: una decisión razonable · final: el giro que invierte quién es la amenaza",
+   "when": "cuando el protagonista no es quien cree ser o el peligro está donde menos se espera"},
+  {"id": "descubrimiento", "name": "Descubrimiento progresivo", "format": "descubrimiento_progresivo", "temporal": false, "hooks": ["revelacion_parcial", "situacion"],
+   "beats": "inicio: un objeto o mensaje extraño · medio: cada hallazgo es más perturbador · final: el último hallazgo apunta al protagonista",
+   "when": "objetos, grabaciones o notas encontradas"}
+ ],
+ "hooks": [
+  {"type": "in_medias_res", "guide": "Empieza en el momento exacto en que algo no encaja."},
+  {"type": "situacion", "guide": "Rutina normal con un detalle imposible."},
+  {"type": "revelacion_parcial", "guide": "Una frase del final, sin contexto: «La tercera noche, la voz ya sabía mi nombre.»"}
+ ],
+ "progressions": ["de lejos a cerca", "de lo dudoso a lo innegable", "de afuera hacia adentro (de la calle a tu cuarto)"],
+ "avoid": ["Explicar el misterio antes del final.", "Clichés como «de repente todo se volvió oscuro».", "Gritos, sangre o violencia explícita.", "Finales que no responden a nada de lo anterior."],
+ "emotion": ["Voz baja y lenta, pausas largas antes de cada pista.", "Tensión creciente; la revelación casi susurrada."],
+ "visual": ["Luz baja, planos cerrados, un elemento fuera de foco.", "Movimiento de cámara lento hacia la pista; corte seco en la revelación."],
+ "criteria": ["¿La tensión sube línea a línea?", "¿Los detalles son concretos y sensoriales?", "¿El final resignifica lo anterior?", "¿Se evita explicar demasiado pronto?"],
+ "factPolicy": "ficcion", "humor": false
+}

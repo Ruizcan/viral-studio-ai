@@ -83,10 +83,24 @@ object ScriptGenerator {
         else Narrative(r.project, script, r.warnings, r.errors, audit)
     }
 
+    /** Con un proveedor explícito (Qwen local o Gemini) y su biblioteca de skills. */
+    fun narrative(provider: ScriptProvider, idea: String, genre: String, seconds: Int, id: String, voice: VoiceSpec = VoiceSpec(), seed: Int = 1,
+                  avoid: List<String> = emptyList(),
+                  recent: List<com.viralstudio.ai.narrative.story.StoryFormat> = emptyList(),
+                  recentHooks: List<com.viralstudio.ai.narrative.story.HookType> = emptyList(),
+                  recentStructures: List<String> = emptyList()): Narrative {
+        val (r, audit) = StagedScript.narrative(provider, idea, genre, seconds,
+            NarrativeCompiler.Options(id = id, idea = idea, targetSeconds = seconds, voice = voice, seed = seed, generator = provider.label), avoid, null, seed,
+            recent, recentHooks, recentStructures)
+        val script = audit.parser.lastOrNull { it.startsWith("Guion compacto") }?.substringAfter('\n').orEmpty()
+        return if (r == null) Narrative(null, script, emptyList(), failure(audit), audit)
+        else Narrative(r.project, script, r.warnings, r.errors, audit)
+    }
+
     fun medical(model: TextModel, idea: String, knowledge: MedicalKnowledge, library: AssetLibrary, seconds: Int, id: String, seed: Int = 1,
-                avoid: List<String> = emptyList(), angle: String? = null): Medical {
+                avoid: List<String> = emptyList(), angle: String? = null, skills: com.viralstudio.ai.narrative.story.SkillLibrary? = null): Medical {
         val (r, audit) = StagedScript.medical(model, idea, knowledge, library, seconds,
-            MedicalCompiler.Options(id = id, idea = idea, targetSeconds = seconds, seed = seed.toLong(), generator = model.label), avoid, angle, seed)
+            MedicalCompiler.Options(id = id, idea = idea, targetSeconds = seconds, seed = seed.toLong(), generator = model.label), avoid, angle, seed, skills)
         val script = audit.parser.lastOrNull { it.startsWith("Guion compacto") }?.substringAfter('\n').orEmpty()
         return if (r == null) Medical(null, script, emptyList(), failure(audit), audit)
         else Medical(r.project, script, r.warnings, r.errors, audit)

@@ -106,7 +106,7 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, modifier: Modifi
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         progress?.let { ProgressPanel(it, vm, openVideos) }
         if (!running && progress == null) last?.let { b ->
-            if (!b.finished && b.items.any { it.status != BatchItem.DONE && it.status != BatchItem.ERROR }) {
+            if (!b.finished && b.items.any { it.status != BatchItem.DONE && it.status != BatchItem.ERROR && it.status != BatchItem.REVIEW }) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
                     Column(Modifier.padding(12.dp)) {
                         Text("Lote interrumpido: ${b.done} de ${b.items.size} videos terminados", fontWeight = FontWeight.Bold)
@@ -122,6 +122,8 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, modifier: Modifi
                 }
             }
         }
+
+        if (!running && progress == null) last?.let { ReviewCard(it, vm) }
 
         // ---- Modelo
         Card(Modifier.fillMaxWidth()) {
@@ -150,11 +152,14 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, modifier: Modifi
             }
         }
 
+        // ---- Modo y guionista
+        ScriptWriterSection(vm, !running)
+
         // ---- Ideas
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Ideas automáticas", fontWeight = FontWeight.Bold)
-                Text(if (r.kind == "medico") "Se usan los temas médicos verificados (no se inventan temas)" else "La IA local propone una idea distinta para cada video",
+                Text(if (r.kind == "medico") "Se usan los temas médicos verificados (no se inventan temas)" else "El guionista elegido propone una idea distinta para cada video",
                     style = MaterialTheme.typography.bodySmall)
             }
             Switch(r.autoIdeas, onCheckedChange = { v -> vm.update { it.copy(autoIdeas = v) } }, enabled = !running)
@@ -202,12 +207,13 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, modifier: Modifi
         }
 
         // ---- Acciones
-        Button(onClick = vm::generate, enabled = !running && model != null, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        val canWrite = r.scriptProvider == com.viralstudio.ai.generator.ScriptProvider.GEMINI || model != null
+        Button(onClick = vm::generate, enabled = !running && canWrite, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text(if (r.count == 1) "Generar video" else "Generar ${r.count} videos", fontWeight = FontWeight.Bold)
         }
-        if (model == null) Text("Para generar desde una idea instala el modelo de IA. Mientras tanto puedes probar el proceso con las demostraciones.",
+        if (!canWrite) Text("Para generar desde una idea instala el modelo de IA o elige Gemini como guionista. Mientras tanto puedes probar el proceso con las demostraciones.",
             style = MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick = vm::testScript, enabled = !running && model != null && scriptBusy == null, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = vm::testScript, enabled = !running && canWrite && scriptBusy == null, modifier = Modifier.fillMaxWidth()) {
             Text("Probar solo el guion (sin renderizar)")
         }
         scriptBusy?.let { Text(it, style = MaterialTheme.typography.bodySmall); LinearProgressIndicator(Modifier.fillMaxWidth()) }
@@ -414,16 +420,25 @@ private fun ScriptPreviewScreen(p: FactoryViewModel.ScriptPreview, vm: FactoryVi
                 p.plan.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
             }
         }
+        ScriptInsights(p, vm, busy != null)
         if (p.voiceInfo.isNotBlank()) Text("Voz — ${p.voiceInfo}", style = MaterialTheme.typography.bodySmall)
         p.qcGlobal.forEach { Text("⚠ $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         if (p.ok && p.projectPath != null) {
-            Button(onClick = vm::renderPreview, enabled = busy == null, modifier = Modifier.fillMaxWidth()) {
-                Text(if (p.importedSeconds != null) "Aprobar y renderizar con la narración importada (%.1f s)".format(p.importedSeconds) else "Aprobar y renderizar")
+            var confirm by remember { mutableStateOf(false) }
+            if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+                confirmButton = { TextButton(onClick = { confirm = false; vm.renderPreview(confirmUnsupported = true) }) { Text("Aprobar bajo mi responsabilidad") } },
+                dismissButton = { TextButton(onClick = { confirm = false }) { Text("Revisar primero") } },
+                title = { Text("Datos sin respaldo") },
+                text = { Text("Este guion presenta como hechos afirmaciones que no coinciden con ningún hecho verificado:\n\n" +
+                    p.claims.filter { "SIN RESPALDO" in it }.joinToString("\n") + "\n\nSe recomienda corregirlas antes de publicar.") })
+            Button(onClick = { if (p.blocked) confirm = true else vm.renderPreview() }, enabled = busy == null, modifier = Modifier.fillMaxWidth()) {
+                Text((if (p.blocked) "⚠ " else "") + if (p.importedSeconds != null) "Aprobar y renderizar con la narración importada (%.1f s)".format(p.importedSeconds) else "Aprobar y renderizar")
             }
             if (p.details.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = vm::listenNarration, enabled = busy == null, modifier = Modifier.weight(1f)) { Text("Escuchar narración") }
                 OutlinedButton(onClick = vm::stopPlayback, modifier = Modifier.weight(0.6f)) { Text("Detener") }
             }
+            if (p.details.isNotEmpty()) VoiceCompareCard(vm, p.details.size, busy != null)
             val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::importNarration) }
             OutlinedButton(onClick = { importer.launch(arrayOf("audio/*")) }, modifier = Modifier.fillMaxWidth()) { Text("Importar mi narración para este guion (WAV, MP3, M4A)") }
         }

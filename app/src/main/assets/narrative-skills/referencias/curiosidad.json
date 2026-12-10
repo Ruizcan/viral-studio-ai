@@ -1,0 +1,651 @@
+[
+ {
+  "id": "cur-01",
+  "skill": "curiosidad",
+  "structure": "explicacion",
+  "hook": "contradiccion",
+  "title": "Por qué el cielo es azul",
+  "tags": [
+   "cielo",
+   "luz",
+   "atmosfera"
+  ],
+  "lines": [
+   {
+    "t": "El cielo no es azul porque refleje el mar.",
+    "c": "ninguna"
+   },
+   {
+    "t": "La luz blanca del Sol es una mezcla de todos los colores, y al cruzar la atmósfera choca con las moléculas del aire.",
+    "c": "hecho",
+    "f": "cielo-03"
+   },
+   {
+    "t": "La atmósfera dispersa mucho más la luz azul que la roja: a eso se le llama dispersión de Rayleigh.",
+    "c": "hecho",
+    "f": "cielo-01"
+   },
+   {
+    "t": "Esa luz azul se dispersa en todas direcciones, y por eso el cielo entero se ve azul.",
+    "c": "hecho",
+    "f": "cielo-01"
+   },
+   {
+    "t": "Al atardecer, la luz cruza más atmósfera y gran parte del azul se dispersa antes de llegar: por eso se ve rojizo.",
+    "c": "hecho",
+    "f": "cielo-02"
+   }
+  ],
+  "why": "Contradicción como gancho, mecanismo en tres pasos con respaldo y un cierre que explica otro fenómeno con la misma idea."
+ },
+ {
+  "id": "cur-02",
+  "skill": "curiosidad",
+  "structure": "capas",
+  "hook": "afirmacion",
+  "title": "El pulpo, un animal de otro planeta",
+  "tags": [
+   "pulpo",
+   "animales",
+   "mar"
+  ],
+  "lines": [
+   {
+    "t": "El pulpo tiene tres corazones.",
+    "c": "hecho",
+    "f": "pulpo-01"
+   },
+   {
+    "t": "Y su sangre no es roja: es azul, por una proteína con cobre llamada hemocianina.",
+    "c": "hecho",
+    "f": "pulpo-01"
+   },
+   {
+    "t": "Pero lo más raro está en sus brazos: ahí se concentra gran parte de sus neuronas.",
+    "c": "hecho",
+    "f": "pulpo-02"
+   },
+   {
+    "t": "Es decir, cada brazo procesa buena parte de lo que toca sin esperar órdenes del cerebro.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Un animal que, en cierto modo, piensa con las manos.",
+    "c": "opinion"
+   }
+  ],
+  "why": "Capas de datos cada vez más raros; la deducción se marca como hipótesis y el cierre como opinión."
+ },
+ {
+  "id": "cur-03",
+  "skill": "curiosidad",
+  "structure": "explicacion",
+  "hook": "pregunta",
+  "title": "Por qué se te arrugan los dedos en el agua",
+  "tags": [
+   "piel",
+   "agua",
+   "cuerpo"
+  ],
+  "lines": [
+   {
+    "t": "¿Por qué se te arrugan los dedos después de un baño largo?",
+    "c": "ninguna"
+   },
+   {
+    "t": "Durante años se creyó que la piel simplemente absorbía agua y se hinchaba.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Pero si los nervios de un dedo están dañados, ese dedo no se arruga.",
+    "c": "hecho",
+    "f": "piel-02"
+   },
+   {
+    "t": "Eso demostró que es una respuesta del sistema nervioso: los vasos de las yemas se estrechan.",
+    "c": "hecho",
+    "f": "piel-02"
+   },
+   {
+    "t": "Algunos científicos creen que esas arrugas ayudan a agarrar objetos mojados, aunque se sigue estudiando.",
+    "c": "hipotesis"
+   }
+  ],
+  "why": "Pregunta cotidiana, mito y prueba que lo desmonta; la explicación evolutiva aparece como hipótesis en estudio."
+ },
+ {
+  "id": "cur-04",
+  "skill": "curiosidad",
+  "structure": "mito_realidad",
+  "hook": "contradiccion",
+  "title": "El mapa de la lengua es falso",
+  "tags": [
+   "lengua",
+   "gusto",
+   "mito"
+  ],
+  "lines": [
+   {
+    "t": "Seguro te enseñaron que la punta de la lengua detecta lo dulce y el fondo, lo amargo.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Ese mapa de la lengua es un mito.",
+    "c": "hecho",
+    "f": "lengua-01"
+   },
+   {
+    "t": "Toda la lengua tiene receptores para todos los sabores básicos.",
+    "c": "hecho",
+    "f": "lengua-01"
+   },
+   {
+    "t": "Y el picante, ni siquiera es un sabor.",
+    "c": "hecho",
+    "f": "picante-01"
+   },
+   {
+    "t": "La capsaicina del chile activa los receptores de calor y dolor de tu boca: por eso sientes que quema.",
+    "c": "hecho",
+    "f": "picante-01"
+   }
+  ],
+  "why": "Mito contra realidad con un segundo giro (el picante) que sube la sorpresa al final."
+ },
+ {
+  "id": "cur-05",
+  "skill": "curiosidad",
+  "structure": "cadena",
+  "hook": "consecuencia",
+  "title": "Por qué ves el rayo antes de oír el trueno",
+  "tags": [
+   "rayo",
+   "tormenta",
+   "sonido"
+  ],
+  "lines": [
+   {
+    "t": "En una tormenta, primero ves el destello y segundos después oyes el trueno.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Nacen en el mismo instante, pero la luz viaja muchísimo más rápido que el sonido.",
+    "c": "hecho",
+    "f": "rayo-01"
+   },
+   {
+    "t": "El sonido, en el aire, recorre aproximadamente un kilómetro cada tres segundos.",
+    "c": "hecho",
+    "f": "rayo-02"
+   },
+   {
+    "t": "Así que si cuentas tres segundos entre el destello y el trueno, el rayo cayó a un kilómetro más o menos.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Y un rayo puede calentar el aire a unos 27 000 grados, cinco veces la temperatura de la superficie del Sol.",
+    "c": "hecho",
+    "f": "rayo-03"
+   }
+  ],
+  "why": "Efecto visible, causa, aplicación práctica y un dato final más impactante con respaldo."
+ },
+ {
+  "id": "cur-06",
+  "skill": "curiosidad",
+  "structure": "capas",
+  "hook": "revelacion_parcial",
+  "title": "La Luna se está yendo",
+  "tags": [
+   "luna",
+   "espacio",
+   "tierra"
+  ],
+  "lines": [
+   {
+    "t": "La Luna se está despidiendo, muy despacio.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Cada año se aleja de la Tierra unos 3,8 centímetros.",
+    "c": "hecho",
+    "f": "luna-01"
+   },
+   {
+    "t": "Siempre nos muestra la misma cara, porque tarda lo mismo en girar sobre sí misma que en rodearnos.",
+    "c": "hecho",
+    "f": "luna-03"
+   },
+   {
+    "t": "Además, mueve los océanos: las mareas se deben sobre todo a su gravedad.",
+    "c": "hecho",
+    "f": "luna-02"
+   },
+   {
+    "t": "Y ayuda a estabilizar la inclinación del eje de la Tierra, lo que hace el clima más estable.",
+    "c": "hecho",
+    "f": "luna-04"
+   }
+  ],
+  "why": "Revelación parcial y datos en capas, del más curioso al que más importa."
+ },
+ {
+  "id": "cur-07",
+  "skill": "curiosidad",
+  "structure": "explicacion",
+  "hook": "afirmacion",
+  "title": "Tu cerebro gasta como un adolescente con tarjeta",
+  "tags": [
+   "cerebro",
+   "energia",
+   "cuerpo"
+  ],
+  "lines": [
+   {
+    "t": "Tu cerebro pesa cerca del 2 % de tu cuerpo, pero gasta alrededor del 20 % de su energía en reposo.",
+    "c": "hecho",
+    "f": "cerebro-01"
+   },
+   {
+    "t": "Aunque estés quieto en el sofá, no deja de trabajar.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Curiosamente, el tejido del cerebro no siente dolor: no tiene receptores de dolor.",
+    "c": "hecho",
+    "f": "cerebro-02"
+   },
+   {
+    "t": "Por eso algunas operaciones del cerebro se hacen con el paciente despierto.",
+    "c": "hecho",
+    "f": "cerebro-02"
+   }
+  ],
+  "why": "Afirmación con cifra respaldada, un giro inesperado y su consecuencia práctica."
+ },
+ {
+  "id": "cur-08",
+  "skill": "curiosidad",
+  "structure": "cadena",
+  "hook": "pregunta",
+  "title": "Por qué bostezamos cuando otro bosteza",
+  "tags": [
+   "bostezo",
+   "cerebro",
+   "social"
+  ],
+  "lines": [
+   {
+    "t": "¿Ya bostezaste leyendo esto?",
+    "c": "ninguna"
+   },
+   {
+    "t": "Ver bostezar a otra persona aumenta las ganas de bostezar: el bostezo es contagioso.",
+    "c": "hecho",
+    "f": "bostezo-01"
+   },
+   {
+    "t": "Ni siquiera hace falta verlo; a veces basta con leer o pensar en un bostezo.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Una de las ideas que se estudian es que está ligado a la empatía, aunque no está demostrado.",
+    "c": "hipotesis"
+   }
+  ],
+  "why": "Pregunta interactiva; un hecho respaldado y dos hipótesis declaradas como tales."
+ },
+ {
+  "id": "cur-09",
+  "skill": "curiosidad",
+  "structure": "mito_realidad",
+  "hook": "contradiccion",
+  "title": "El hielo no debería flotar",
+  "tags": [
+   "hielo",
+   "agua",
+   "fisica"
+  ],
+  "lines": [
+   {
+    "t": "Casi todas las sustancias, al solidificarse, se vuelven más densas y se hunden.",
+    "c": "ninguna"
+   },
+   {
+    "t": "El agua es una excepción.",
+    "c": "ninguna"
+   },
+   {
+    "t": "El hielo flota porque es menos denso que el agua líquida.",
+    "c": "hecho",
+    "f": "hielo-01"
+   },
+   {
+    "t": "Gracias a eso, los lagos se congelan por arriba y el hielo protege el agua de abajo.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Y en la montaña, otra rareza: el agua hierve a menos de 100 grados porque hay menos presión.",
+    "c": "hecho",
+    "f": "agua-02"
+   }
+  ],
+  "why": "Contradicción con lo esperable, explicación y una segunda curiosidad del mismo elemento."
+ },
+ {
+  "id": "cur-10",
+  "skill": "curiosidad",
+  "structure": "capas",
+  "hook": "afirmacion",
+  "title": "Los tiburones son más antiguos que los árboles",
+  "tags": [
+   "tiburon",
+   "animales",
+   "evolucion"
+  ],
+  "lines": [
+   {
+    "t": "Los tiburones existen desde antes que los árboles.",
+    "c": "hecho",
+    "f": "tiburon-01"
+   },
+   {
+    "t": "Aparecieron hace más de 400 millones de años.",
+    "c": "hecho",
+    "f": "tiburon-01"
+   },
+   {
+    "t": "Han sobrevivido a extinciones que acabaron con la mayoría de las especies de su tiempo.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Cuando el primer árbol echó raíces, los tiburones ya llevaban mucho tiempo nadando.",
+    "c": "hipotesis"
+   }
+  ],
+  "why": "Afirmación contraintuitiva, el dato respaldado y una imagen final que lo vuelve memorable."
+ },
+ {
+  "id": "cur-11",
+  "skill": "curiosidad",
+  "structure": "explicacion",
+  "hook": "pregunta",
+  "title": "Por qué estornudas al mirar el sol",
+  "tags": [
+   "estornudo",
+   "luz",
+   "genetica"
+  ],
+  "lines": [
+   {
+    "t": "¿Te pasa que estornudas cuando sales al sol?",
+    "c": "ninguna"
+   },
+   {
+    "t": "No es tu imaginación: se llama reflejo fótico del estornudo.",
+    "c": "hecho",
+    "f": "estornudo-02"
+   },
+   {
+    "t": "Una luz brillante provoca el estornudo en algunas personas, y es un rasgo que se hereda.",
+    "c": "hecho",
+    "f": "estornudo-02"
+   },
+   {
+    "t": "El estornudo es un reflejo que expulsa aire con fuerza para sacar lo que irrita la nariz.",
+    "c": "hecho",
+    "f": "estornudo-01"
+   },
+   {
+    "t": "Por qué la luz activa ese reflejo todavía no se sabe con certeza.",
+    "c": "hipotesis"
+   }
+  ],
+  "why": "Pregunta de experiencia común, nombre del fenómeno y un cierre honesto sobre lo que aún no se sabe."
+ },
+ {
+  "id": "cur-12",
+  "skill": "curiosidad",
+  "structure": "capas",
+  "hook": "revelacion_parcial",
+  "title": "Las estrellas que miras quizá ya no existen",
+  "tags": [
+   "estrellas",
+   "luz",
+   "espacio"
+  ],
+  "lines": [
+   {
+    "t": "Cuando miras una estrella, estás mirando el pasado.",
+    "c": "ninguna"
+   },
+   {
+    "t": "La luz viaja a casi 300 000 kilómetros por segundo.",
+    "c": "hecho",
+    "f": "luz-01"
+   },
+   {
+    "t": "Aun así, la luz de muchas estrellas salió de ellas hace cientos o miles de años.",
+    "c": "hecho",
+    "f": "estrellas-01"
+   },
+   {
+    "t": "Así que algunas de las que ves esta noche podrían haber cambiado mucho desde entonces.",
+    "c": "hipotesis"
+   }
+  ],
+  "why": "Revelación parcial, dato respaldado y una deducción marcada como posibilidad, sin exagerar."
+ },
+ {
+  "id": "cur-13",
+  "skill": "curiosidad",
+  "structure": "explicacion",
+  "hook": "afirmacion",
+  "title": "En Venus un día dura más que un año",
+  "tags": [
+   "venus",
+   "planetas",
+   "espacio"
+  ],
+  "lines": [
+   {
+    "t": "En Venus, un día dura más que un año.",
+    "c": "hecho",
+    "f": "venus-01"
+   },
+   {
+    "t": "Gira sobre sí mismo más despacio de lo que tarda en rodear el Sol.",
+    "c": "hecho",
+    "f": "venus-01"
+   },
+   {
+    "t": "Marte, en cambio, es rojo por algo muy terrestre: óxido de hierro.",
+    "c": "hecho",
+    "f": "marte-01"
+   },
+   {
+    "t": "Un planeta con días eternos y otro oxidado: el sistema solar es más raro de lo que parece.",
+    "c": "opinion"
+   }
+  ],
+  "why": "Afirmación imposible a primera vista, explicación y un contraste con otro planeta."
+ },
+ {
+  "id": "cur-14",
+  "skill": "curiosidad",
+  "structure": "cadena",
+  "hook": "consecuencia",
+  "title": "Por qué el café te quita el sueño",
+  "tags": [
+   "cafeina",
+   "sueño",
+   "cerebro"
+  ],
+  "lines": [
+   {
+    "t": "Tomas un café y el cansancio desaparece, pero no porque te dé energía.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Durante el día, en tu cerebro se acumula una sustancia llamada adenosina.",
+    "c": "hecho",
+    "f": "cafeina-01"
+   },
+   {
+    "t": "La adenosina favorece la sensación de sueño.",
+    "c": "hecho",
+    "f": "cafeina-01"
+   },
+   {
+    "t": "La cafeína bloquea los receptores donde actúa la adenosina, y el aviso de cansancio no llega.",
+    "c": "hecho",
+    "f": "cafeina-01"
+   },
+   {
+    "t": "El cansancio sigue ahí: solo dejaste de oír la alarma.",
+    "c": "opinion"
+   }
+  ],
+  "why": "Consecuencia conocida, cadena causal respaldada y un cierre que reinterpreta la experiencia."
+ },
+ {
+  "id": "cur-15",
+  "skill": "curiosidad",
+  "structure": "mito_realidad",
+  "hook": "contradiccion",
+  "title": "Los dedos de los pies te ganan la carrera",
+  "tags": [
+   "uñas",
+   "pelo",
+   "cuerpo"
+  ],
+  "lines": [
+   {
+    "t": "Tus uñas no crecen todas igual.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Las de las manos crecen más rápido que las de los pies.",
+    "c": "hecho",
+    "f": "unas-01"
+   },
+   {
+    "t": "Y tu pelo crece algo más de un centímetro al mes.",
+    "c": "hecho",
+    "f": "pelo-01"
+   },
+   {
+    "t": "Incluso los gemelos idénticos tienen huellas dactilares distintas.",
+    "c": "hecho",
+    "f": "huellas-01"
+   },
+   {
+    "t": "Tu cuerpo está lleno de detalles que solo son tuyos.",
+    "c": "opinion"
+   }
+  ],
+  "why": "Datos cortos en capas sobre el propio cuerpo del espectador, con un cierre emocional."
+ },
+ {
+  "id": "cur-16",
+  "skill": "curiosidad",
+  "structure": "capas",
+  "hook": "afirmacion",
+  "title": "Una ballena más grande que un dinosaurio",
+  "tags": [
+   "ballena",
+   "animales"
+  ],
+  "lines": [
+   {
+    "t": "El animal más grande que ha existido no es un dinosaurio.",
+    "c": "hecho",
+    "f": "ballena-01"
+   },
+   {
+    "t": "Es la ballena azul, el animal más grande que se conoce.",
+    "c": "hecho",
+    "f": "ballena-01"
+   },
+   {
+    "t": "Mientras tanto, en el otro extremo, el colibrí puede volar hacia atrás.",
+    "c": "hecho",
+    "f": "colibri-01"
+   },
+   {
+    "t": "Y los delfines duermen con la mitad del cerebro, mientras la otra mitad vigila.",
+    "c": "hecho",
+    "f": "delfin-01"
+   }
+  ],
+  "why": "Datos de animales en contraste de tamaños y habilidades; cada uno respaldado."
+ },
+ {
+  "id": "cur-17",
+  "skill": "curiosidad",
+  "structure": "explicacion",
+  "hook": "pregunta",
+  "title": "Por qué el olor de una casa te devuelve a la infancia",
+  "tags": [
+   "olfato",
+   "memoria",
+   "cerebro"
+  ],
+  "lines": [
+   {
+    "t": "¿Te ha pasado que un olor te devuelve de golpe a la casa de tu abuela?",
+    "c": "ninguna"
+   },
+   {
+    "t": "Los olores despiertan recuerdos con facilidad.",
+    "c": "hecho",
+    "f": "olfato-01"
+   },
+   {
+    "t": "El olfato llega muy directo a zonas del cerebro ligadas a la memoria y la emoción.",
+    "c": "hecho",
+    "f": "olfato-01"
+   },
+   {
+    "t": "Por eso un perfume puede hacerte sentir algo antes de que sepas por qué.",
+    "c": "hipotesis"
+   }
+  ],
+  "why": "Pregunta emotiva, mecanismo respaldado y deducción presentada con prudencia."
+ },
+ {
+  "id": "cur-18",
+  "skill": "curiosidad",
+  "structure": "cadena",
+  "hook": "consecuencia",
+  "title": "La mitad del oxígeno que respiras viene del mar",
+  "tags": [
+   "oceano",
+   "oxigeno",
+   "plantas"
+  ],
+  "lines": [
+   {
+    "t": "Al menos la mitad del oxígeno de la Tierra viene del océano.",
+    "c": "hecho",
+    "f": "oceano-01"
+   },
+   {
+    "t": "Lo produce el fitoplancton: algas y otros organismos diminutos que flotan en el océano.",
+    "c": "hecho",
+    "f": "oceano-01"
+   },
+   {
+    "t": "Como las plantas, fabrican su alimento con la luz del Sol y liberan oxígeno.",
+    "c": "hecho",
+    "f": "plantas-01"
+   },
+   {
+    "t": "Y la mayor parte del fondo del océano todavía no se ha explorado directamente.",
+    "c": "hecho",
+    "f": "oceano-02"
+   }
+  ],
+  "why": "Consecuencia personal como gancho, causa respaldada y un cierre que abre curiosidad."
+ }
+]

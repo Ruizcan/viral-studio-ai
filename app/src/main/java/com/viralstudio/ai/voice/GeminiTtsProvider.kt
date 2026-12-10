@@ -1,21 +1,14 @@
 package com.viralstudio.ai.voice
 
 import android.content.Context
-import android.content.pm.PackageManager
 import com.viralstudio.ai.audio.Pcm
 import com.viralstudio.ai.audio.SpokenScene
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.URLEncoder
-import java.net.UnknownHostException
-import java.security.MessageDigest
-import kotlin.coroutines.resume
 
 /** Ajustes de Gemini (sin secretos: los secretos van en [SecretStore]). */
 class GeminiSettings(context: Context) {
@@ -112,53 +105,17 @@ class GeminiTtsProvider(private val context: Context) : VoiceProvider {
         }
     }
 
-    /** Llamada HTTP cancelable (al cancelar la corrutina se corta la conexión). */
+    private val http = GeminiHttp(context)
+
+    /** Llamada HTTP cancelable (transporte compartido con el guion): al cancelar se corta la conexión. */
     private suspend fun call(method: String, path: String, body: String?, timeoutMs: Int): String = withContext(Dispatchers.IO) {
-        val base = if (settings.mode == "proxy") settings.proxyUrl else GeminiApi.OFFICIAL_BASE
-        val conn = (URL(base + path).openConnection() as HttpURLConnection)
         suspendCancellableCoroutine { cont ->
-            cont.invokeOnCancellation { runCatching { conn.disconnect() } }
-            val result = runCatching {
-                conn.requestMethod = method
-                conn.connectTimeout = 20_000; conn.readTimeout = timeoutMs
-                conn.setRequestProperty("Content-Type", "application/json")
-                if (settings.mode == "proxy") conn.setRequestProperty("Authorization", "Bearer " + (secrets.get(SecretStore.PROXY_TOKEN) ?: ""))
-                else {
-                    conn.setRequestProperty("x-goog-api-key", secrets.get(SecretStore.GEMINI_KEY) ?: "")
-                    conn.setRequestProperty("X-Android-Package", context.packageName)
-                    certSha1()?.let { conn.setRequestProperty("X-Android-Cert", it) }
-                }
-                if (body != null) { conn.doOutput = true; conn.outputStream.use { it.write(body.toByteArray()) } }
-                val code = conn.responseCode
-                val text = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
-                if (code !in 200..299) {
-                    val e = GeminiApi.error(code, text)
-                    if (e.kind == VoiceException.Kind.QUOTA) settings.lastQuotaError = System.currentTimeMillis()
-                    throw e
-                }
-                text
-            }
-            conn.disconnect()
-            result.fold({ if (cont.isActive) cont.resume(it) }, { e ->
-                if (!cont.isActive) return@fold
-                val ve = when (e) {
-                    is VoiceException -> e
-                    is UnknownHostException -> VoiceException("Sin conexión a Internet (no se encontró el servidor). El progreso se conserva; reintenta cuando haya conexión.", VoiceException.Kind.NETWORK, e)
-                    is SocketTimeoutException -> VoiceException("La conexión con Gemini tardó demasiado. Se puede reintentar.", VoiceException.Kind.NETWORK, e)
-                    is IOException -> VoiceException("Error de conexión con Gemini: ${e.message}", VoiceException.Kind.NETWORK, e)
-                    else -> VoiceException("Error con Gemini: ${e.message}", cause = e)
-                }
-                cont.resumeWith(Result.failure(ve))
-            })
+            val ref = java.util.concurrent.atomic.AtomicReference<java.net.HttpURLConnection?>()
+            cont.invokeOnCancellation { runCatching { ref.get()?.disconnect() } }
+            val r = runCatching { http.request(method, path, body, timeoutMs) { ref.set(it) } }
+            if (cont.isActive) cont.resumeWith(r.recoverCatching { e -> throw (e as? VoiceException ?: VoiceException("Error con Gemini: ${e.message}", cause = e)) })
         }
     }
-
-    /** Huella SHA-1 del certificado de firma (para la restricción por app de la clave). */
-    private fun certSha1(): String? = runCatching {
-        val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-        val sig = info.signingInfo?.apkContentsSigners?.firstOrNull() ?: return null
-        MessageDigest.getInstance("SHA-1").digest(sig.toByteArray()).joinToString("") { "%02X".format(it) }
-    }.getOrNull()
 
     /** Para el diagnóstico (sin secretos). */
     fun diagnostics(): List<String> = listOf(

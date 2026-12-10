@@ -10,6 +10,9 @@ import com.viralstudio.ai.generator.MedicalKnowledge
 import com.viralstudio.ai.generator.ScriptGenerator
 import com.viralstudio.ai.generator.ScriptPrompts
 import com.viralstudio.ai.generator.TextModel
+import com.viralstudio.ai.generator.ScriptProvider
+import com.viralstudio.ai.generator.QwenLocalScriptProvider
+import com.viralstudio.ai.generator.RemoteModelException
 import com.viralstudio.ai.narrative.NarrativeCatalog
 import com.viralstudio.ai.render.ProjectAssets
 import java.io.File
@@ -31,9 +34,12 @@ class FactoryScripts(
 
     fun knowledge(): MedicalKnowledge = MedicalKnowledge.parse(context.assets.open("knowledge/medico.json").bufferedReader().use { it.readText() })
 
+    private val library by lazy { ScriptEngines.library(context) }
+
     fun run() {
         val pending = batch.items.filter { it.status == BatchItem.PENDING }
         if (pending.isEmpty()) return
+        if (batch.request.scriptProvider == ScriptProvider.GEMINI) { runRemote(pending); return }
         val modelFile = ModelStore(context).selected()
         if (modelFile == null) {
             pending.forEach { fail(it, "Interpretación de la idea", "No hay modelo de IA instalado. Instálalo en «Modelo de IA» (botón de la Fábrica).") }
@@ -57,10 +63,11 @@ class FactoryScripts(
         save()
         try {
             if (batch.request.autoIdeas) proposeIdeas(llm, pending)
+            val provider = QwenLocalScriptProvider(llm, library)
             for (item in pending) {
                 if (cancelled()) return
                 if (item.status != BatchItem.PENDING) continue
-                writeScript(llm, item)
+                writeScript(provider, item)
                 save()
             }
         } finally {
@@ -70,6 +77,34 @@ class FactoryScripts(
             batch.llmMemory = mem.summary()
             System.gc()
             batch.addLog("IA descargada de la memoria · memoria durante la IA: ${mem.summary()}")
+            save()
+        }
+    }
+
+    /**
+     * Guiones con Gemini (en línea). No se carga la IA local. Si falta la autorización, la
+     * conexión o se agota la cuota, se detiene y se informa: NUNCA se cambia a otro proveedor solo.
+     */
+    private fun runRemote(pending: List<BatchItem>) {
+        val provider = try { ScriptEngines.gemini(context) } catch (e: Exception) {
+            pending.forEach { fail(it, "Guion con Gemini", (e.message ?: "Gemini no está disponible") + " No se usa otro proveedor sin tu autorización.") }
+            return
+        }
+        batch.model = provider.label
+        batch.addLog("Guionista: ${provider.label} · cuota local usada hoy ${GeminiScriptSettings(context).used()}/${GeminiScriptSettings(context).dailyLimit}")
+        save()
+        try {
+            if (batch.request.autoIdeas) proposeIdeas(provider.model, pending)
+            for (item in pending) {
+                if (cancelled()) return
+                if (item.status != BatchItem.PENDING) continue
+                writeScript(provider, item)
+                save()
+            }
+        } catch (e: RemoteModelException) {
+            // Cuota, credencial o autorización: se conserva lo hecho y se marca el resto.
+            pending.filter { it.status == BatchItem.PENDING }.forEach { fail(it, "Guion con Gemini", (e.message ?: "Error de Gemini") +
+                " Los guiones ya escritos se conservan; reintenta más tarde o elige la IA local (no se cambia de proveedor automáticamente).") }
             save()
         }
     }
@@ -91,7 +126,7 @@ class FactoryScripts(
         if (ideas.size < blank.size) {
             ideas = ideas + runCatching { ScriptGenerator.ideas(model, r.genre, blank.size - ideas.size, r.seed + 101, avoid = ideas) }.getOrDefault(emptyList())
         }
-        batch.ideasSource = "propuestas por la IA local en ${SystemClock.elapsedRealtime() - t0} ms" + (model.lastStats?.let { " · ${it.summary()}" } ?: "")
+        batch.ideasSource = "propuestas por ${model.label} en ${SystemClock.elapsedRealtime() - t0} ms" + (model.lastStats?.let { " · ${it.summary()}" } ?: "")
         batch.addLog("Ideas: ${ideas.joinToString(" | ")}")
         blank.forEachIndexed { k, it ->
             val idea = ideas.getOrNull(k)
@@ -100,7 +135,8 @@ class FactoryScripts(
         }
     }
 
-    private fun writeScript(model: TextModel, item: BatchItem) {
+    private fun writeScript(provider: ScriptProvider, item: BatchItem) {
+        val model = provider.model
         val r = batch.request
         val avoid = batch.items.filter { it.index != item.index && it.title.isNotBlank() }.map { it.title }
         val angle = ScriptPrompts.ANGLES[(item.index + r.seed).mod(ScriptPrompts.ANGLES.size)]
@@ -112,12 +148,14 @@ class FactoryScripts(
         try {
             val outcome = if (r.kind == "narrativo") {
                 val others = batch.items.filter { it.index != item.index }
-                ScriptGenerator.narrative(model, item.idea, r.genre, r.seconds, id, r.voice, seed, avoid, null,
+                ScriptGenerator.narrative(provider, item.idea, r.genre, r.seconds, id, r.voice, seed, avoid,
                     recent = others.mapNotNull { com.viralstudio.ai.narrative.story.StoryFormat.of(it.format) },
-                    recentHooks = others.mapNotNull { com.viralstudio.ai.narrative.story.HookType.of(it.hook) })
+                    recentHooks = others.mapNotNull { com.viralstudio.ai.narrative.story.HookType.of(it.hook) },
+                    recentStructures = others.map { it.structure }.filter { it.isNotBlank() })
             } else {
-                ScriptGenerator.medical(model, item.idea, knowledge(), ProjectAssets(context).library, r.seconds, id, seed, avoid, angle)
+                ScriptGenerator.medical(model, item.idea, knowledge(), ProjectAssets(context).library, r.seconds, id, seed, avoid, angle, library)
             }
+            item.provider = provider.label
             item.timings = item.timings + ("guion" to SystemClock.elapsedRealtime() - t0)
             val calls = outcome.audit.calls
             item.llm = "${calls.size} llamadas · entrada ${calls.sumOf { it.stats?.prefillTokens ?: 0 }} tokens · generados ${calls.sumOf { it.stats?.decodeTokens ?: 0 }} tokens · " +
@@ -138,7 +176,17 @@ class FactoryScripts(
                     progress(5, item.index, "${p.scenes.size} escenas 3D")
                 }
             }
-            if (file.isFile) {
+            item.structure = outcome.audit.skill.firstOrNull()?.substringAfter("estructura «", "")?.substringBefore("»").orEmpty()
+            val claims = outcome.audit.claims
+            if (file.isFile && claims?.blocked == true) {
+                // Un aviso no basta: con afirmaciones sin respaldo NO se exporta automáticamente.
+                item.projectPath = file.absolutePath
+                item.status = BatchItem.REVIEW
+                item.claims = claims.lines().filter { "SIN RESPALDO" in it }
+                item.failedStage = "Verificación de datos"
+                item.error = "${claims.unsupported.size} afirmaciones sin respaldo verificado: no se exporta automáticamente. Revísalas y apruébalo manualmente o descártalo."
+                batch.addLog("Video ${item.index + 1}: guion «${item.title}» en revisión (${claims.unsupported.size} afirmaciones sin respaldo)")
+            } else if (file.isFile) {
                 item.projectPath = file.absolutePath
                 item.status = BatchItem.SCRIPTED
                 batch.addLog("Video ${item.index + 1}: guion listo «${item.title}» (${item.warnings.size} avisos)")
@@ -146,6 +194,9 @@ class FactoryScripts(
                 fail(item, "Generación del guion", "No se obtuvo un guion válido: ${outcome.errors.take(4).joinToString("; ")}. " +
                     "La auditoría completa (prompts y respuestas del modelo) está en «Copiar diagnóstico completo».")
             }
+        } catch (e: RemoteModelException) {
+            if (e.kind == RemoteModelException.Kind.ERROR || e.kind == RemoteModelException.Kind.NETWORK) fail(item, "Generación del guion", e.message ?: "Error de Gemini")
+            else throw e
         } catch (e: Throwable) {
             fail(item, "Generación del guion", e.message ?: e.javaClass.simpleName)
         }

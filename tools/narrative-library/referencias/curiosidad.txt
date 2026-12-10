@@ -1,0 +1,135 @@
+@cur-01 | curiosidad | explicacion | contradiccion | Por qué el cielo es azul | cielo,luz,atmosfera
+El cielo no es azul porque refleje el mar. [n]
+La luz blanca del Sol es una mezcla de todos los colores, y al cruzar la atmósfera choca con las moléculas del aire. [h:cielo-03]
+La atmósfera dispersa mucho más la luz azul que la roja: a eso se le llama dispersión de Rayleigh. [h:cielo-01]
+Esa luz azul se dispersa en todas direcciones, y por eso el cielo entero se ve azul. [h:cielo-01]
+Al atardecer, la luz cruza más atmósfera y gran parte del azul se dispersa antes de llegar: por eso se ve rojizo. [h:cielo-02]
+= Contradicción como gancho, mecanismo en tres pasos con respaldo y un cierre que explica otro fenómeno con la misma idea.
+
+@cur-02 | curiosidad | capas | afirmacion | El pulpo, un animal de otro planeta | pulpo,animales,mar
+El pulpo tiene tres corazones. [h:pulpo-01]
+Y su sangre no es roja: es azul, por una proteína con cobre llamada hemocianina. [h:pulpo-01]
+Pero lo más raro está en sus brazos: ahí se concentra gran parte de sus neuronas. [h:pulpo-02]
+Es decir, cada brazo procesa buena parte de lo que toca sin esperar órdenes del cerebro. [p]
+Un animal que, en cierto modo, piensa con las manos. [o]
+= Capas de datos cada vez más raros; la deducción se marca como hipótesis y el cierre como opinión.
+
+@cur-03 | curiosidad | explicacion | pregunta | Por qué se te arrugan los dedos en el agua | piel,agua,cuerpo
+¿Por qué se te arrugan los dedos después de un baño largo? [n]
+Durante años se creyó que la piel simplemente absorbía agua y se hinchaba. [n]
+Pero si los nervios de un dedo están dañados, ese dedo no se arruga. [h:piel-02]
+Eso demostró que es una respuesta del sistema nervioso: los vasos de las yemas se estrechan. [h:piel-02]
+Algunos científicos creen que esas arrugas ayudan a agarrar objetos mojados, aunque se sigue estudiando. [p]
+= Pregunta cotidiana, mito y prueba que lo desmonta; la explicación evolutiva aparece como hipótesis en estudio.
+
+@cur-04 | curiosidad | mito_realidad | contradiccion | El mapa de la lengua es falso | lengua,gusto,mito
+Seguro te enseñaron que la punta de la lengua detecta lo dulce y el fondo, lo amargo. [n]
+Ese mapa de la lengua es un mito. [h:lengua-01]
+Toda la lengua tiene receptores para todos los sabores básicos. [h:lengua-01]
+Y el picante, ni siquiera es un sabor. [h:picante-01]
+La capsaicina del chile activa los receptores de calor y dolor de tu boca: por eso sientes que quema. [h:picante-01]
+= Mito contra realidad con un segundo giro (el picante) que sube la sorpresa al final.
+
+@cur-05 | curiosidad | cadena | consecuencia | Por qué ves el rayo antes de oír el trueno | rayo,tormenta,sonido
+En una tormenta, primero ves el destello y segundos después oyes el trueno. [n]
+Nacen en el mismo instante, pero la luz viaja muchísimo más rápido que el sonido. [h:rayo-01]
+El sonido, en el aire, recorre aproximadamente un kilómetro cada tres segundos. [h:rayo-02]
+Así que si cuentas tres segundos entre el destello y el trueno, el rayo cayó a un kilómetro más o menos. [p]
+Y un rayo puede calentar el aire a unos 27 000 grados, cinco veces la temperatura de la superficie del Sol. [h:rayo-03]
+= Efecto visible, causa, aplicación práctica y un dato final más impactante con respaldo.
+
+@cur-06 | curiosidad | capas | revelacion_parcial | La Luna se está yendo | luna,espacio,tierra
+La Luna se está despidiendo, muy despacio. [n]
+Cada año se aleja de la Tierra unos 3,8 centímetros. [h:luna-01]
+Siempre nos muestra la misma cara, porque tarda lo mismo en girar sobre sí misma que en rodearnos. [h:luna-03]
+Además, mueve los océanos: las mareas se deben sobre todo a su gravedad. [h:luna-02]
+Y ayuda a estabilizar la inclinación del eje de la Tierra, lo que hace el clima más estable. [h:luna-04]
+= Revelación parcial y datos en capas, del más curioso al que más importa.
+
+@cur-07 | curiosidad | explicacion | afirmacion | Tu cerebro gasta como un adolescente con tarjeta | cerebro,energia,cuerpo
+Tu cerebro pesa cerca del 2 % de tu cuerpo, pero gasta alrededor del 20 % de su energía en reposo. [h:cerebro-01]
+Aunque estés quieto en el sofá, no deja de trabajar. [n]
+Curiosamente, el tejido del cerebro no siente dolor: no tiene receptores de dolor. [h:cerebro-02]
+Por eso algunas operaciones del cerebro se hacen con el paciente despierto. [h:cerebro-02]
+= Afirmación con cifra respaldada, un giro inesperado y su consecuencia práctica.
+
+@cur-08 | curiosidad | cadena | pregunta | Por qué bostezamos cuando otro bosteza | bostezo,cerebro,social
+¿Ya bostezaste leyendo esto? [n]
+Ver bostezar a otra persona aumenta las ganas de bostezar: el bostezo es contagioso. [h:bostezo-01]
+Ni siquiera hace falta verlo; a veces basta con leer o pensar en un bostezo. [p]
+Una de las ideas que se estudian es que está ligado a la empatía, aunque no está demostrado. [p]
+= Pregunta interactiva; un hecho respaldado y dos hipótesis declaradas como tales.
+
+@cur-09 | curiosidad | mito_realidad | contradiccion | El hielo no debería flotar | hielo,agua,fisica
+Casi todas las sustancias, al solidificarse, se vuelven más densas y se hunden. [n]
+El agua es una excepción. [n]
+El hielo flota porque es menos denso que el agua líquida. [h:hielo-01]
+Gracias a eso, los lagos se congelan por arriba y el hielo protege el agua de abajo. [p]
+Y en la montaña, otra rareza: el agua hierve a menos de 100 grados porque hay menos presión. [h:agua-02]
+= Contradicción con lo esperable, explicación y una segunda curiosidad del mismo elemento.
+
+@cur-10 | curiosidad | capas | afirmacion | Los tiburones son más antiguos que los árboles | tiburon,animales,evolucion
+Los tiburones existen desde antes que los árboles. [h:tiburon-01]
+Aparecieron hace más de 400 millones de años. [h:tiburon-01]
+Han sobrevivido a extinciones que acabaron con la mayoría de las especies de su tiempo. [p]
+Cuando el primer árbol echó raíces, los tiburones ya llevaban mucho tiempo nadando. [p]
+= Afirmación contraintuitiva, el dato respaldado y una imagen final que lo vuelve memorable.
+
+@cur-11 | curiosidad | explicacion | pregunta | Por qué estornudas al mirar el sol | estornudo,luz,genetica
+¿Te pasa que estornudas cuando sales al sol? [n]
+No es tu imaginación: se llama reflejo fótico del estornudo. [h:estornudo-02]
+Una luz brillante provoca el estornudo en algunas personas, y es un rasgo que se hereda. [h:estornudo-02]
+El estornudo es un reflejo que expulsa aire con fuerza para sacar lo que irrita la nariz. [h:estornudo-01]
+Por qué la luz activa ese reflejo todavía no se sabe con certeza. [p]
+= Pregunta de experiencia común, nombre del fenómeno y un cierre honesto sobre lo que aún no se sabe.
+
+@cur-12 | curiosidad | capas | revelacion_parcial | Las estrellas que miras quizá ya no existen | estrellas,luz,espacio
+Cuando miras una estrella, estás mirando el pasado. [n]
+La luz viaja a casi 300 000 kilómetros por segundo. [h:luz-01]
+Aun así, la luz de muchas estrellas salió de ellas hace cientos o miles de años. [h:estrellas-01]
+Así que algunas de las que ves esta noche podrían haber cambiado mucho desde entonces. [p]
+= Revelación parcial, dato respaldado y una deducción marcada como posibilidad, sin exagerar.
+
+@cur-13 | curiosidad | explicacion | afirmacion | En Venus un día dura más que un año | venus,planetas,espacio
+En Venus, un día dura más que un año. [h:venus-01]
+Gira sobre sí mismo más despacio de lo que tarda en rodear el Sol. [h:venus-01]
+Marte, en cambio, es rojo por algo muy terrestre: óxido de hierro. [h:marte-01]
+Un planeta con días eternos y otro oxidado: el sistema solar es más raro de lo que parece. [o]
+= Afirmación imposible a primera vista, explicación y un contraste con otro planeta.
+
+@cur-14 | curiosidad | cadena | consecuencia | Por qué el café te quita el sueño | cafeina,sueño,cerebro
+Tomas un café y el cansancio desaparece, pero no porque te dé energía. [n]
+Durante el día, en tu cerebro se acumula una sustancia llamada adenosina. [h:cafeina-01]
+La adenosina favorece la sensación de sueño. [h:cafeina-01]
+La cafeína bloquea los receptores donde actúa la adenosina, y el aviso de cansancio no llega. [h:cafeina-01]
+El cansancio sigue ahí: solo dejaste de oír la alarma. [o]
+= Consecuencia conocida, cadena causal respaldada y un cierre que reinterpreta la experiencia.
+
+@cur-15 | curiosidad | mito_realidad | contradiccion | Los dedos de los pies te ganan la carrera | uñas,pelo,cuerpo
+Tus uñas no crecen todas igual. [n]
+Las de las manos crecen más rápido que las de los pies. [h:unas-01]
+Y tu pelo crece algo más de un centímetro al mes. [h:pelo-01]
+Incluso los gemelos idénticos tienen huellas dactilares distintas. [h:huellas-01]
+Tu cuerpo está lleno de detalles que solo son tuyos. [o]
+= Datos cortos en capas sobre el propio cuerpo del espectador, con un cierre emocional.
+
+@cur-16 | curiosidad | capas | afirmacion | Una ballena más grande que un dinosaurio | ballena,animales
+El animal más grande que ha existido no es un dinosaurio. [h:ballena-01]
+Es la ballena azul, el animal más grande que se conoce. [h:ballena-01]
+Mientras tanto, en el otro extremo, el colibrí puede volar hacia atrás. [h:colibri-01]
+Y los delfines duermen con la mitad del cerebro, mientras la otra mitad vigila. [h:delfin-01]
+= Datos de animales en contraste de tamaños y habilidades; cada uno respaldado.
+
+@cur-17 | curiosidad | explicacion | pregunta | Por qué el olor de una casa te devuelve a la infancia | olfato,memoria,cerebro
+¿Te ha pasado que un olor te devuelve de golpe a la casa de tu abuela? [n]
+Los olores despiertan recuerdos con facilidad. [h:olfato-01]
+El olfato llega muy directo a zonas del cerebro ligadas a la memoria y la emoción. [h:olfato-01]
+Por eso un perfume puede hacerte sentir algo antes de que sepas por qué. [p]
+= Pregunta emotiva, mecanismo respaldado y deducción presentada con prudencia.
+
+@cur-18 | curiosidad | cadena | consecuencia | La mitad del oxígeno que respiras viene del mar | oceano,oxigeno,plantas
+Al menos la mitad del oxígeno de la Tierra viene del océano. [h:oceano-01]
+Lo produce el fitoplancton: algas y otros organismos diminutos que flotan en el océano. [h:oceano-01]
+Como las plantas, fabrican su alimento con la luz del Sol y liberan oxígeno. [h:plantas-01]
+Y la mayor parte del fondo del océano todavía no se ha explorado directamente. [h:oceano-02]
+= Consecuencia personal como gancho, causa respaldada y un cierre que abre curiosidad.

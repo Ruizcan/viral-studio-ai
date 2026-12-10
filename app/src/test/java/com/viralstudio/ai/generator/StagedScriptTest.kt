@@ -26,10 +26,14 @@ class StagedScriptTest {
         /** Respuestas a las llamadas de reparación del control de calidad (vacía = no repara). */
         val repairs = ArrayDeque<String>()
         val repairCalls = ArrayList<String>()
+        /** Respuestas a la llamada de remates alternativos (humor). */
+        val humor = ArrayDeque<String>()
+        val humorCalls = ArrayList<String>()
         override val label = "prueba"
         override var lastStats: LlmStats? = null
         override fun generate(system: String, user: String, regex: String?, seed: Int, maxTokens: Int, temperature: Double): String {
             if ("Reescribe SOLO las líneas" in user) { repairCalls += user; lastStats = null; return repairs.removeFirstOrNull() ?: "" }
+            if ("remates DISTINTOS" in user) { humorCalls += user; lastStats = null; return humor.removeFirstOrNull() ?: "" }
             calls += system to user
             val a = queue.removeFirstOrNull() ?: ""
             lastStats = LlmStats(1.0, 300, if (a == TRUNC) maxTokens else a.length / 4, 200.0, 15.0, a.length)
@@ -76,7 +80,10 @@ class StagedScriptTest {
         // un protagonista coherente (el más frecuente), no uno distinto por escena
         assertEquals(1, p.cast.size)
         assertTrue(o.audit.fallbacks.any { "protagonista" in it })
-        assertEquals(2, o.audit.calls.count { !it.stage.startsWith("QC") })
+        assertEquals(2, o.audit.calls.count { !it.stage.startsWith("QC") && !it.stage.startsWith("Humor") })
+        // humor: una llamada de remates alternativos; sin respuesta se conserva el remate original
+        assertEquals(1, m.humorCalls.size)
+        assertNotNull(o.audit.humor)
         assertTrue(o.audit.text().contains("Respuesta original") && o.audit.text().contains("Pipo"))
         // la narración es SIEMPRE la del modelo
         p.scenes.forEach { s -> assertTrue(s.narration, realStory.contains(s.narration.take(20))) }

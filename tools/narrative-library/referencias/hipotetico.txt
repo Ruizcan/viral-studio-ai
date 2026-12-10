@@ -1,0 +1,164 @@
+@hip-01 | hipotetico | progresion_temporal | pregunta | Si tu sombra se independizara | sombra,cuerpo,cotidiano
+¿Y si mañana tu sombra dejara de copiar tus movimientos? [f]
+Primer minuto. Levantas la mano para saludar y tu sombra se queda con los brazos cruzados. [f]
+Primera hora. En el autobús, tu sombra se acomoda en el asiento de al lado, aunque está ocupado. [f]
+Día uno. Por la noche, sin luz, no sabes dónde está, y eso te inquieta más de lo que esperabas. [f]
+Día siete. Descubres que de noche sale a pasear por calles que tú nunca has pisado. [f]
+Un mes después. Ya no le pides que te imite; le preguntas, en voz baja, qué vio hoy. [f]
+= Progresión con un detalle imposible que pasa de lo gracioso a lo íntimo; cada momento añade una consecuencia distinta.
+
+@hip-02 | hipotetico | progresion_temporal | situacion | El día que dejaste de necesitar comer | cuerpo,comida,social
+Te sientas a desayunar y descubres que no tienes hambre, ni ese día ni nunca más. [f]
+Primera hora. Te sobra tanto tiempo en la mañana que llegas temprano al trabajo por primera vez. [f]
+Día uno. En la comida familiar todos comen y tú solo sostienes un vaso de agua, sin saber qué hacer con las manos. [f]
+Día siete. Tu billetera engorda, pero tus amigos dejan de invitarte a cenar. [f]
+Un mes después. Pasas frente a una panadería, el olor te detiene y te das cuenta de que extrañas algo que no era hambre. [f]
+Un año después. Organizas cenas solo para ver comer a los demás: era la mesa, no la comida. [f]
+= Arranque de situación sin pregunta; mezcla consecuencias prácticas, sociales y emocionales y cierra con una idea humana.
+
+@hip-03 | hipotetico | progresion_temporal | consecuencia | Si recordaras absolutamente todo | memoria,mente
+Hoy no pudiste olvidar ni un solo detalle de los últimos diez años, y eso te está agotando. [f]
+Primer minuto. Recuerdas la matrícula de cada auto que viste ayer, sin haberlo intentado. [f]
+Primera hora. Una canción en la radio te devuelve, con todos sus olores, una tarde de hace quince años. [f]
+Día uno. Ganas cada discusión, porque recuerdas palabra por palabra lo que dijo cada uno. [f]
+Día siete. Nadie quiere discutir contigo, y empiezas a extrañar que alguien te lleve la contraria. [f]
+Un año después. Pagarías por olvidar una sola cosa: la cara de tu abuela el último día que la viste. [f]
+= Gancho de consecuencia: arranca por el coste y luego muestra cómo se llega ahí; el final convierte la ventaja en carga.
+
+@hip-04 | hipotetico | transformacion_progresiva | situacion | Si empezaras a ver los colores de los sonidos | sentidos,musica
+Suena tu alarma y, por un instante, la ves: una mancha amarilla que vibra sobre la mesa de noche. [f]
+Primer día. Tu jefe habla en gris y la risa de tu compañera deja chispas naranjas en el aire. [f]
+Primera semana. Cierras los ojos en un concierto y aun así ves la música pintar el escenario. [f]
+Primer mes. Las calles con tráfico te marean: son una tormenta de colores sucios. [f]
+Seis meses después. Te mudas a un pueblo silencioso, y por primera vez el silencio tiene un color: azul oscuro. [f]
+= Transformación que empieza pequeña y crece; cada etapa cambia la relación con el entorno, sin datos científicos.
+
+@hip-05 | hipotetico | transformacion_progresiva | in_medias_res | Si te encogieras un centímetro cada día | cuerpo,tamaño
+Ya no alcanzas el estante de la cocina, y hace una semana te sobraban diez centímetros. [f]
+Primer mes. Compras ropa en la sección infantil y aprendes a no dar explicaciones. [f]
+Tercer mes. Tu gato, que antes te ignoraba, ahora te mira como a una presa. [f]
+Sexto mes. Recorres tu casa como un explorador: el sofá es una montaña y la alfombra, un bosque. [f]
+Un año después. Una gota de lluvia te empapa de pies a cabeza, y te ríes como un niño. [f]
+= Empieza en plena consecuencia; la transformación pasa del problema al peligro y termina en asombro.
+
+@hip-06 | hipotetico | transformacion_progresiva | revelacion_parcial | Si tu voz se volviera la de otra persona | voz,identidad
+El día que tu madre no reconoció tu voz por teléfono, empezó todo. [f]
+Primer día. Hablas y sale la voz grave de un señor mayor que no conoces. [f]
+Primera semana. Practicas frente al espejo para que tu cara coincida con lo que oyes. [f]
+Primer mes. Un desconocido te detiene en la calle: jura que esa voz era de su padre. [f]
+Seis meses después. Grabas un audio para él, y por primera vez esa voz te parece tuya. [f]
+= Revelación parcial al inicio; cada etapa profundiza la extrañeza hasta un final emotivo que resignifica el cambio.
+
+@hip-07 | hipotetico | supervivencia | in_medias_res | Si te quedaras solo en una ciudad vacía | soledad,ciudad
+La avenida más transitada de tu ciudad está vacía, y llevas tres días sin oír otra voz. [f]
+Lo primero que haces es tocar todas las puertas del edificio, una por una. [f]
+Después aprendes qué tiendas dejaron comida y cuáles solo dejaron silencio. [f]
+Encender una radio y oír solo estática se convierte en tu ritual de cada mañana. [f]
+Pintas en una azotea, con letras enormes, la palabra AQUÍ. [f]
+Una noche, a lo lejos, otra luz se enciende y se apaga tres veces. [f]
+= Supervivencia sin etiquetas de tiempo: decisiones concretas con su coste emocional y un final abierto con esperanza.
+
+@hip-08 | hipotetico | supervivencia | situacion | Si se acabara el agua dulce de tu ciudad | agua,ciudad,escasez
+El grifo tose, escupe aire y se queda en silencio. [f]
+En el supermercado, la última botella de agua se convierte en una discusión entre desconocidos. [f]
+Aprendes a lavar los platos con el agua de cocinar la pasta. [f]
+Los vecinos instalan lonas en las azoteas para atrapar cada gota de lluvia. [f]
+Cuando por fin vuelve el agua, te quedas mirando el chorro, incapaz de cerrar la llave. [f]
+= Situación inicial muy visual; cada línea es una adaptación concreta; el final se queda en una imagen emocional.
+
+@hip-09 | hipotetico | supervivencia | consecuencia | Si despertaras sin poder hablar el idioma de nadie | idioma,comunicacion
+Hoy pediste un café y te sirvieron una sopa, y no supiste explicar el error. [f]
+Al despertar, todos hablaban un idioma que nunca habías oído, y tú solo el tuyo. [f]
+Aprendes que señalar, sonreír y dibujar resuelven más de lo que creías. [f]
+Una niña te enseña cinco palabras a cambio de que le hagas avioncitos de papel. [f]
+Una semana después, sueñas por primera vez en el idioma nuevo, y te despiertas llorando. [f]
+= Arranca por una consecuencia pequeña y absurda; la supervivencia se cuenta en aprendizajes, con un final ambiguo.
+
+@hip-10 | hipotetico | consecuencias_inesperadas | afirmacion | Si nadie pudiera mentir | sociedad,verdad
+Nadie en el mundo puede mentir desde esta mañana, y parecía una gran noticia. [f]
+En el desayuno, tu hermano te dice exactamente lo que piensa de tu peinado. [f]
+En la oficina, las reuniones duran cinco minutos y terminan en silencio incómodo. [f]
+Los anuncios de televisión desaparecen, porque nadie se atreve a prometer nada. [f]
+Por la noche, alguien te pregunta si lo quieres, y por primera vez te asusta la respuesta. [f]
+= Afirmación que suena positiva y se tuerce; consecuencias en cadena de lo cómico a lo íntimo.
+
+@hip-11 | hipotetico | consecuencias_inesperadas | pregunta | Si cada persona solo pudiera decir cien palabras al día | palabras,comunicacion
+¿Qué dirías si solo tuvieras cien palabras al día? [f]
+Por la mañana gastas veinte discutiendo con el despertador, y te arrepientes enseguida. [f]
+En el trabajo, los correos se vuelven poemas: nadie escribe nada que no importe. [f]
+Las parejas aprenden a pelear con miradas y a reconciliarse con gestos. [f]
+A las once de la noche, te queda una sola palabra, y decides gastarla en un «gracias». [f]
+= Pregunta directa y personal; la regla imposible genera consecuencias inesperadas y un remate tierno.
+
+@hip-12 | hipotetico | consecuencias_inesperadas | consecuencia | Si los gatos pudieran hablar | animales,mascotas,humor
+Tu gato acaba de pedirte, con educación, que cambies de marca de croquetas. [f]
+Los veterinarios ya no adivinan: los pacientes se quejan con todo detalle. [f]
+Las redes se llenan de gatos opinando, y resulta que tienen opiniones sobre todo. [f]
+Te enteras de lo que tu gato pensaba de tu exnovio, y no era nada bueno. [f]
+Lo más raro llega después: cuando por fin puede hablar, casi siempre prefiere quedarse callado. [f]
+= Consecuencia llamativa como gancho; humor ligero con escalada y un remate que da la vuelta a la premisa.
+
+@hip-13 | hipotetico | causa_efecto | afirmacion | Si la Tierra dejara de girar | tierra,planeta,dia
+La Tierra gira sobre su eje aproximadamente cada 24 horas, y eso nos da el día y la noche. [h:tierra-02]
+Imagina que deja de hacerlo, aunque fuera de forma suave y sin catástrofe. [f]
+En tu casa, el sol se quedaría fijo en el mismo punto del cielo durante meses. [f]
+En tu ciudad, el lado de día se volvería un horno, y el de noche, un congelador. [f]
+En el mundo, la gente migraría hacia la franja del atardecer, la única templada. [f]
+Y el amanecer, eso que nunca miras, se convertiría en un recuerdo de los abuelos. [f]
+= El único dato real va al inicio y está respaldado; el resto es ficción declarada («imagina») en escalas: casa, ciudad, mundo.
+
+@hip-14 | hipotetico | causa_efecto | consecuencia | Si la luz del Sol tardara un día en llegar | sol,luz,espacio
+La luz del Sol tarda unos 8 minutos y 20 segundos en llegar a la Tierra. [h:sol-01]
+Eso significa que, si el Sol desapareciera, seguiríamos viéndolo brillar durante esos minutos. [p]
+Ahora imagina que, por un capricho del universo, la luz tardara un día entero. [f]
+Cada amanecer sería una noticia vieja: verías el sol de ayer. [f]
+Y si algo le pasara, tendrías un día completo de cielo normal sin saberlo. [f]
+= Un hecho verificado, una deducción presentada como hipótesis y después ficción clara; sin cifras inventadas.
+
+@hip-15 | hipotetico | causa_efecto | pregunta | Si desapareciera internet un mes | internet,sociedad
+¿Qué cambiaría primero si internet se apagara un mes? [f]
+En tu casa, el silencio de la primera noche sería extraño, casi incómodo. [f]
+En tu barrio, la gente volvería a preguntar por direcciones y a recomendar médicos de boca en boca. [f]
+En tu ciudad, los bancos harían filas que no se veían desde hace décadas. [f]
+En el mundo, muchos descubrirían que no saben el número de teléfono de su propia madre. [f]
+= Escalas de causa y efecto con un cierre que conecta lo global con lo personal.
+
+@hip-16 | hipotetico | cotidiano_que_evoluciona | situacion | Si tu reflejo tardara un segundo | espejo,cotidiano
+Te lavas los dientes y tu reflejo termina un segundo después que tú. [f]
+Al principio es divertido: le haces muecas y él te las devuelve con retraso. [f]
+Luego te peinas mirando el pasado, y siempre sales despeinado de casa. [f]
+Un día te mueves rápido y, por un instante, tu reflejo te mira sin hacer nada. [f]
+Ahora te lavas los dientes de espaldas al espejo, por si acaso. [f]
+= Rutina con un detalle imposible que evoluciona de lo cómico a lo inquietante y vuelve a la rutina transformada.
+
+@hip-17 | hipotetico | cotidiano_que_evoluciona | in_medias_res | Si las plantas de tu casa crecieran de noche un metro | plantas,casa
+La planta del salón llegó al techo anoche, y el helecho ya está empujando la puerta. [f]
+Por la mañana, recortas hojas antes de poder llegar a la cafetera. [f]
+Tus vecinos te piden esquejes: nadie había visto tomates tan grandes en un balcón. [f]
+La casa huele siempre a bosque mojado, y duermes mejor que nunca. [f]
+Un día te sorprendes cerrando las ventanas para que no se escape el jardín. [f]
+= Arranque en plena acción; la rareza se vuelve costumbre y el final es la nueva normalidad.
+
+@hip-18 | hipotetico | cotidiano_que_evoluciona | consecuencia | Si los relojes avanzaran según tu ánimo | tiempo,emociones
+Llegaste dos horas tarde al trabajo porque estabas demasiado feliz desayunando. [f]
+Desde hoy, todos los relojes que miras corren rápido si estás contento y lento si estás triste. [f]
+Las tardes con amigos se te escapan en minutos; las colas del banco duran días. [f]
+Aprendes a ponerte triste a propósito cuando quieres que una buena noche dure más. [f]
+Y entiendes, por fin, por qué tu abuelo siempre decía que los veranos de niño eran eternos. [o]
+= Consecuencia como gancho; la regla fantástica dramatiza una sensación real y cierra con una opinión, no con un dato.
+
+@hip-19 | hipotetico | progresion_temporal | situacion | Si cada mentira te hiciera estornudar | cuerpo,verdad,humor
+Le dices a tu jefe que el tráfico estaba terrible y estornudas tan fuerte que se te cae el café. [f]
+Primer día. Descubres que cada mentira, por pequeña que sea, termina en un estornudo. [f]
+Primera semana. En las reuniones, todos te miran cuando alguien pregunta si leíste el informe. [f]
+Primer mes. Tu suegra te pregunta si te gusta su sopa, y llevas pañuelos por si acaso. [f]
+Seis meses después. Eres el único invitado al que todos le piden opinión sincera. [r]
+= Mezcla hipótesis y humor; progresión temporal con escalada social y un remate ligero.
+
+@hip-20 | hipotetico | consecuencias_inesperadas | afirmacion | Si todos tuviéramos el mismo rostro | identidad,sociedad
+Desde esta mañana, todas las personas del mundo tienen exactamente la misma cara. [f]
+Las fotos de pasaporte dejan de servir y los aeropuertos se paralizan. [f]
+Las parejas inventan señas secretas para reconocerse en la calle. [f]
+La moda explota: sombreros, tatuajes y peinados imposibles para ser alguien distinto. [f]
+Y descubres que reconoces a tu madre desde lejos, solo por cómo camina. [f]
+= Afirmación imposible y masiva; consecuencias en cadena y un final íntimo que da sentido a la premisa.

@@ -241,13 +241,35 @@ object NarrativeDirector {
             reason = chosen.why + variant + (if (recent.contains(format)) " · se repite formato porque es el único adecuado" else ""))
     }
 
+    /**
+     * Cambia la estructura del plan a la elegida por una skill narrativa (formato, gancho y si
+     * avanza por momentos). Papeles y etiquetas se reparten de nuevo; en humor la última línea
+     * siempre es el remate.
+     */
+    fun reshape(p: StoryPlan, format: StoryFormat, hook: HookType, temporal: Boolean, reason: String): StoryPlan {
+        val n = p.lines
+        val scale = when {
+            p.genre == "terror" -> NIGHT_TIMES
+            format == StoryFormat.ESCENARIO_HIPOTETICO -> HYPOTHETICAL_TIMES
+            else -> LIFE_TIMES
+        }
+        val labels: List<String?> = if (temporal && n >= 4) listOf<String?>(null) + spread(scale, n - 1) else List(n) { null }
+        var roles = roles(format, p.genre, n)
+        if (p.genre == "humor" && roles.last() != Roles.REMATE) roles = roles.dropLast(1) + Roles.REMATE
+        val examples = StoryExamples.BY_FORMAT.getValue(format)
+        return p.copy(format = format, hook = hook, roles = roles, timeLabels = labels,
+            example = if (format == p.format) p.example else examples.first(), reason = reason)
+    }
+
     /** Ajusta el plan a las líneas realmente obtenidas (papeles y etiquetas se reparten de nuevo). */
     fun fit(p: StoryPlan, n: Int): StoryPlan {
         if (n == p.lines || n < 1) return p
         val first = p.timeLabels.firstOrNull { it != null }
         val labels: List<String?> = if (first == null || n < 2) List(n) { null }
             else listOf<String?>(null) + spread(listOf(HYPOTHETICAL_TIMES, LIFE_TIMES, NIGHT_TIMES).first { first in it }, n - 1)
-        return p.copy(lines = n, roles = roles(p.format, p.genre, n), timeLabels = labels)
+        var roles = roles(p.format, p.genre, n)
+        if (p.genre == "humor" && p.roles.lastOrNull() == Roles.REMATE && roles.last() != Roles.REMATE) roles = roles.dropLast(1) + Roles.REMATE
+        return p.copy(lines = n, roles = roles, timeLabels = labels)
     }
 
     // ------------------------------------------------------------------ instrucciones compactas
@@ -265,7 +287,7 @@ object NarrativeDirector {
      * 300 tokens de entrada (los modelos de 1,5 B copian los rótulos abstractos y obedecen mejor
      * a un ejemplo; ver docs/NARRATIVA.md).
      */
-    fun prompt(p: StoryPlan, idea: String, avoidTitles: List<String> = emptyList(), withExample: Boolean = true): Pair<String, String> {
+    fun prompt(p: StoryPlan, idea: String, avoidTitles: List<String> = emptyList(), withExample: Boolean = true, extra: List<String> = emptyList()): Pair<String, String> {
         val system = "Eres guionista de videos de TikTok en español latinoamericano. Escribes frases concretas y visuales para narrar en voz alta. Nunca inventas cifras ni datos."
         val user = buildString {
             if (withExample) {
@@ -283,6 +305,7 @@ object NarrativeDirector {
             p.protagonist?.let { appendLine("Protagonista: $it.") }
             if (p.temporal) appendLine("Desde la línea 2, cada línea empieza con su momento, en este orden: ${p.timeLabels.filterNotNull().joinToString(", ")}.")
             genreRules(p).forEach { appendLine(it) }
+            extra.forEach { appendLine(it) }
             if (avoidTitles.isNotEmpty()) appendLine("No repitas estos títulos: ${avoidTitles.joinToString(" | ").take(200)}")
             appendLine("Escribe ${p.lines} líneas de 10 a 20 palabras; cada una cuenta algo nuevo. Como máximo una pregunta en todo el guion.")
             append("Responde solo con TITULO y ${p.lines} líneas numeradas.")

@@ -1,7 +1,21 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-10 (sistema narrativo: director, calidad del guion, voz por fragmento, dirección visual).
+Última actualización: 2026-12-10 (arquitectura híbrida: proveedores de guion, skills, control de afirmaciones, humor).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
+
+## Arquitectura híbrida (2026-12-10)
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| `SkillLibraryTest` (6 skills y 100 referencias cargan; variedad de estructuras y ganchos; **cada** línea `[h:…]` de la biblioteca tiene respaldo; la ficción de la biblioteca no se bloquea; afirmaciones médicas inventadas, cifras erróneas y «opiniones» científicas se bloquean; corrección con hechos; selección parcial; puntuación de remates) | local | ✅ 8/8 |
+| `GeminiTextTest` con transporte falso, sin red (petición con esquema / con búsqueda; respuesta con razonamiento y fuentes web; límite diario corta **antes** de la red; guion con hecho respaldado en 1 petición conservando la dirección; cifra médica inventada etiquetada «opinión» queda bloqueada) | local | ✅ 5/5 |
+| Fallo real encontrado por esas pruebas: «elimina el 90 por ciento de las toxinas del hígado» se aprobaba como opinión → `ClaimGuard` reconoce «por ciento», días/kilos/vasos y efectos seguros sobre la salud | local | ✅ corregido |
+| `StagedScriptTest` (respuestas REALES de Qwen; ahora con la llamada de remates de humor) | local | ✅ |
+| Regresión completa app + `narrative-jvm` | local | ✅ |
+| `tools/gemini-proxy/worker.js` sintaxis (`node --check`) | local | ✅ (sin desplegar desde aquí) |
+| Chatterbox original PyTorch, misma frase/voz/semilla, exaggeration 0,25–2,0 vs semillas 8–10 | PC | efecto de exaggeration ≤ variación por semilla (tabla en `docs/HIBRIDO.md`) |
+| Gemini real (guion y TTS) | — | ⏳ no ejecutado: requiere tu clave; no se guarda en el entorno |
+| Teléfono | — | ⏳ pendiente |
 
 ## Sistema narrativo (2026-12-10)
 

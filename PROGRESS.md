@@ -153,6 +153,18 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
       ✅ Segunda prueba física: generó y reprodujo 7,3 s de voz sin Internet (208 s en total).
       Pendiente: calidad («un poco robótica», comparación A/B enviada), velocidad (28 × tiempo real) y
       memoria (Android cerró una vez la app por memoria baja con PSS 1,59 GB).
+- [x] **Arquitectura híbrida** (`docs/HIBRIDO.md`, sin probar en el teléfono): proveedores de guion
+      `QwenLocalScriptProvider` / `GeminiScriptProvider` independientes de la voz; modos Profesional,
+      Autónomo y Personalizado; límite diario propio para la cuota gratuita de Gemini; nunca cambia de
+      proveedor solo. Seis skills narrativas en `assets/narrative-skills` con selección por guion (no se
+      envía la biblioteca entera). 100 guiones originales de referencia y 79 hechos con fuente
+      (`tools/narrative-library`). `ClaimGuard` clasifica cada línea (hecho/hipótesis/ficción/humor/
+      opinión) y bloquea la exportación automática si queda un dato sin respaldo (estado «revisión»).
+      `ComedyEngine`: remates alternativos puntuados. Worker gratuito ampliado a `generateContent`.
+      Investigación Chatterbox: el checkpoint LATAM original en PyTorch tampoco responde a
+      `exaggeration` (efecto ≤ ruido de semilla); no se declara control emocional.
+- [ ] **Híbrido en el teléfono**: Gemini guionista con tu clave, comparación Qwen vs Gemini con
+      la misma idea, comparación de voces Gemini TTS y escucha.
 - [ ] **Voz — etapa C en el teléfono**: prueba de 15 s (carga, velocidad, memoria, temperatura, escucha).
 - [ ] **Prueba física** de TTS, AAC, subtítulos, render médico/narrativo e IA local en el teléfono.
 

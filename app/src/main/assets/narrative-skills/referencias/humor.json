@@ -1,0 +1,667 @@
+[
+ {
+  "id": "hum-01",
+  "skill": "humor",
+  "structure": "situacion",
+  "hook": "situacion",
+  "title": "La dieta empieza el lunes",
+  "tags": [
+   "dieta",
+   "comida",
+   "propositos"
+  ],
+  "lines": [
+   {
+    "t": "Este lunes empecé la dieta con una disciplina militar.",
+    "c": "humor"
+   },
+   {
+    "t": "A las nueve tiré a la basura todas las galletas de la casa, con ceremonia.",
+    "c": "humor"
+   },
+   {
+    "t": "A las once las saqué de la basura, porque estaban en su empaque y sería un desperdicio.",
+    "c": "humor"
+   },
+   {
+    "t": "A las doce me comí una para comprobar que seguían en buen estado.",
+    "c": "humor"
+   },
+   {
+    "t": "A la una ya había comprobado el estado de todo el paquete.",
+    "c": "humor"
+   },
+   {
+    "t": "La dieta empieza el lunes. El próximo.",
+    "c": "humor"
+   }
+  ],
+  "why": "Escalada lógica de excusas; el remate retoma la frase inicial y la convierte en un bucle."
+ },
+ {
+  "id": "hum-02",
+  "skill": "humor",
+  "structure": "expectativa_realidad",
+  "hook": "afirmacion",
+  "title": "Mi primer día en el gimnasio",
+  "tags": [
+   "gimnasio",
+   "ejercicio",
+   "propositos"
+  ],
+  "lines": [
+   {
+    "t": "Hoy iba a ser mi primer día como atleta.",
+    "c": "humor"
+   },
+   {
+    "t": "En mi mente, levantaba pesas mientras sonaba música épica.",
+    "c": "humor"
+   },
+   {
+    "t": "En la realidad, tardé quince minutos en entender cómo se ajusta el asiento de una máquina.",
+    "c": "humor"
+   },
+   {
+    "t": "En mi mente, la gente me miraba con admiración.",
+    "c": "humor"
+   },
+   {
+    "t": "En la realidad, un señor de setenta años me preguntó si necesitaba ayuda con la mancuerna rosa.",
+    "c": "humor"
+   },
+   {
+    "t": "Le dije que no. Mentí.",
+    "c": "humor"
+   }
+  ],
+  "why": "Expectativa contra realidad, punto por punto; remate de cinco palabras que no explica nada."
+ },
+ {
+  "id": "hum-03",
+  "skill": "humor",
+  "structure": "giro_comico",
+  "hook": "situacion",
+  "title": "El ruido en la cocina",
+  "tags": [
+   "noche",
+   "cocina",
+   "giro"
+  ],
+  "lines": [
+   {
+    "t": "Eran las tres de la mañana y escuché un ruido en la cocina.",
+    "c": "humor"
+   },
+   {
+    "t": "Agarré lo primero que encontré: una escoba.",
+    "c": "humor"
+   },
+   {
+    "t": "Bajé las escaleras despacio, conteniendo la respiración.",
+    "c": "humor"
+   },
+   {
+    "t": "Encendí la luz de golpe, preparado para lo peor.",
+    "c": "humor"
+   },
+   {
+    "t": "Era mi papá, comiéndose a escondidas el pastel que me tenía prohibido tocar.",
+    "c": "humor"
+   },
+   {
+    "t": "Ahora compartimos un secreto, y la mitad del pastel.",
+    "c": "humor"
+   }
+  ],
+  "why": "Tensión de película de terror desinflada por un giro trivial; el remate añade complicidad."
+ },
+ {
+  "id": "hum-04",
+  "skill": "humor",
+  "structure": "escalada_temporal",
+  "hook": "consecuencia",
+  "title": "Le dije a mi abuela cómo usar el teléfono",
+  "tags": [
+   "abuela",
+   "tecnologia",
+   "familia"
+  ],
+  "lines": [
+   {
+    "t": "Le enseñé a mi abuela a mandar notas de voz y ahora me arrepiento.",
+    "c": "humor"
+   },
+   {
+    "t": "Primer día. Me mandó una nota de voz de cuatro minutos para decirme «hola».",
+    "c": "humor"
+   },
+   {
+    "t": "Primera semana. Ya manda notas de voz en el grupo familiar mientras ve la novela.",
+    "c": "humor"
+   },
+   {
+    "t": "Primer mes. Descubrió los stickers y ahora contesta todo con un gato bailando.",
+    "c": "humor"
+   },
+   {
+    "t": "Seis meses después. Me pidió que le enseñara a silenciar el grupo familiar, porque la molestamos.",
+    "c": "humor"
+   }
+  ],
+  "why": "Progresión de la abuela, de aprendiz a experta; el remate invierte los papeles."
+ },
+ {
+  "id": "hum-05",
+  "skill": "humor",
+  "structure": "situacion",
+  "hook": "in_medias_res",
+  "title": "La planta que no muere",
+  "tags": [
+   "plantas",
+   "casa",
+   "cuidados"
+  ],
+  "lines": [
+   {
+    "t": "Estoy hablándole a una planta de plástico para que crezca.",
+    "c": "humor"
+   },
+   {
+    "t": "Me la regalaron diciendo que era imposible matarla.",
+    "c": "humor"
+   },
+   {
+    "t": "La regué todos los días durante un mes, con mucho cariño.",
+    "c": "humor"
+   },
+   {
+    "t": "Le puse música clásica y la saqué al sol para que se pusiera contenta.",
+    "c": "humor"
+   },
+   {
+    "t": "Ayer descubrí que era de plástico, al leer la etiqueta.",
+    "c": "humor"
+   },
+   {
+    "t": "Lo raro es que se ve más verde.",
+    "c": "humor"
+   }
+  ],
+  "why": "In medias res absurdo, explicación paso a paso y un remate que mantiene la lógica del personaje."
+ },
+ {
+  "id": "hum-06",
+  "skill": "humor",
+  "structure": "expectativa_realidad",
+  "hook": "contradiccion",
+  "title": "Trabajar desde casa",
+  "tags": [
+   "trabajo",
+   "casa",
+   "rutina"
+  ],
+  "lines": [
+   {
+    "t": "Dicen que trabajar desde casa es más cómodo.",
+    "c": "humor"
+   },
+   {
+    "t": "Sí: ahora mi oficina es la cama, mi sala de reuniones es la cama y mi comedor es la cama.",
+    "c": "humor"
+   },
+   {
+    "t": "Me pongo camisa elegante para las videollamadas y pantalón de pijama con dinosaurios.",
+    "c": "humor"
+   },
+   {
+    "t": "Mi compañero de trabajo más cercano es el gato, que pisa el teclado y envía correos al jefe.",
+    "c": "humor"
+   },
+   {
+    "t": "Y aun así, su último correo fue el más claro de toda la semana.",
+    "c": "humor"
+   }
+  ],
+  "why": "Contradicción irónica, detalles concretos y un remate que retoma al gato con un giro inesperado."
+ },
+ {
+  "id": "hum-07",
+  "skill": "humor",
+  "structure": "giro_comico",
+  "hook": "revelacion_parcial",
+  "title": "La cita perfecta",
+  "tags": [
+   "cita",
+   "romance",
+   "giro"
+  ],
+  "lines": [
+   {
+    "t": "Fue la mejor cita de mi vida, hasta que llegó la cuenta.",
+    "c": "humor"
+   },
+   {
+    "t": "Hablamos durante horas de libros, viajes y de lo mucho que odiamos la gente impuntual.",
+    "c": "humor"
+   },
+   {
+    "t": "Pedimos postre, café y hasta otra ronda de postre.",
+    "c": "humor"
+   },
+   {
+    "t": "Cuando llegó la cuenta, los dos sacamos la cartera al mismo tiempo.",
+    "c": "humor"
+   },
+   {
+    "t": "Y los dos descubrimos que habíamos olvidado la nuestra en casa.",
+    "c": "humor"
+   },
+   {
+    "t": "Lavar platos juntos también cuenta como segunda cita.",
+    "c": "humor"
+   }
+  ],
+  "why": "Revelación parcial, situación ideal y un problema compartido; el remate convierte el desastre en romance."
+ },
+ {
+  "id": "hum-08",
+  "skill": "humor",
+  "structure": "situacion",
+  "hook": "situacion",
+  "title": "La reunión que pudo ser un correo",
+  "tags": [
+   "trabajo",
+   "reunion",
+   "oficina"
+  ],
+  "lines": [
+   {
+    "t": "Mi jefe convocó una reunión urgente de dos horas.",
+    "c": "humor"
+   },
+   {
+    "t": "Durante la primera hora, intentamos que funcionara el proyector.",
+    "c": "humor"
+   },
+   {
+    "t": "Durante la segunda, discutimos si la reunión debería haber sido un correo.",
+    "c": "humor"
+   },
+   {
+    "t": "Votamos, y ganó el correo por unanimidad.",
+    "c": "humor"
+   },
+   {
+    "t": "Ahora tenemos una reunión el lunes para redactarlo.",
+    "c": "humor"
+   }
+  ],
+  "why": "Lógica burocrática que se muerde la cola; cada paso es razonable y el conjunto, absurdo."
+ },
+ {
+  "id": "hum-09",
+  "skill": "humor",
+  "structure": "escalada_temporal",
+  "hook": "situacion",
+  "title": "Adopté un gato tímido",
+  "tags": [
+   "gato",
+   "mascota",
+   "casa"
+  ],
+  "lines": [
+   {
+    "t": "Adopté un gato que, según el refugio, era muy tímido.",
+    "c": "humor"
+   },
+   {
+    "t": "Primer día. Se escondió debajo de la cama y no salió ni para comer.",
+    "c": "humor"
+   },
+   {
+    "t": "Primera semana. Salió de noche y tiró, uno por uno, todos mis vasos de la mesa.",
+    "c": "humor"
+   },
+   {
+    "t": "Primer mes. Duerme en mi almohada y yo duermo en el borde de la cama.",
+    "c": "humor"
+   },
+   {
+    "t": "Seis meses después. Las visitas preguntan quién vive aquí y él responde mirándome a mí.",
+    "c": "humor"
+   },
+   {
+    "t": "Tímido, sí. Para pagar el alquiler.",
+    "c": "humor"
+   }
+  ],
+  "why": "Escalada temporal del gato y un remate seco que retoma el adjetivo inicial."
+ },
+ {
+  "id": "hum-10",
+  "skill": "humor",
+  "structure": "expectativa_realidad",
+  "hook": "afirmacion",
+  "title": "Cocinar como en los videos",
+  "tags": [
+   "cocina",
+   "videos",
+   "recetas"
+  ],
+  "lines": [
+   {
+    "t": "La receta del video decía: «lista en quince minutos».",
+    "c": "humor"
+   },
+   {
+    "t": "Minuto uno. El chef corta una cebolla en tres segundos.",
+    "c": "humor"
+   },
+   {
+    "t": "Minuto veinte. Yo sigo llorando frente a la primera mitad.",
+    "c": "humor"
+   },
+   {
+    "t": "El video dice: «agregue una pizca de sal».",
+    "c": "humor"
+   },
+   {
+    "t": "Mi pizca terminó en un plato que podría conservar jamones.",
+    "c": "humor"
+   },
+   {
+    "t": "Al final, el plato quedó exactamente igual al de la foto: la foto del pedido a domicilio.",
+    "c": "humor"
+   }
+  ],
+  "why": "Expectativa contra realidad con números concretos; el remate tiene un giro en su última palabra."
+ },
+ {
+  "id": "hum-11",
+  "skill": "humor",
+  "structure": "giro_comico",
+  "hook": "situacion",
+  "title": "El examen de manejo",
+  "tags": [
+   "auto",
+   "examen",
+   "giro"
+  ],
+  "lines": [
+   {
+    "t": "El día de mi examen de manejo, llegué con tres horas de práctica y mucha fe.",
+    "c": "humor"
+   },
+   {
+    "t": "Arranqué sin frenar, estacioné en dos lugares a la vez y saludé al examinador con el limpiaparabrisas.",
+    "c": "humor"
+   },
+   {
+    "t": "Él escribió en silencio durante todo el recorrido.",
+    "c": "humor"
+   },
+   {
+    "t": "Al bajar, me dio un papel y una palmada en el hombro.",
+    "c": "humor"
+   },
+   {
+    "t": "No era el resultado: era el teléfono de su escuela de manejo.",
+    "c": "humor"
+   }
+  ],
+  "why": "Desastre en escalada, tensión por la espera y un giro que evita el cliché del «aprobé»."
+ },
+ {
+  "id": "hum-12",
+  "skill": "humor",
+  "structure": "situacion",
+  "hook": "consecuencia",
+  "title": "El grupo de la familia",
+  "tags": [
+   "familia",
+   "mensajes",
+   "grupo"
+  ],
+  "lines": [
+   {
+    "t": "Así es como terminé saliendo del grupo familiar a las dos de la mañana.",
+    "c": "humor"
+   },
+   {
+    "t": "Mi tía mandó una foto de un atardecer con el mensaje «buenas noches, bendiciones».",
+    "c": "humor"
+   },
+   {
+    "t": "Mi tío respondió con un audio de siete minutos sobre política.",
+    "c": "humor"
+   },
+   {
+    "t": "Mi mamá preguntó quién era el señor que hablaba en el audio.",
+    "c": "humor"
+   },
+   {
+    "t": "Era mi tío, y ella lleva treinta años casada con él.",
+    "c": "humor"
+   },
+   {
+    "t": "Me salí. Volví a los cinco minutos: no podía perderme cómo terminaba.",
+    "c": "humor"
+   }
+  ],
+  "why": "Consecuencia como gancho, escalada de mensajes reconocibles y un remate que muestra la adicción al drama."
+ },
+ {
+  "id": "hum-13",
+  "skill": "humor",
+  "structure": "expectativa_realidad",
+  "hook": "contradiccion",
+  "title": "Ir al supermercado con lista",
+  "tags": [
+   "compras",
+   "supermercado"
+  ],
+  "lines": [
+   {
+    "t": "Fui al supermercado con una lista de tres cosas.",
+    "c": "humor"
+   },
+   {
+    "t": "Volví con dieciocho bolsas, un cactus y una sartén que hace waffles.",
+    "c": "humor"
+   },
+   {
+    "t": "De la lista, compré una sola cosa.",
+    "c": "humor"
+   },
+   {
+    "t": "Y la que más necesitaba, el papel higiénico, se quedó en el carrito del estacionamiento.",
+    "c": "humor"
+   },
+   {
+    "t": "El cactus está bien, gracias por preguntar.",
+    "c": "humor"
+   }
+  ],
+  "why": "Contraste numérico y un remate lateral que ignora el problema principal."
+ },
+ {
+  "id": "hum-14",
+  "skill": "humor",
+  "structure": "giro_comico",
+  "hook": "in_medias_res",
+  "title": "La foto de grupo",
+  "tags": [
+   "foto",
+   "amigos",
+   "giro"
+  ],
+  "lines": [
+   {
+    "t": "Diez amigos, una cámara con temporizador y diez segundos para correr a la foto.",
+    "c": "humor"
+   },
+   {
+    "t": "Me tocó apretar el botón, así que salí corriendo como si fuera una carrera olímpica.",
+    "c": "humor"
+   },
+   {
+    "t": "Tropecé con una silla, rodé por el pasto y llegué justo cuando sonó el clic.",
+    "c": "humor"
+   },
+   {
+    "t": "Todos salieron sonriendo.",
+    "c": "humor"
+   },
+   {
+    "t": "Yo salgo en la foto: solo una zapatilla, volando por encima de sus cabezas.",
+    "c": "humor"
+   }
+  ],
+  "why": "In medias res, escalada física y un remate visual concreto que se puede animar."
+ },
+ {
+  "id": "hum-15",
+  "skill": "humor",
+  "structure": "escalada_temporal",
+  "hook": "afirmacion",
+  "title": "Prometí no volver a comprar libros",
+  "tags": [
+   "libros",
+   "propositos",
+   "compras"
+  ],
+  "lines": [
+   {
+    "t": "Prometí no comprar más libros hasta terminar los que tengo.",
+    "c": "humor"
+   },
+   {
+    "t": "Primera semana. Compré un estante, porque los libros necesitan dónde esperar.",
+    "c": "humor"
+   },
+   {
+    "t": "Primer mes. Compré un libro sobre cómo leer más rápido, para cumplir antes.",
+    "c": "humor"
+   },
+   {
+    "t": "Tercer mes. Compré otro sobre la fuerza de voluntad, que tampoco he leído.",
+    "c": "humor"
+   },
+   {
+    "t": "Seis meses después. Ya no tengo dónde sentarme a leer.",
+    "c": "humor"
+   }
+  ],
+  "why": "Promesa solemne y cada solución que agrava el problema; remate breve y visual."
+ },
+ {
+  "id": "hum-16",
+  "skill": "humor",
+  "structure": "situacion",
+  "hook": "situacion",
+  "title": "La alarma inteligente",
+  "tags": [
+   "tecnologia",
+   "alarma",
+   "mañana"
+  ],
+  "lines": [
+   {
+    "t": "Compré una alarma inteligente que te despierta en la fase ideal del sueño.",
+    "c": "humor"
+   },
+   {
+    "t": "El primer día, me despertó a las cuatro de la mañana, feliz y descansado.",
+    "c": "humor"
+   },
+   {
+    "t": "El segundo, sonó durante una reunión porque detectó que me estaba durmiendo.",
+    "c": "humor"
+   },
+   {
+    "t": "El tercero, me sugirió con voz amable que cambiara de trabajo.",
+    "c": "humor"
+   },
+   {
+    "t": "Hoy la desconecté, y el despertador viejo me miró desde el cajón con resentimiento.",
+    "c": "humor"
+   }
+  ],
+  "why": "Situación tecnológica que se complica; personificación final que retoma un objeto olvidado."
+ },
+ {
+  "id": "hum-17",
+  "skill": "humor",
+  "structure": "expectativa_realidad",
+  "hook": "afirmacion",
+  "title": "Ser adulto",
+  "tags": [
+   "adultez",
+   "vida",
+   "ironia"
+  ],
+  "lines": [
+   {
+    "t": "De niño creía que ser adulto era comer helado en la cena todos los días.",
+    "c": "humor"
+   },
+   {
+    "t": "Ahora soy adulto y puedo hacerlo.",
+    "c": "humor"
+   },
+   {
+    "t": "Pero me emociono porque encontré una sartén en oferta.",
+    "c": "humor"
+   },
+   {
+    "t": "Y mi plan del viernes es dormirme a las diez sin que nadie me obligue.",
+    "c": "humor"
+   },
+   {
+    "t": "Mi yo de diez años estaría decepcionado; mi espalda, en cambio, está feliz.",
+    "c": "humor"
+   }
+  ],
+  "why": "Expectativa infantil contra la realidad adulta; el remate da voz a dos partes del personaje."
+ },
+ {
+  "id": "hum-18",
+  "skill": "humor",
+  "structure": "giro_comico",
+  "hook": "revelacion_parcial",
+  "title": "El fantasma de la oficina",
+  "tags": [
+   "oficina",
+   "fantasma",
+   "giro"
+  ],
+  "lines": [
+   {
+    "t": "Todos en la oficina juraban que había un fantasma en el tercer piso.",
+    "c": "humor"
+   },
+   {
+    "t": "Las luces se encendían solas por la noche y el café aparecía hecho cada mañana.",
+    "c": "humor"
+   },
+   {
+    "t": "Un día me quedé hasta tarde para descubrir la verdad, con la linterna del teléfono.",
+    "c": "humor"
+   },
+   {
+    "t": "A medianoche, alguien salió del archivo con una taza en la mano.",
+    "c": "humor"
+   },
+   {
+    "t": "Era Ramírez, de contabilidad: lleva tres años viviendo ahí para no pagar alquiler.",
+    "c": "humor"
+   },
+   {
+    "t": "Desde entonces, el café lo hace él, y nadie pregunta.",
+    "c": "humor"
+   }
+  ],
+  "why": "Misterio de terror resuelto con un giro cotidiano; el remate convierte el secreto en pacto."
+ }
+]

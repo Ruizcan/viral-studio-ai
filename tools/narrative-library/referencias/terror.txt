@@ -1,0 +1,120 @@
+@ter-01 | terror | misterio | in_medias_res | El vecino del cuarto piso | edificio,vecino,ruidos
+Otra vez el ruido de muebles arrastrándose, justo encima de mi cama, a las tres de la mañana. [f]
+Subí a quejarme y la puerta del cuarto piso estaba cubierta de polvo. [f]
+El portero me dijo que ese departamento lleva vacío desde que él trabaja aquí. [f]
+Esa noche, el ruido cambió: ya no arrastraban muebles, arrastraban algo pesado hacia la ventana. [f]
+Hoy me llegó una carta sin remitente: «Por favor, deja de golpear el techo». [f]
+= Empieza en la acción; pistas que se acercan y una revelación que invierte quién molesta a quién.
+
+@ter-02 | terror | noches | revelacion_parcial | La niña del monitor | bebe,monitor,noche
+La tercera noche, la niña del monitor de bebé ya sabía mi nombre. [f]
+Primera noche. Oí una voz suave en el monitor, cantándole a mi hija una canción que no conozco. [f]
+Segunda noche. Corrí al cuarto y mi hija dormía sola, con la ventana cerrada por dentro. [f]
+Tercera noche. La voz dejó de cantar y dijo, despacio: «Ya puedes venir tú también». [f]
+Cuarta noche. Desconecté el monitor, y la canción empezó a sonar desde mi propio teléfono. [f]
+= Revelación parcial y progresión noche a noche; cada noche la amenaza se acerca al protagonista.
+
+@ter-03 | terror | giro | situacion | La llamada de mi madre | llamada,familia,giro
+Mi madre me llamó para decirme que había alguien dentro de mi casa. [f]
+Le pregunté cómo lo sabía, y me dijo que estaba viendo las cámaras desde su teléfono. [f]
+Me encerré en el baño, en silencio, y escuché pasos lentos en el pasillo. [f]
+Ella me susurró que la persona se había detenido justo frente a mi puerta. [f]
+Entonces recordé que nunca instalé cámaras en esta casa. [f]
+= Situación que parece de ayuda, decisiones razonables y un giro final que convierte al aliado en amenaza.
+
+@ter-04 | terror | descubrimiento | revelacion_parcial | Las fotos del rollo viejo | fotos,camara,descubrimiento
+Compré una cámara antigua en un mercado y el rollo todavía tenía fotos sin revelar. [f]
+En la primera, una familia sonriendo frente a una casa de madera. [f]
+En la quinta, la misma casa de noche, con todas las luces encendidas. [f]
+En la décima, alguien fotografiado mientras duerme, desde muy cerca. [f]
+La última foto es mi cuarto, y la cama está deshecha exactamente como la dejé esta mañana. [f]
+= Hallazgos en orden de inquietud creciente; el último apunta directamente al protagonista.
+
+@ter-05 | terror | misterio | situacion | El ascensor que para en el piso trece | ascensor,edificio
+El edificio donde trabajo no tiene piso trece, pero el ascensor se detuvo ahí. [f]
+Las puertas se abrieron a un pasillo idéntico al nuestro, solo que todo estaba en silencio. [f]
+Al fondo, una mujer con mi uniforme regaba unas plantas secas. [f]
+Volteó despacio, y tenía mi credencial colgada del cuello. [f]
+Las puertas se cerraron antes de que pudiera ver su cara. [f]
+= Lugar cotidiano con un detalle imposible y una revelación que se insinúa sin explicarse del todo.
+
+@ter-06 | terror | noches | in_medias_res | Los pasos en la nieve | nieve,cabaña,noches
+Hay huellas descalzas alrededor de la cabaña, y no hemos salido desde que empezó a nevar. [f]
+Primera noche. Las huellas dan una vuelta completa a la cabaña y se pierden en el bosque. [f]
+Segunda noche. Llegan hasta la ventana de la cocina y se quedan ahí, quietas. [f]
+Tercera noche. Las huellas ya no vienen del bosque: salen de nuestra puerta. [f]
+= Amenaza que se acerca por noches y un final que invierte el origen del peligro.
+
+@ter-07 | terror | giro | in_medias_res | El niño que no quería dormir | niñera,niño,giro
+El niño que cuido no quiere dormir: dice que el hombre del armario hoy está enojado. [f]
+Abrí el armario delante de él: solo ropa y una caja de juguetes. [f]
+Lo arropé, apagué la luz y le dije que los monstruos no existen. [f]
+Desde dentro del armario, una voz grave murmuró: «Gracias, a mí tampoco me deja dormir». [f]
+= Situación normal de niñera, decisión razonable y un remate que mezcla miedo e ironía.
+
+@ter-08 | terror | descubrimiento | situacion | Las notas de voz | telefono,audio,descubrimiento
+Mi teléfono tiene notas de voz que yo no grabé. [f]
+En la primera solo se oye mi respiración mientras duermo. [f]
+En la segunda, alguien camina descalzo por mi habitación. [f]
+En la tercera, una voz muy cerca del micrófono susurra la hora exacta en que me despierto. [f]
+La cuarta nota de voz se está grabando ahora mismo. [f]
+= Descubrimiento progresivo con un detalle sonoro por línea; el final trae el peligro al presente.
+
+@ter-09 | terror | misterio | revelacion_parcial | El espejo del pasillo | espejo,casa
+Nadie en mi familia recuerda haber colgado el espejo del pasillo. [f]
+Mi hermana jura que de noche refleja una puerta que no existe. [f]
+Anoche me acerqué con una linterna, y la puerta del reflejo estaba entreabierta. [f]
+Hoy, en el reflejo, la puerta está cerrada, y hay huellas de manos por dentro. [f]
+= Misterio con objeto cotidiano y pistas visuales concretas; la revelación queda insinuada.
+
+@ter-10 | terror | giro | situacion | La casa rural perfecta | viaje,casa,giro
+Alquilamos una casa rural perfecta, con la despensa llena y las camas hechas. [f]
+En la nevera había una nota: «Coman lo que quieran, pero no abran el sótano». [f]
+Respetamos la nota tres días, hasta que oímos a alguien llamar desde abajo, pidiendo ayuda. [f]
+Bajamos con una linterna y encontramos a una familia, encerrada, con los ojos llenos de alivio. [f]
+Su primera pregunta fue: «¿Ya se fueron los que alquilaron la casa antes que ustedes?». [f]
+= Situación agradable, una regla, una decisión moral y un giro que redefine a todos los personajes.
+
+@ter-11 | terror | noches | revelacion_parcial | La luz del faro | faro,mar,noches
+El último guardián del faro dejó escrito: «La luz no es para los barcos». [f]
+Primera noche. Encendí el faro y algo enorme se movió bajo el agua, lejos. [f]
+Segunda noche. Se movió más cerca, siguiendo el haz de luz como una polilla. [f]
+Tercera noche. El faro se apagó por una tormenta, y oí cómo algo subía por las rocas. [f]
+Ahora entiendo: la luz no los atrae; los mantiene lejos. [f]
+= Revelación parcial al inicio que se resignifica en la última línea.
+
+@ter-12 | terror | descubrimiento | in_medias_res | La lista de la compra | nota,casa,descubrimiento
+Encontré una lista de la compra pegada en mi nevera, con mi letra, pero yo no la escribí. [f]
+Pan, leche, cinta adhesiva, cuerda. [f]
+Debajo, más pequeño: «No olvidar: ella llega a las seis». [f]
+Yo llego a casa todos los días a las seis. [f]
+= Hallazgo cotidiano, detalles cada vez más inquietantes y un final de una sola línea que apunta al protagonista.
+
+@ter-13 | terror | misterio | in_medias_res | El autobús nocturno | autobus,noche,viaje
+El autobús nocturno lleva una hora sin parar, y ningún pasajero ha dicho una palabra. [f]
+Me acerqué al conductor para preguntar cuánto faltaba, y no me respondió. [f]
+En el reflejo de la ventana, los asientos de detrás estaban vacíos. [f]
+Al voltear, todos los pasajeros me miraban, y llevaban la misma ropa que el día de un accidente que salió en las noticias. [f]
+= Misterio en movimiento; cada pista sube la tensión y la revelación conecta con algo que el espectador puede imaginar.
+
+@ter-14 | terror | giro | revelacion_parcial | La cámara de seguridad | camaras,tienda,giro
+Trabajo de noche vigilando las cámaras de una tienda cerrada. [f]
+A las dos, en la cámara cuatro, apareció un hombre parado entre los pasillos, sin moverse. [f]
+Llamé a la policía y les describí cada detalle: su chaqueta gris, su gorra, su espalda. [f]
+Cuando llegaron, me dijeron que la cámara cuatro es la que apunta a mi cabina. [f]
+= Giro que convierte al observador en observado; cada línea añade un detalle verificable en pantalla.
+
+@ter-15 | terror | noches | in_medias_res | El perro que mira la puerta | perro,casa,noches
+Mi perro lleva cuatro noches gruñéndole a la puerta del sótano. [f]
+Primera noche. Pensé que había un ratón, y dejé una trampa en la escalera. [f]
+Segunda noche. La trampa apareció arriba, en la cocina, desarmada con cuidado. [f]
+Tercera noche. Mi perro dejó de gruñir y empezó a mover la cola frente a la puerta. [f]
+Cuarta noche. Algo, desde el otro lado, le está enseñando a abrirla. [f]
+= Progresión con un animal como sensor del peligro; el cambio de conducta del perro es la pista más inquietante.
+
+@ter-16 | terror | descubrimiento | situacion | El diario de la casa nueva | diario,casa,descubrimiento
+En el ático de mi casa nueva encontré un diario de la anterior dueña. [f]
+Las primeras páginas hablan de flores, recetas y de lo tranquila que es la calle. [f]
+Luego empieza a escribir que alguien cambia las cosas de lugar mientras duerme. [f]
+La última página tiene fecha de mañana, y está escrita con mi letra. [f]
+= Hallazgo que empieza amable y se oscurece; el final rompe la lógica del tiempo y señala al protagonista.

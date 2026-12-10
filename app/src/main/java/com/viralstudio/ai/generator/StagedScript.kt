@@ -18,6 +18,13 @@ import com.viralstudio.ai.narrative.story.StoryFormat
 import com.viralstudio.ai.narrative.story.StoryPlan
 import com.viralstudio.ai.narrative.story.VisualDirector
 import com.viralstudio.ai.narrative.story.VoiceDirector
+import com.viralstudio.ai.narrative.story.ClaimGuard
+import com.viralstudio.ai.narrative.story.ClaimReport
+import com.viralstudio.ai.narrative.story.ComedyEngine
+import com.viralstudio.ai.narrative.story.HumorReport
+import com.viralstudio.ai.narrative.story.Roles
+import com.viralstudio.ai.narrative.story.SkillLibrary
+import com.viralstudio.ai.narrative.story.SkillSelection
 
 /**
  * Generación por etapas pequeñas, pensada para un modelo de ~1,5 B parámetros:
@@ -202,20 +209,39 @@ object StagedScript {
     const val REPAIR_TEMPERATURE = 0.5
 
     /** Resultado de A+B+QC: líneas finales, plan ajustado, intenciones de voz e informe. */
-    data class Story(val title: String?, val plan: StoryPlan, val lines: List<String>, val cues: List<VoiceCueSpec>, val qc: QcReport)
+    data class Story(
+        val title: String?, val plan: StoryPlan, val lines: List<String>, val cues: List<VoiceCueSpec>, val qc: QcReport,
+        /** Afirmaciones clasificadas y su respaldo (null = sin biblioteca de hechos). */
+        val claims: ClaimReport? = null,
+        val humor: HumorReport? = null,
+        /** Skill y estructura usadas («hipotetico/supervivencia»). */
+        val skill: String? = null,
+        /** Dirección ya decidida por el proveedor (Gemini la da junto al guion): no se llama al modelo para C+D. */
+        val directions: Map<Int, Map<String, String>>? = null,
+        val provider: String = "",
+    )
 
     /**
      * A+B con el director narrativo + control de calidad + reparación SÓLO de las líneas
      * marcadas (una llamada). Se usa también para regenerar una escena desde la pantalla de prueba.
      */
     fun writeStory(model: TextModel, audit: ScriptAudit, idea: String, genre: String, seconds: Int, avoid: List<String>, seed: Int,
-                   recent: List<StoryFormat> = emptyList(), recentHooks: List<HookType> = emptyList()): Story? {
-        val plan0 = NarrativeDirector.plan(idea, genre, seconds, seed, recent, recentHooks)
+                   recent: List<StoryFormat> = emptyList(), recentHooks: List<HookType> = emptyList(),
+                   library: SkillLibrary? = null, recentStructures: List<String> = emptyList()): Story? {
+        var plan0 = NarrativeDirector.plan(idea, genre, seconds, seed, recent, recentHooks)
+        val sel = library?.select(plan0, idea, seed, remote = false, recentStructures = recentStructures, recentHooks = recentHooks)
+        val extra = sel?.let { library.compactRules(it) }.orEmpty()
+        if (sel != null) {
+            plan0 = sel.plan
+            audit.skill += "${sel.skill.name} · estructura «${sel.structure.name}» · gancho ${sel.hook.label}"
+            audit.skill += "Referencia (otro tema): " + sel.references.joinToString { "«${it.title}» (${it.id})" }
+            if (sel.facts.isNotEmpty()) audit.skill += "Hechos verificados enviados: " + sel.facts.take(3).joinToString { it.id }
+        }
         audit.plan += "Formato: ${plan0.format.label} — ${plan0.reason}"
         audit.plan += "Gancho: ${plan0.hook.label} · género: ${plan0.genre} · ${plan0.lines} líneas · ${if (plan0.fiction) "ficción" else "divulgación"}" +
             (plan0.protagonist?.let { " · protagonista $it" } ?: "") + " · ejemplo de otro tema: «${plan0.example.title}»"
         if (plan0.temporal) audit.plan += "Momentos: " + plan0.timeLabels.filterNotNull().joinToString(" → ")
-        val (sys, user) = NarrativeDirector.prompt(plan0, idea, avoid)
+        val (sys, user) = NarrativeDirector.prompt(plan0, idea, avoid, extra = extra)
         val st = story(model, audit, sys, user, plan0.lines, seed)
         if (st.scenes.isEmpty()) return null
         var lines = st.scenes.toList()
@@ -237,7 +263,7 @@ object StagedScript {
         if (copied >= maxOf(2, (fixed.size * 0.4f).toInt()) || weak >= maxOf(3, (fixed.size + 1) / 2) || fixed.size < plan0.lines * 0.75f) {
             audit.quality += if (copied >= 2) "El borrador copia el ejemplo en $copied líneas: se escribe de nuevo sin ejemplo."
                 else "El borrador tiene problemas en $weak de ${fixed.size} líneas (o le faltan líneas): se escribe de nuevo sin ejemplo."
-            val (s2, u2) = NarrativeDirector.prompt(plan0, idea, avoid, withExample = false)
+            val (s2, u2) = NarrativeDirector.prompt(plan0, idea, avoid, withExample = false, extra = extra)
             val alt = story(model, audit, s2, u2, plan0.lines, seed + 101)
             if (alt.scenes.size >= 3) {
                 val p2 = NarrativeDirector.fit(plan0, alt.scenes.size)
@@ -267,20 +293,90 @@ object StagedScript {
             audit.quality += "Revisión final: " + if (qc.ok) "sin problemas" else "${qc.issues.size} avisos (se muestran en la prueba del guion)"
             qc.issues.forEach { audit.quality += "  · $it" }
         }
-        return Story(st.title, plan, lines, cues, qc)
+        // Remates alternativos (humor): una llamada con varios remates y evaluación.
+        var humor: HumorReport? = null
+        if (plan.roles.lastOrNull() == Roles.REMATE && lines.size >= 3) {
+            val (hs, hu) = ComedyEngine.alternativesPrompt(lines, 3)
+            val c = call(model, audit, "Humor. Remates alternativos", hs, hu, seed + 29, 160, 0.9)
+            val alts = if (c.error == null) ComedyEngine.parseAlternatives(c.response) else emptyList()
+            humor = ComedyEngine.choose(lines.dropLast(1), lines.last(), alts)
+            if (humor.replaced) {
+                lines = lines.dropLast(1) + humor.chosen.text
+                cues = VoiceDirector.cues(lines, plan.roles, plan.genre, plan.hook)
+                qc = ScriptQuality.check(lines, plan, seconds, cues)
+            }
+            audit.humor = humor
+        }
+        // Afirmaciones: clasificar, exigir respaldo, corregir (modelo y luego hechos verificados).
+        var claims: ClaimReport? = null
+        if (library != null) {
+            val r = guardClaims(model, audit, library, sel, idea, lines, plan.genre, plan.fiction, seed)
+            if (r.first != lines) {
+                lines = r.first
+                cues = VoiceDirector.cues(lines, plan.roles, plan.genre, plan.hook)
+                qc = ScriptQuality.check(lines, plan, seconds, cues)
+            }
+            claims = r.second
+        }
+        return Story(st.title, plan, lines, cues, qc, claims, humor, sel?.let { "${it.skill.id}/${it.structure.id}" }, provider = model.label)
+    }
+
+    /** Respuesta «N. frase» → mapa (base 0). */
+    fun numbered(text: String): Map<Int, String> = text.lines().mapNotNull { l ->
+        Regex("^\\s*(\\d+)[.):-]\\s*(.+)$").find(l.trim())?.let { m -> (m.groupValues[1].toInt() - 1) to m.groupValues[2].trim().trim('"', '«', '»') }
+    }.toMap()
+
+    /**
+     * Control de afirmaciones con el modelo local: clasifica por reglas, pide UNA corrección de
+     * las líneas sin respaldo y, si sigue sin respaldo, sustituye por el hecho verificado que trate
+     * lo mismo. Lo que quede sin respaldo bloquea la exportación automática.
+     */
+    fun guardClaims(model: TextModel?, audit: ScriptAudit, library: SkillLibrary, sel: SkillSelection?, idea: String, lines0: List<String>,
+                    genre: String, fiction: Boolean, seed: Int): Pair<List<String>, ClaimReport> {
+        var lines = lines0
+        val facts = library.facts
+        var rep = ClaimGuard.check(lines, genre, facts)
+        if (rep.blocked && model != null) {
+            val useful = (sel?.facts.orEmpty() + library.relevantFacts(idea + " " + rep.unsupported.joinToString(" ") { it.text }, 6)).distinctBy { it.id }
+            val (s, u) = ClaimGuard.repairPrompt(lines, rep, useful, fiction)
+            val c = call(model, audit, "Datos. Corrección de afirmaciones sin respaldo (líneas ${rep.unsupported.joinToString { "${it.line + 1}" }})", s, u, seed + 41,
+                (rep.unsupported.size * 60 + 40).coerceAtMost(500), 0.3)
+            if (c.error == null) {
+                val fixed = numbered(c.response)
+                val bad = rep.unsupported.map { it.line }.toSet()
+                val out = lines.toMutableList()
+                fixed.forEach { (i, t) -> if (i in bad && t.split(' ').size >= 4) { audit.claimLog += "Línea ${i + 1}: «${out[i]}» → «$t» (corregida por el modelo)"; out[i] = t } }
+                lines = out
+                rep = ClaimGuard.check(lines, genre, facts)
+            } else audit.claimLog += "La corrección de datos falló (${c.finish})."
+        }
+        if (rep.blocked) {
+            val (out, notes) = ClaimGuard.correctWithFacts(lines, rep, facts)
+            if (notes.isNotEmpty()) { audit.claimLog += notes; lines = out; rep = ClaimGuard.check(lines, genre, facts) }
+        }
+        if (rep.blocked) audit.claimLog += "Quedan ${rep.unsupported.size} afirmaciones sin respaldo: el guion NO se exporta automáticamente (requiere revisión y aprobación manual)."
+        audit.claims = rep
+        return lines to rep
     }
 
     fun narrative(model: TextModel, idea: String, genre: String, seconds: Int, opt: NarrativeCompiler.Options,
                   avoid: List<String> = emptyList(), angle: String? = null, seed: Int = 1,
-                  recent: List<StoryFormat> = emptyList(), recentHooks: List<HookType> = emptyList()): Pair<NarrativeCompiler.Result?, ScriptAudit> {
+                  recent: List<StoryFormat> = emptyList(), recentHooks: List<HookType> = emptyList()): Pair<NarrativeCompiler.Result?, ScriptAudit> =
+        narrative(QwenLocalScriptProvider(model, null), idea, genre, seconds, opt, avoid, angle, seed, recent, recentHooks)
+
+    fun narrative(provider: ScriptProvider, idea: String, genre: String, seconds: Int, opt: NarrativeCompiler.Options,
+                  avoid: List<String> = emptyList(), angle: String? = null, seed: Int = 1,
+                  recent: List<StoryFormat> = emptyList(), recentHooks: List<HookType> = emptyList(),
+                  recentStructures: List<String> = emptyList()): Pair<NarrativeCompiler.Result?, ScriptAudit> {
         val audit = ScriptAudit("narrativo 2D/2.5D", idea)
+        audit.provider = provider.label
         if (angle != null) audit.plan += "Enfoque del lote «$angle» ignorado: la estructura la decide el director narrativo."
-        val st = writeStory(model, audit, idea, genre, seconds, avoid, seed, recent, recentHooks)
+        val st = provider.story(audit, idea, genre, seconds, avoid, seed, recent, recentHooks, recentStructures)
         if (st == null) {
             audit.result = "ERROR: el modelo no produjo ninguna escena utilizable"
             return null to audit
         }
-        val r = compileStory(model, audit, idea, st, seconds, opt, seed)
+        val r = compileStory(if (st.directions != null) null else provider.model, audit, idea, st, seconds, opt, seed, st.directions)
         return r to audit
     }
 
@@ -406,7 +502,8 @@ object StagedScript {
     /** Ganchos posibles en médico (no siempre una pregunta). */
     private val MEDICAL_HOOKS = listOf(HookType.AFIRMACION, HookType.CONSECUENCIA, HookType.PREGUNTA, HookType.CONTRADICCION)
 
-    fun medicalPrompts(idea: String, topic: MedicalTopic, seconds: Int, avoid: List<String>, angle: String?, seed: Int = 1): Pair<String, String> {
+    fun medicalPrompts(idea: String, topic: MedicalTopic, seconds: Int, avoid: List<String>, angle: String?, seed: Int = 1,
+                       skillRules: List<String> = emptyList()): Pair<String, String> {
         val n = sceneCount("medico", seconds)
         val system = "Eres divulgador médico para videos cortos en español latinoamericano. Tono claro y riguroso. " +
             "Usas SOLO los hechos verificados que te dan; no añades cifras ni datos nuevos ni das instrucciones de tratamiento."
@@ -422,6 +519,7 @@ object StagedScript {
             val hook = MEDICAL_HOOKS[Math.floorMod(seed, MEDICAL_HOOKS.size)]
             appendLine("La primera frase es el gancho: ${hook.instruction.removePrefix("La línea 1 ").removePrefix("Gancho: ")}")
             appendLine("Como máximo una pregunta en todo el texto. La última recomienda consultar a un profesional de la salud si hay dudas.")
+            skillRules.forEach { appendLine(it) }
             appendLine("Responde SOLO con estas dos líneas:")
             appendLine("TITULO: título corto")
             append("HISTORIA: el párrafo con las $n frases")
@@ -430,16 +528,27 @@ object StagedScript {
     }
 
     fun medical(model: TextModel, idea: String, knowledge: MedicalKnowledge, library: AssetLibrary, seconds: Int, opt: MedicalCompiler.Options,
-                avoid: List<String> = emptyList(), angle: String? = null, seed: Int = 1): Pair<MedicalCompiler.Result?, ScriptAudit> {
+                avoid: List<String> = emptyList(), angle: String? = null, seed: Int = 1, skills: SkillLibrary? = null): Pair<MedicalCompiler.Result?, ScriptAudit> {
         val audit = ScriptAudit("médico 3D", idea)
+        audit.provider = model.label
         val topic = knowledge.find(idea) ?: run {
             audit.result = "ERROR: no hay datos médicos verificados para esta idea (no se llamó al modelo)"
             return MedicalCompiler.Result(null, null, emptyList(), listOf("No hay datos médicos verificados para esta idea. Temas disponibles: ${knowledge.temas.joinToString { it.titulo }}.")) to audit
         }
         val n = sceneCount("medico", seconds)
-        val (sys, user) = medicalPrompts(idea, topic, seconds, avoid, angle, seed)
-        val st = story(model, audit, sys, user, n, seed)
-        if (st.scenes.isEmpty()) { audit.result = "ERROR: el modelo no produjo ninguna escena utilizable"; return null to audit }
+        val medSkill = skills?.skillFor("medico")
+        val rules = medSkill?.let { sk ->
+            audit.skill += "${sk.name} (${sk.instructions.size} instrucciones; se envían 3)"
+            sk.instructions.take(3)
+        }.orEmpty()
+        val (sys, user) = medicalPrompts(idea, topic, seconds, avoid, angle, seed, rules)
+        val st0 = story(model, audit, sys, user, n, seed)
+        if (st0.scenes.isEmpty()) { audit.result = "ERROR: el modelo no produjo ninguna escena utilizable"; return null to audit }
+        // Afirmaciones médicas: todas deben estar en los hechos verificados (o se corrigen o se bloquea).
+        val st = if (skills != null) {
+            val (lines, _) = guardClaims(model, audit, skills, null, idea + " " + topic.titulo, st0.scenes, "medico", false, seed)
+            st0.copy(scenes = lines)
+        } else st0
 
         // Control de calidad (sin reparación: los hechos vienen verificados del tema). Las cifras
         // del tema son verificadas, así que ese aviso no aplica aquí.

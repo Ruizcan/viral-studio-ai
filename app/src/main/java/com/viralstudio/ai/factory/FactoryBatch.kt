@@ -26,6 +26,10 @@ data class FactoryRequest(
     val count: Int = 1,
     val music: Boolean = true,
     val seed: Int = 1,
+    /** Quién escribe el guion: qwen (IA local, sin conexión) | gemini (en línea, con tu autorización). */
+    val scriptProvider: String = "qwen",
+    /** profesional | autonomo | personalizado (atajo de la pantalla; lo que cuenta es proveedor + voz). */
+    val mode: String = "autonomo",
 ) {
     fun validate(): List<String> {
         val e = ArrayList<String>()
@@ -36,12 +40,15 @@ data class FactoryRequest(
         if (voice.rate !in 0.5f..2f) e += "Velocidad de voz entre 0,5 y 2"
         if (subtitleStyle !in listOf("narrativo", "medico", "ninguno")) e += "Estilo de subtítulos no válido"
         if (subtitleY !in 0.1f..0.9f) e += "Posición de subtítulos entre 0,1 y 0,9"
+        if (scriptProvider !in com.viralstudio.ai.generator.ScriptProvider.IDS) e += "Proveedor de guion no válido: $scriptProvider"
+        if (mode !in MODES) e += "Modo no válido: $mode"
         return e
     }
 
     companion object {
         val KINDS = listOf("narrativo", "medico")
         val DURATIONS = listOf(15, 30, 60, 90)
+        val MODES = listOf("profesional", "autonomo", "personalizado")
         const val MAX_VIDEOS = 10
     }
 }
@@ -59,6 +66,12 @@ data class BatchItem(
     /** Formato narrativo y tipo de gancho elegidos (para variar la estructura dentro del lote). */
     var format: String = "",
     var hook: String = "",
+    /** Estructura de la skill narrativa (para no repetirla dentro del lote). */
+    var structure: String = "",
+    /** Afirmaciones sin respaldo que bloquean la exportación automática (estado [REVIEW]). */
+    var claims: List<String> = emptyList(),
+    /** Proveedor que escribió el guion. */
+    var provider: String = "",
     var error: String? = null,
     /** Etapa en la que falló (para el diagnóstico y la recuperación). */
     var failedStage: String? = null,
@@ -79,6 +92,8 @@ data class BatchItem(
         const val SCRIPTED = "guion_listo"
         const val DONE = "hecho"
         const val ERROR = "error"
+        /** Guion compilado pero con afirmaciones sin respaldo: NO se exporta sin aprobación manual. */
+        const val REVIEW = "revision"
     }
 }
 
