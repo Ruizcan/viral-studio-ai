@@ -243,6 +243,90 @@ window.setupV2 = function (shaders, data, W, H) {
     const det = a * A + b * B + c * C; const inv = Math.abs(det) < 1e-12 ? 0 : 1 / det;
     return [A * inv, -(b * i - c * h) * inv, (b * f - c * e) * inv, B * inv, (a * i - c * g) * inv, -(a * f - c * d) * inv, C * inv, -(a * h - b * g) * inv, (a * e - b * d) * inv];
   }
+  // ---- motion graphics: mismas reglas que render/OverlayRasterizer.kt (Android Canvas)
+  const ovCanvas = document.createElement('canvas'); const ovCtx = ovCanvas.getContext('2d');
+  const ovTex = gl.createTexture();
+  const dv = (v, d) => (v === undefined || v === null ? d : v);
+  function argbCss(c, a) {
+    c = c >>> 0; const al = ((c >>> 24) / 255) * a;
+    return `rgba(${(c >>> 16) & 255},${(c >>> 8) & 255},${c & 255},${Math.max(0, Math.min(1, al))})`;
+  }
+  function drawOverlay(ops, w, h) {
+    ovCanvas.width = w; ovCanvas.height = h;
+    const c = ovCtx; c.clearRect(0, 0, w, h); c.save(); c.scale(w / 1080, h / 1920);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    for (const op of ops) {
+      const alpha = dv(op.alpha, 1);
+      const fill = dv(op.fill, 0), stroke = dv(op.stroke, 0), sw = dv(op.sw, 0);
+      const x = dv(op.x, 0), y = dv(op.y, 0), ww = dv(op.w, 0), hh = dv(op.h, 0), r = dv(op.r, 0);
+      switch (op.op) {
+        case 0: c.beginPath(); c.roundRect(x, y, ww, hh, Math.min(r, ww / 2, hh / 2));
+          if (fill) { c.fillStyle = argbCss(fill, alpha); c.fill(); }
+          if (stroke && sw > 0) { c.setLineDash([]); c.strokeStyle = argbCss(stroke, alpha); c.lineWidth = sw; c.stroke(); }
+          break;
+        case 6: c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+          if (fill) { c.fillStyle = argbCss(fill, alpha); c.fill(); }
+          if (stroke && sw > 0) { c.setLineDash([]); c.strokeStyle = argbCss(stroke, alpha); c.lineWidth = sw; c.stroke(); }
+          break;
+        case 2: { const a0 = dv(op.a0, 0), a1 = dv(op.a1, 0); if (!a1) break;
+          c.beginPath(); c.arc(x, y, r, a0 * Math.PI / 180, (a0 + a1) * Math.PI / 180, a1 < 0);
+          c.setLineDash([]); c.strokeStyle = argbCss(stroke, alpha); c.lineWidth = sw; c.stroke(); break; }
+        case 1: { const p = op.pts; if (!p || p.length < 4) break;
+          c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+          const dash = dv(op.dash, 0); c.setLineDash(dash > 0 ? [dash, dash * 0.8] : []);
+          c.strokeStyle = argbCss(stroke, alpha); c.lineWidth = sw; c.stroke(); c.setLineDash([]);
+          const ar = dv(op.arrow, 0);
+          if (ar > 0) { const n = p.length; const ang = Math.atan2(p[n - 1] - p[n - 3], p[n - 2] - p[n - 4]);
+            c.beginPath(); c.moveTo(p[n - 2] + Math.cos(ang) * ar * 0.5, p[n - 1] + Math.sin(ang) * ar * 0.5);
+            c.lineTo(p[n - 2] + Math.cos(ang + 2.5) * ar, p[n - 1] + Math.sin(ang + 2.5) * ar);
+            c.lineTo(p[n - 2] + Math.cos(ang - 2.5) * ar, p[n - 1] + Math.sin(ang - 2.5) * ar); c.closePath();
+            c.fillStyle = argbCss(stroke, alpha); c.fill(); }
+          break; }
+        case 4: c.save(); c.beginPath(); c.rect(x, y, ww, hh); c.clip(); break;
+        case 5: c.restore(); break;
+        case 3: drawRuns(c, op); break;
+      }
+    }
+    c.restore();
+    gl.bindTexture(gl.TEXTURE_2D, ovTex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ovCanvas);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  function drawRuns(c, op) {
+    const runs = op.runs || []; if (!runs.length) return;
+    const size = op.size, bold = dv(op.bold, true), spacing = dv(op.spacing, 0), maxW = op.maxW, align = dv(op.align, 0), alpha0 = dv(op.alpha, 1);
+    const font = (s) => `${bold ? 'bold ' : ''}${s}px sans-serif`;
+    const setF = (s) => { c.font = font(s); c.letterSpacing = (spacing * s) + 'px'; };
+    setF(size); const space = c.measureText(' ').width;
+    const lines = []; let cur = [], curW = 0;
+    for (const r of runs) { setF(size * dv(r.s, 1)); const w = c.measureText(r.t).width;
+      if (cur.length && curW + space + w > maxW) { lines.push(cur); cur = []; curW = 0; }
+      curW += (cur.length ? space : 0) + w; cur.push([r, w]); }
+    if (cur.length) lines.push(cur);
+    const lh = size * 1.18; let top = dv(op.y, 0) - lines.length * lh / 2;
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    for (const line of lines) {
+      const lw = line.reduce((a, [, w]) => a + w, 0) + space * (line.length - 1);
+      let x = align === 1 ? op.x : align === 2 ? op.x - lw : dv(op.x, 0) - lw / 2;
+      const base = top + lh * 0.8;
+      for (const [r, w] of line) {
+        const al = alpha0 * dv(r.a, 1), s = dv(r.s, 1);
+        if (al > 0.003) {
+          setF(size * s); const yy = base + dv(r.dy, 0);
+          if (dv(r.bg, 0)) { const pad = size * 0.12; c.beginPath(); c.roundRect(x - pad, yy - size * s * 0.86, w + pad * 2, size * s * 1.1, size * 0.18); c.fillStyle = argbCss(r.bg, al); c.fill(); }
+          if (op.shadow) { c.shadowColor = argbCss(0xB3000000, al); c.shadowBlur = size * 0.25; c.shadowOffsetY = size * 0.05; c.fillStyle = argbCss(0xB3000000, al); c.fillText(r.t, x, yy); c.shadowColor = 'rgba(0,0,0,0)'; c.shadowBlur = 0; c.shadowOffsetY = 0; }
+          if (dv(op.outline, 0) && dv(op.ow, 0) > 0) { c.lineWidth = op.ow * 2; c.strokeStyle = argbCss(op.outline, al); c.strokeText(r.t, x, yy); }
+          c.fillStyle = argbCss(r.c, al); c.fillText(r.t, x, yy);
+        }
+        x += w + space;
+      }
+      top += lh;
+    }
+  }
+
   const isTransparent = (d) => d.material.opacity < 0.999 || texAlphaMode(d.material.texture) === 2;
 
   function setStd(p, sf, d, shadowOn) {
@@ -387,6 +471,17 @@ window.setupV2 = function (shaders, data, W, H) {
       drawQuad();
     }
     gl.disable(gl.BLEND);
+    // 5) motion graphics
+    if (sf.overlay && sf.overlay.length) {
+      drawOverlay(sf.overlay, W, H);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, out ? out.fb : null); gl.viewport(0, 0, W, H);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      const p = P.text; p.use();
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ovTex); p.i1('uTex', 0); p.f1('uOpacity', 1);
+      p.f2('uHalfSize', 1, 1); p.f2('uCenter', 0, 0);
+      drawQuad();
+      gl.disable(gl.BLEND);
+    }
   }
 
   window.renderV2 = function (i) {

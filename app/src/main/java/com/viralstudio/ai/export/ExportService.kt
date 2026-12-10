@@ -85,7 +85,7 @@ class ExportService : Service() {
         }
         worker = Thread({
             if (order != null) runExport(order.items.size.coerceAtMost(ProductionOrder.MAX_ITEMS)) { i, phase -> orderJob(order, i, phase) }
-            else if (projectPath != null) runExport(count) { i, _ -> projectJob(File(projectPath), quality, i) }
+            else if (projectPath != null) runExport(count) { i, _ -> projectJob(File(projectPath), quality, i, intent.getStringExtra(EXTRA_AUDIO_FILE)) }
             else runExport(count) { i, _ -> skillJob(skillId!!, paramsJson!!, i) }
         }, "viral-export").also { it.start() }
         return START_NOT_STICKY
@@ -130,7 +130,7 @@ class ExportService : Service() {
         return Job(Scene3DSource(skill.build(params)), "ViralStudio_${skill.id}_${stamp()}_s${params.seed}.mp4")
     }
 
-    private fun projectJob(file: File, quality: String?, i: Int): Job {
+    private fun projectJob(file: File, quality: String?, i: Int, audioPath: String? = null): Job {
         val pa = ProjectAssets(this)
         val loaded = ProjectJson.decodeFromString(VideoProject.serializer(), file.readText())
         val project = loaded.copy(seed = loaded.seed + i, quality = quality ?: loaded.quality)
@@ -140,7 +140,20 @@ class ExportService : Service() {
             throw ExportException(e.message ?: "Proyecto inválido", e)
         }
         val id = project.id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
-        return Job(ProjectSource(evaluator, pa), "ViralStudio_${id}_${stamp()}_s${project.seed}.mp4")
+        // Narración de una composición: se mezcla tal cual (el video ya está sincronizado con ella).
+        val audio = audioPath?.let { path ->
+            runCatching { Pcm.readWav(File(path)) }.getOrElse { throw ExportException("No se pudo leer la narración: ${it.message}", it) }
+        }
+        val notes = buildList {
+            if (audio != null) {
+                val v = evaluator.timeline.durationInFrames / evaluator.timeline.fps.toFloat()
+                add("Narración: %s (%.2f s; video %.2f s)".format(File(audioPath).name, audio.seconds, v))
+                if (kotlin.math.abs(audio.seconds - v) > 0.5f) add("Aviso: la narración y el video difieren en %.1f s".format(audio.seconds - v))
+            }
+            project.meta["tiempos"]?.let { add("Tiempos de frase: $it") }
+            project.meta["subtitulos"]?.let { add("Subtítulos: $it") }
+        }
+        return Job(ProjectSource(evaluator, pa), "ViralStudio_${id}_${stamp()}_s${project.seed}.mp4", audio, notes)
     }
 
     private fun runExport(count: Int, job: (Int, (String) -> Unit) -> Job) {
@@ -196,9 +209,11 @@ class ExportService : Service() {
     ): ExportedVideo {
         val tmp = File(cacheDir, "export/render_${System.currentTimeMillis()}.mp4").apply { parentFile?.mkdirs() }
         var lastUi = 0L
+        val metrics = RenderMetrics(this)
         val t0 = SystemClock.elapsedRealtime()
         stage(8)
         val stats = exporter.export(source = j.source, output = tmp, isCancelled = cancelled, thermalStatus = { pm.currentThermalStatus }) { f, total ->
+            metrics.sample()
             val now = SystemClock.elapsedRealtime()
             if (now - lastUi > 250 || f == total) {
                 lastUi = now
@@ -216,12 +231,17 @@ class ExportService : Service() {
             finalFile = withAudio
             times.audioMs = SystemClock.elapsedRealtime() - ta
         }
+        // QC sobre el archivo real antes de copiarlo a la galería.
+        val qc = runCatching { VideoQc.analyze(finalFile, (j.source as? ProjectSource)?.evaluator) }.getOrElse { listOf("QC no disponible: ${it.message}") }
+        qc.forEach { Log.i(TAG, it) }
         stage(10)
         val ts = SystemClock.elapsedRealtime()
         val uri = GallerySaver.saveVideo(this, finalFile, j.name)
         times.saveMs = SystemClock.elapsedRealtime() - ts
         tmp.delete(); if (finalFile != stats.file) finalFile.delete()
-        return ExportedVideo(uri, j.name, stats, audioCheck, j.notes)
+        val measured = metrics.report(stats.framesRendered, times.renderMs, stats.framesRendered / 30f, stats.timings.maxThermalStatus)
+        measured.forEach { Log.i(TAG, it) }
+        return ExportedVideo(uri, j.name, stats, audioCheck, j.notes + measured + qc)
     }
 
     // ------------------------------------------------------------------ Fábrica
@@ -459,6 +479,7 @@ class ExportService : Service() {
         const val EXTRA_FACTORY_FILE = "factory_file"
         private const val MIN_FREE_BYTES = 400L * 1024 * 1024
         const val EXTRA_QUALITY = "quality"
+        const val EXTRA_AUDIO_FILE = "audio_file"
 
         /** Inicia (o continúa) un lote de la Fábrica guardado en [batchFile]. */
         fun startFactory(context: Context, batchFile: File) {
@@ -471,10 +492,11 @@ class ExportService : Service() {
             context.startForegroundService(i)
         }
 
-        fun startProject(context: Context, projectFile: File, quality: String?, count: Int) {
+        fun startProject(context: Context, projectFile: File, quality: String?, count: Int, audioFile: File? = null) {
             val i = Intent(context, ExportService::class.java)
                 .putExtra(EXTRA_PROJECT_FILE, projectFile.absolutePath)
                 .putExtra(EXTRA_COUNT, count)
+            if (audioFile != null) i.putExtra(EXTRA_AUDIO_FILE, audioFile.absolutePath)
             if (quality != null) i.putExtra(EXTRA_QUALITY, quality)
             ContextCompat.startForegroundService(context, i)
         }

@@ -102,6 +102,10 @@ tasks.withType<Test>().configureEach {
     dependsOn(copyRobolectricRuntime)
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", robolectricJarsDir.absolutePath)
+    // Las composiciones y proyectos de ejemplo son datos de las pruebas: si cambian, las
+    // pruebas deben volver a ejecutarse (antes Gradle las daba por "al día").
+    inputs.dir(rootProject.file("skills/viral-studio-3d/compositions")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("composiciones")
+    inputs.dir(rootProject.file("skills/viral-studio-3d/examples")).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("ejemplos")
     // Opciones de la exportación de vistas previas (-Ppreview.library=histologia, etc.)
     listOf("preview.every", "preview.project", "preview.quality", "preview.library", "preview.file", "ui.shots", "composition.export", "preview.range").forEach { k ->
         providers.gradleProperty(k).orNull?.let { systemProperty(k, it) }

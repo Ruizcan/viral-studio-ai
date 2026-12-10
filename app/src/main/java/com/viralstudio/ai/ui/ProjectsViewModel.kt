@@ -7,6 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.viralstudio.ai.data.ImportedFile
 import com.viralstudio.ai.data.ProjectStore
 import com.viralstudio.ai.data.StoredProject
+import com.viralstudio.ai.audio.Pcm
+import com.viralstudio.ai.engine.compose.CompileReport
+import com.viralstudio.ai.engine.compose.CompositionLoader
 import com.viralstudio.ai.engine.project.ProjectEvaluator
 import com.viralstudio.ai.engine.project.ProjectJson
 import com.viralstudio.ai.engine.project.ProjectLoader
@@ -62,6 +65,11 @@ class ProjectsViewModel(app: Application) : AndroidViewModel(app) {
 
     val exportState: StateFlow<ExportState> = ExportController.state
 
+    /** Composición abierta: texto original, informe del compilador y narración (si la hay). */
+    data class OpenComposition(val id: String, val json: String, val report: CompileReport, val audio: java.io.File?, val audioSeconds: Float?, val compileMs: Long)
+    private val _composition = MutableStateFlow<OpenComposition?>(null)
+    val composition: StateFlow<OpenComposition?> = _composition.asStateFlow()
+
     private var rebuildJob: Job? = null
 
     init { refresh() }
@@ -69,8 +77,8 @@ class ProjectsViewModel(app: Application) : AndroidViewModel(app) {
     fun refresh() {
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                _demos.value = runCatching { store.demos() }.getOrDefault(emptyList())
-                _mine.value = runCatching { store.userProjects() }.getOrDefault(emptyList())
+                _demos.value = runCatching { store.demoCompositions() }.getOrDefault(emptyList()) + runCatching { store.demos() }.getOrDefault(emptyList())
+                _mine.value = runCatching { store.userCompositions() }.getOrDefault(emptyList()) + runCatching { store.userProjects() }.getOrDefault(emptyList())
                 _imports.value = runCatching { store.imports() }.getOrDefault(emptyList())
             }
         }
@@ -78,15 +86,82 @@ class ProjectsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearMessage() { _message.value = null }
 
-    fun open(p: StoredProject) = importJson(p.json, announce = false)
+    fun open(p: StoredProject) {
+        if (!p.isComposition) return importJson(p.json, announce = false)
+        viewModelScope.launch {
+            val audio = withContext(Dispatchers.IO) { runCatching { store.audioFile(p.audio) }.getOrNull() }
+            openComposition(p.json, audio, announce = false)
+        }
+    }
 
     fun close() {
-        _draft.value = null; _source.value = null; _errors.value = emptyList(); _notes.value = emptyList()
+        _draft.value = null; _source.value = null; _errors.value = emptyList(); _notes.value = emptyList(); _composition.value = null
+    }
+
+    /**
+     * Compila una composición declarativa y la abre como proyecto. La narración, si existe, se
+     * reproduce en la vista previa y se mezcla al exportar; si su duración no coincide con la
+     * del video se avisa (no se estira ni se recorta en silencio).
+     */
+    private suspend fun openComposition(json: String, audio: java.io.File?, announce: Boolean) {
+        val t0 = android.os.SystemClock.elapsedRealtime()
+        val r = withContext(Dispatchers.Default) { CompositionLoader.load(json, assets.library) }
+        val ms = android.os.SystemClock.elapsedRealtime() - t0
+        when (r) {
+            is CompositionLoader.Result.Failed -> _message.value = "La composición tiene errores:\n" + r.errors.take(20).joinToString("\n") { "· $it" }
+            is CompositionLoader.Result.Ok -> {
+                val secs = audio?.let { f -> withContext(Dispatchers.IO) { runCatching { Pcm.readWav(f).seconds }.getOrNull() } }
+                _composition.value = OpenComposition(r.composition.id, json, r.compiled.report, audio, secs, ms)
+                _notes.value = emptyList()
+                setDraft(r.compiled.project, immediate = true)
+                if (announce) _message.value = "Composición «${r.composition.title}» compilada en $ms ms"
+            }
+        }
+    }
+
+    /** Asigna un WAV como narración de la composición abierta. */
+    fun importNarration(uri: Uri) {
+        val c = _composition.value ?: return
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { store.importNarration(uri).let { f -> f to Pcm.readWav(f).seconds } } }
+            r.onSuccess { (f, secs) ->
+                _composition.value = c.copy(audio = f, audioSeconds = secs)
+                val diff = secs - c.report.totalSeconds
+                _message.value = if (kotlin.math.abs(diff) > 0.5f)
+                    String.format(java.util.Locale.US, "Narración de %.1f s para un video de %.1f s: difieren %.1f s. Revisa lineTimes o el cierre (tail).", secs, c.report.totalSeconds, diff)
+                else String.format(java.util.Locale.US, "Narración asignada (%.1f s)", secs)
+            }.onFailure { _message.value = "No se pudo usar la narración: ${it.message}" }
+        }
     }
 
     /** Analiza y valida un JSON (pegado, importado o de la lista). Los errores se muestran con su ruta. */
     fun importJson(json: String, announce: Boolean = true) {
+        // Plan compacto del director (EXPERIMENTAL): se expande a composición y se compila.
+        val planText = runCatching { com.viralstudio.ai.engine.compose.PlanExpander.extractJson(json) }.getOrDefault(json)
+        if (com.viralstudio.ai.engine.compose.PlanExpander.isPlan(planText)) {
+            viewModelScope.launch {
+                _composition.value = null
+                val r = withContext(Dispatchers.Default) {
+                    runCatching {
+                        val plan = com.viralstudio.ai.engine.compose.PlanExpander.json.decodeFromString(com.viralstudio.ai.engine.compose.DirectorPlan.serializer(), planText)
+                        com.viralstudio.ai.engine.compose.PlanExpander.expand(plan, assets.library)
+                    }
+                }
+                r.onFailure { _message.value = "Plan del director ilegible: ${it.message?.lineSequence()?.firstOrNull()}" }
+                r.onSuccess { ex ->
+                    val text = CompositionLoader.json.encodeToString(com.viralstudio.ai.engine.compose.Composition.serializer(), ex.composition)
+                    openComposition(text, null, announce = false)
+                    _notes.value = listOf("Plan del director (experimental) expandido a composición. Tiempos ESTIMADOS hasta asignar la narración.") + ex.diagnostics
+                }
+            }
+            return
+        }
+        if (CompositionLoader.isComposition(json)) {
+            viewModelScope.launch { _composition.value = null; openComposition(json, null, announce) }
+            return
+        }
         viewModelScope.launch {
+            _composition.value = null
             val parsed = withContext(Dispatchers.Default) { ProjectLoader.parse(json) }
             val p = parsed.project
             if (p == null) {
@@ -108,6 +183,7 @@ class ProjectsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun generateDraft(idea: String, style: String, seconds: Int) {
         viewModelScope.launch {
+            _composition.value = null
             val res = withContext(Dispatchers.Default) { TemplateGenerator.generate(GenerationRequest(idea, style, seconds), assets.library) }
             _notes.value = res.notes
             setDraft(res.project, immediate = true)
@@ -153,6 +229,14 @@ class ProjectsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun save() {
         val p = _draft.value ?: return
+        _composition.value?.let { c ->
+            viewModelScope.launch {
+                withContext(Dispatchers.IO) { store.saveComposition(c.id, c.json, c.audio) }
+                _message.value = "Composición guardada en la biblioteca" + if (c.audio != null) " con su narración" else " (sin narración)"
+                refresh()
+            }
+            return
+        }
         viewModelScope.launch {
             withContext(Dispatchers.IO) { store.save(p) }
             _message.value = "Guardado en la app: ${p.id}.json"
@@ -161,7 +245,7 @@ class ProjectsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun delete(p: StoredProject) {
-        viewModelScope.launch { withContext(Dispatchers.IO) { store.delete(p.id) }; refresh() }
+        viewModelScope.launch { withContext(Dispatchers.IO) { if (p.isComposition) store.deleteComposition(p.id) else store.delete(p.id) }; refresh() }
     }
 
     fun writeJson(uri: Uri) {
@@ -185,7 +269,7 @@ class ProjectsViewModel(app: Application) : AndroidViewModel(app) {
         if (_errors.value.isNotEmpty() || exportState.value is ExportState.Running) return
         viewModelScope.launch {
             val f = withContext(Dispatchers.IO) { store.saveForRender(p) }
-            ExportService.startProject(getApplication(), f, _quality.value, _batch.value)
+            ExportService.startProject(getApplication(), f, _quality.value, _batch.value, _composition.value?.audio)
         }
     }
 

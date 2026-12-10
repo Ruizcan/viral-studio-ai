@@ -1,5 +1,6 @@
 package com.viralstudio.ai.engine.compose
 
+import com.viralstudio.ai.engine.project.GraphicSpec
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 
@@ -26,6 +27,8 @@ data class Composition(
     val lineTimes: List<List<Float>>? = null,
     /** Inicio real (s) de cada palabra por frase, si el alineador lo ofrece. */
     val wordTimes: List<List<Float>>? = null,
+    /** Cómo se obtuvieron los tiempos por palabra (lo muestra el diagnóstico). */
+    val alignment: String? = null,
     /** Preset de mundo: ciudad_dia | ciudad_noche | mapa | estudio | espacio | tejido */
     val world: String = "ciudad_dia",
     /** Preset de luz: sol | nublado | noche | estudio | dramatica */
@@ -36,8 +39,21 @@ data class Composition(
     val events: List<EventSpec> = emptyList(),
     val shots: List<ShotSpec>,
     val overlays: List<OverlaySpec> = emptyList(),
-    /** Subtítulos por frase con los tiempos de [lineTimes]. */
+    /** Motion graphics anclados a la narración (capa gráfica de la línea temporal). */
+    val graphics: List<GraphicCue> = emptyList(),
+    /** Grupos de acciones simultáneas o en secuencia a partir de un ancla. */
+    val groups: List<EventGroup> = emptyList(),
+    /** Subtítulos con los tiempos de [lineTimes] / [wordTimes]. */
     val captions: Boolean = true,
+    /** palabras (resaltado palabra a palabra, grupos cortos) | frase (frase completa). */
+    val captionStyle: String = "palabras",
+    /** Palabras clave que el subtítulo colorea (además de las cifras). */
+    val keywords: List<String> = emptyList(),
+    /** Altura del subtítulo (0..1); se mantiene dentro de la zona segura vertical. */
+    val captionY: Float = 0.76f,
+    val captionSize: Float = 62f,
+    /** Archivo WAV de la narración junto a la composición (si falta: <id>.wav). */
+    val narration: String? = null,
     /** Silencio al final (s) tras la última frase. */
     val tail: Float = 0.8f,
     val seed: Long = 1,
@@ -121,11 +137,65 @@ data class Anchor(
 data class EventSpec(
     val at: Anchor,
     val target: String,
-    /** aparecer | desaparecer | mover_a | escalar | brillar | detener | acelerar | girar */
+    /** aparecer | desaparecer | mover_a | escalar | brillar | apagar | detener | acelerar | girar */
     val op: String,
     val value: Float? = null,
     val to: List<Float>? = null,
     val duration: Float = 0.6f,
+    /** Curva de la acción (mover_a, girar, escalar): inOutCubic, outBack, outCubic, linear… */
+    val easing: String? = null,
+)
+
+/**
+ * Grupo de acciones a partir de un ancla: "secuencia" (cada paso empieza al terminar el
+ * anterior + gap + su delay) o "simultaneo" (todos a la vez + su delay).
+ */
+@Serializable
+data class EventGroup(
+    val at: Anchor,
+    val mode: String = "secuencia",
+    val gap: Float = 0f,
+    val steps: List<GroupStep>,
+)
+
+@Serializable
+data class GroupStep(
+    val target: String,
+    val op: String,
+    val value: Float? = null,
+    val to: List<Float>? = null,
+    val duration: Float = 0.6f,
+    val delay: Float = 0f,
+    val easing: String? = null,
+)
+
+/**
+ * Componente de motion graphics anclado a la voz. El compilador lo reparte entre los planos
+ * que cruza (con continuidad de su tiempo local) y resuelve los enlaces de datos.
+ */
+@Serializable
+data class GraphicCue(
+    val at: Anchor,
+    val until: Anchor? = null,
+    val duration: Float? = null,
+    /** Componente; from/to/t0/life los calcula el compilador. */
+    val graphic: GraphicSpec,
+    /** Instante (ancla) de cada items[i]: el dato cambia cuando la voz lo dice. */
+    val itemsAt: List<Anchor> = emptyList(),
+    /** contador/velocimetro: el valor ES la velocidad real (km/h) de esta entidad. */
+    val speedOf: String? = null,
+    /** minimapa: trayectorias dibujadas como rutas animadas. */
+    val routes: List<RouteCue> = emptyList(),
+)
+
+@Serializable
+data class RouteCue(
+    val path: String,
+    val color: String = "#3a7bff",
+    val width: Float = 9f,
+    /** Cuándo empieza a dibujarse (por defecto, al aparecer el mapa). */
+    val at: Anchor? = null,
+    val duration: Float = 1.2f,
 )
 
 @Serializable

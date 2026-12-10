@@ -94,6 +94,8 @@ data class SceneSpec(
     val lights: List<LightSpec> = emptyList(),
     val nodes: List<NodeSpec> = emptyList(),
     val texts: List<TextSpec> = emptyList(),
+    /** Motion graphics (contadores, flechas, gráficos, minimapas, subtítulos por palabra…). */
+    val graphics: List<GraphicSpec> = emptyList(),
     /** Transición DE ENTRADA desde la escena anterior (se superpone con su final). */
     val transition: TransitionSpec? = null,
     val post: PostSpec? = null,

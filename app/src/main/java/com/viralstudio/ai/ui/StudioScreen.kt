@@ -153,6 +153,8 @@ internal fun PreviewPlayer(
     scenes: List<TimelineScene> = emptyList(),
     height: Dp = 420.dp,
     caption: String? = null,
+    /** Narración que suena sincronizada con la vista previa (composiciones). */
+    audio: java.io.File? = null,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -173,16 +175,36 @@ internal fun PreviewPlayer(
         v
     }
     LaunchedEffect(source) { error = null; source?.let { view.previewRenderer.setSource(it) } }
+    // Narración: MediaPlayer cuyo reloj gobierna los fotogramas de la vista previa.
+    val player = remember(audio) {
+        audio?.let { f -> runCatching { android.media.MediaPlayer().apply { setDataSource(f.absolutePath); prepare() } }.getOrNull() }
+    }
+    var fpsText by remember { mutableStateOf("") }
+    DisposableEffect(player) {
+        val r = view.previewRenderer
+        r.audioClock = player?.let { mp -> { runCatching { if (mp.isPlaying) mp.currentPosition.toLong() else null }.getOrNull() } }
+        r.onLoop = player?.let { mp -> { view.post { runCatching { mp.seekTo(0); mp.start() } } } }
+        if (player != null && playing) runCatching { player.seekTo(frame * 1000 / cfg.fps.coerceAtLeast(1)); player.start() }
+        onDispose { r.audioClock = null; r.onLoop = null; runCatching { player?.release() } }
+    }
+    LaunchedEffect(view) {
+        while (true) {
+            kotlinx.coroutines.delay(1000)
+            val r = view.previewRenderer
+            fpsText = if (r.measuredFps > 0f) String.format(Locale.US, "Vista previa medida: %.0f fps · %.1f ms/fotograma", r.measuredFps, r.frameMs) else ""
+        }
+    }
     LaunchedEffect(jumpTo) { jumpTo?.let { view.previewRenderer.seek(it); frame = it } }
     // Durante la exportación la vista previa se congela para dejar toda la GPU al render del MP4.
     LaunchedEffect(exporting) {
         view.renderMode = if (exporting) GLSurfaceView.RENDERMODE_WHEN_DIRTY else GLSurfaceView.RENDERMODE_CONTINUOUSLY
+        if (exporting) runCatching { player?.pause() }
     }
     DisposableEffect(lifecycleOwner) {
         val obs = LifecycleEventObserver { _, e ->
             when (e) {
                 Lifecycle.Event.ON_RESUME -> view.onResume()
-                Lifecycle.Event.ON_PAUSE -> view.onPause()
+                Lifecycle.Event.ON_PAUSE -> { view.onPause(); runCatching { player?.pause() } }
                 else -> Unit
             }
         }
@@ -190,7 +212,7 @@ internal fun PreviewPlayer(
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
     fun seek(f: Int) {
-        if (playing) { view.previewRenderer.pause(); playing = false }
+        if (playing) { view.previewRenderer.pause(); playing = false; runCatching { player?.pause() } }
         val c = f.coerceIn(0, total - 1)
         frame = c
         view.previewRenderer.seek(c)
@@ -205,13 +227,18 @@ internal fun PreviewPlayer(
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             TransportButton(if (playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, if (playing) "Pausar" else "Reproducir", {
-                if (playing) view.previewRenderer.pause() else view.previewRenderer.play()
+                if (playing) { view.previewRenderer.pause(); runCatching { player?.pause() } }
+                else {
+                    view.previewRenderer.play()
+                    player?.let { mp -> runCatching { mp.seekTo(frame * 1000 / cfg.fps.coerceAtLeast(1)); mp.start() } }
+                }
                 playing = !playing
             }, size = 48.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(String.format(Locale.US, "%s / %s", clock(frame, cfg.fps), clock(total, cfg.fps)), style = Tabular.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = Vs.Fg)
-                Text(caption ?: "Frame $frame de $total · vista previa 540×960", style = Tabular.copy(fontSize = 12.sp), color = Vs.Muted)
+                Text(caption ?: "Frame $frame de $total · vista previa 540×960" + if (player != null) " · con narración" else "", style = Tabular.copy(fontSize = 12.sp), color = Vs.Muted)
+                if (fpsText.isNotEmpty()) Text(fpsText, style = Tabular.copy(fontSize = 12.sp), color = Vs.Muted)
             }
         }
         Timeline(frame, total, scenes, ::seek)

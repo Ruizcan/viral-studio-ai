@@ -42,6 +42,12 @@ data class SceneFrame(
     val particles: List<ParticleDraw>,
     val texts: List<TextFrame>,
     val post: PostFrame,
+    /** Primitivas de motion graphics en px del lienzo 1080×1920, en orden de dibujo. */
+    val overlay: List<OverlayOp> = emptyList(),
+    /** Cuántas de las últimas primitivas de [overlay] son subtítulos (para el QC; no se serializa). */
+    @kotlinx.serialization.Transient val subtitleOps: Int = 0,
+    /** Posiciones mundiales de los nodos con id (para el QC; no se serializa). */
+    @kotlinx.serialization.Transient val positions: Map<String, FloatArray> = emptyMap(),
 )
 
 @Serializable

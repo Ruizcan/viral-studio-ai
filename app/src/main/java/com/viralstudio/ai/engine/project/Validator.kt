@@ -12,6 +12,8 @@ data class ValidationError(val path: String, val message: String) {
  * señalan la ruta exacta para que un agente o una persona los corrija.
  */
 object ProjectValidator {
+    const val MAX_GRAPHICS_PER_SCENE = 40
+
     val ENV_TYPES = listOf("space", "gradient", "sky", "studio", "image")
     val LIGHT_TYPES = listOf("directional", "point", "ambient", "hemisphere")
     val TRANSITIONS = listOf("fade", "crossfade", "wipe", "slide", "zoom", "flash", "blur", "none")
@@ -20,7 +22,7 @@ object ProjectValidator {
     val ENTERS = listOf("fade", "rise", "pop", "typewriter", "slide", "zoom", "none")
     val EXITS = listOf("fade", "fall", "zoom", "none")
     val QUALITIES = listOf("bajo", "medio", "alto")
-    val DISTRIBUTIONS = listOf("ring", "circle", "sphere", "box", "grid", "disk", "cluster")
+    val DISTRIBUTIONS = listOf("ring", "circle", "sphere", "box", "grid", "disk", "cluster", "pila")
     val EMITTERS = listOf("point", "sphere", "ring", "box", "disk")
     val ANIM_PROPS = mapOf(
         "position" to 3, "position.x" to 1, "position.y" to 1, "position.z" to 1,
@@ -99,6 +101,8 @@ object ProjectValidator {
             s.nodes.forEachIndexed { ni, n -> visit(n, "$sp.nodes[$ni]") }
             if (count > MAX_NODES_PER_SCENE) err("$sp.nodes", "Demasiados nodos ($count > $MAX_NODES_PER_SCENE)")
             s.texts.forEachIndexed { ti, t -> validateText(t, s.durationSeconds, ids, "$sp.texts[$ti]", ::err) }
+            if (s.graphics.size > MAX_GRAPHICS_PER_SCENE) err("$sp.graphics", "Demasiados gráficos (${s.graphics.size} > $MAX_GRAPHICS_PER_SCENE)")
+            s.graphics.forEachIndexed { gi, g -> validateGraphic(g, s.durationSeconds, ids, "$sp.graphics[$gi]", ::err) }
             s.post?.let { po -> po.tint?.let { color(it, "$sp.post.tint", ::err) } }
         }
         if (total > MAX_TOTAL_SECONDS) err("scenes", "Duración total ${"%.1f".format(total)} s > $MAX_TOTAL_SECONDS s")
@@ -238,6 +242,33 @@ object ProjectValidator {
         if ((t.countFrom != null) != (t.countTo != null)) err(path, "countFrom y countTo van juntos")
         if (t.countFrom != null && !t.text.contains("{n}")) err("$path.text", "Los contadores necesitan '{n}' en el texto")
         if (t.maxWidth !in 0.1f..1f) err("$path.maxWidth", "Entre 0.1 y 1")
+    }
+
+    private fun validateGraphic(g: GraphicSpec, duration: Float, ids: Set<String>, path: String, err: (String, String) -> Unit) {
+        if (g.type !in MotionGraphics.TYPES) err("$path.type", "Componente '${g.type}' no válido: ${MotionGraphics.TYPES}")
+        if (g.enter !in MotionGraphics.ENTERS) err("$path.enter", "Entrada '${g.enter}' no válida: ${MotionGraphics.ENTERS}")
+        if (g.exit !in MotionGraphics.EXITS) err("$path.exit", "Salida '${g.exit}' no válida: ${MotionGraphics.EXITS}")
+        if (g.from < 0f || g.from >= duration + 1e-3f) err("$path.from", "Debe estar dentro de la escena (0..$duration s)")
+        g.to?.let { if (it <= g.from) err("$path.to", "'to' debe ser mayor que 'from'") }
+        if (g.x !in -0.5f..1.5f || g.y !in -0.5f..1.5f) err(path, "x e y fuera de rango")
+        if (g.w !in 0.02f..1f || g.h !in 0.02f..1f) err(path, "w y h entre 0.02 y 1")
+        g.size?.let { if (it !in 8f..400f) err("$path.size", "Entre 8 y 400 px") }
+        listOf(g.color, g.accent, g.background).forEachIndexed { i, c -> color(c, "$path.${listOf("color", "accent", "background")[i]}", err) }
+        g.items.forEachIndexed { i, it -> color(it.color, "$path.items[$i].color", err) }
+        g.routes.forEachIndexed { i, r -> color(r.color, "$path.routes[$i].color", err); if (r.points.size < 2 || r.points.any { it.size != 2 }) err("$path.routes[$i].points", "≥ 2 puntos [x, z]") }
+        if (g.follow != null && g.follow !in ids) err("$path.follow", "No existe un nodo con id '${g.follow}' en la escena")
+        if (g.target != null && g.target !in ids) err("$path.target", "No existe un nodo con id '${g.target}' en la escena")
+        g.tracks.filter { it !in ids }.forEach { err("$path.tracks", "No existe un nodo con id '$it' en la escena") }
+        if (g.points.any { it.size != 2 }) err("$path.points", "Cada punto es [x, y] en 0..1")
+        when (g.type) {
+            "titulo", "etiqueta", "tarjeta", "franja" -> if (g.text.isNullOrBlank()) err("$path.text", "El componente '${g.type}' necesita texto")
+            "flecha", "conexion", "regla" -> if ((g.follow == null && g.points.isEmpty()) || (g.target == null && g.points.size < 2)) err(path, "'${g.type}' necesita dos extremos (follow/target o points)")
+            "barras", "comparacion", "lineas", "proceso" -> if (g.items.isEmpty()) err("$path.items", "'${g.type}' necesita items")
+            "fecha" -> { if (g.dateFrom?.let(MotionGraphics::parseDate) == null) err("$path.dateFrom", "Fecha aaaa-mm-dd obligatoria"); g.dateTo?.let { if (MotionGraphics.parseDate(it) == null) err("$path.dateTo", "Fecha aaaa-mm-dd") } }
+            "minimapa" -> if (g.bounds.size != 4) err("$path.bounds", "minimapa necesita bounds [minX, minZ, maxX, maxZ]")
+            "subtitulos" -> if (g.words.isEmpty()) err("$path.words", "subtitulos necesita palabras con tiempos")
+        }
+        if ((g.text?.length ?: 0) > 220) err("$path.text", "Texto demasiado largo (máx. 220 caracteres)")
     }
 
     /** Ruta de carga de un modelo: biblioteca, importado por el usuario o asset del proyecto. */

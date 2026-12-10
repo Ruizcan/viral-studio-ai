@@ -423,9 +423,38 @@ class ProjectRenderer(private val assets: ProjectAssets, val quality: QualityLev
             }
             GLES30.glDisable(GLES30.GL_BLEND)
         }
+
+        // 5) motion graphics (Canvas → textura; sólo se vuelve a subir si cambió)
+        if (sf.overlay.isNotEmpty()) {
+            val slot = if (outB != null && out == outB!!.fb) 1 else 0
+            val (bmp, changed) = overlays[slot].draw(sf.overlay, outW, outH)
+            GLES30.glActiveTexture(GLES30.GL_TEXTURE0); GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, overlayTex[slot])
+            if (changed || overlaySize[slot] != outW * outH) {
+                if (overlaySize[slot] != outW * outH) {
+                    android.opengl.GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, bmp, 0)
+                    texParams(GLES30.GL_LINEAR, GLES30.GL_CLAMP_TO_EDGE, GLES30.GL_CLAMP_TO_EDGE)
+                    overlaySize[slot] = outW * outH
+                } else {
+                    android.opengl.GLUtils.texSubImage2D(GLES30.GL_TEXTURE_2D, 0, 0, 0, bmp)
+                }
+            }
+            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, out); GLES30.glViewport(0, 0, outW, outH)
+            GLES30.glEnable(GLES30.GL_BLEND); GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA)
+            text.use()
+            text.i1("uTex", 0); text.f1("uOpacity", 1f)
+            text.f2("uHalfSize", 1f, 1f); text.f2("uCenter", 0f, 0f)
+            drawQuad()
+            GLES30.glDisable(GLES30.GL_BLEND)
+        }
     }
 
+    private val overlays = arrayOf(OverlayRasterizer(), OverlayRasterizer())
+    private val overlayTex = intArrayOf(genTexture(), genTexture())
+    private val overlaySize = intArrayOf(0, 0)
+
     fun release() {
+        overlays.forEach { it.release() }
+        GLES30.glDeleteTextures(2, overlayTex, 0)
         releaseTargets()
         cache.release()
         baked.values.forEach { GLES30.glDeleteTextures(1, intArrayOf(it), 0) }; baked.clear()

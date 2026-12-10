@@ -81,7 +81,22 @@ class ProjectEvaluator(
         val shadow = shadow(s, lights, ctx)
         val texts = s.texts.mapNotNull { text(it, time, s.durationSeconds, ctx.positions, cam) }
         val post = Styles.withOverrides(basePost, s.post)
-        return SceneFrame(index, s.id, time, cam, env(s, index), lights, shadow, ctx.draws, ctx.atmos, ctx.particles, texts, post)
+        val overlay: Pair<List<OverlayOp>, List<OverlayOp>> = if (s.graphics.isEmpty()) emptyList<OverlayOp>() to emptyList() else {
+            val mg = MotionGraphics.Ctx(
+                { id, off ->
+                    ctx.positions[id]?.let { p ->
+                        val c = M4.transformPoint(cam.viewProj, p[0] + off.getOrElse(0) { 0f }, p[1] + off.getOrElse(1) { 0f }, p[2] + off.getOrElse(2) { 0f })
+                        if (c[3] <= 0.01f) null else floatArrayOf(((c[0] / c[3]) * 0.5f + 0.5f) * MotionGraphics.W, (0.5f - (c[1] / c[3]) * 0.5f) * MotionGraphics.H)
+                    }
+                },
+                { id -> ctx.positions[id] },
+            )
+            // Subtítulos siempre encima y al final (el QC los distingue de los demás gráficos).
+            val (subs, rest) = s.graphics.sortedBy { it.layer }.partition { it.type == "subtitulos" }
+            rest.flatMap { MotionGraphics.evaluate(it, time, s.durationSeconds, mg) } to subs.flatMap { MotionGraphics.evaluate(it, time, s.durationSeconds, mg) }
+        }
+        return SceneFrame(index, s.id, time, cam, env(s, index), lights, shadow, ctx.draws, ctx.atmos, ctx.particles, texts, post,
+            overlay.first + overlay.second, subtitleOps = overlay.second.size, positions = ctx.positions)
     }
 
     private fun env(s: SceneSpec, index: Int): EnvFrame {

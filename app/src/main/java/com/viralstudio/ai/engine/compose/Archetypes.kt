@@ -2,6 +2,7 @@ package com.viralstudio.ai.engine.compose
 
 import com.viralstudio.ai.engine.project.BobSpec
 import com.viralstudio.ai.engine.project.GeometrySpec
+import com.viralstudio.ai.engine.project.InstanceSpec
 import com.viralstudio.ai.engine.project.MaterialSpec
 import com.viralstudio.ai.engine.project.NodeSpec
 import kotlin.math.atan2
@@ -96,13 +97,12 @@ object Archetypes {
         // Bandas de ventanas por planta en las cuatro fachadas (una malla compartida por tamaño).
         val floors = floor((h - 3f) / 3.2f).toInt().coerceIn(1, 40)
         val glass = mat("#20262e", rough = 0.2f, metal = 0.4f, emissive = windows, ei = 0.35f)
-        for (f in 0 until floors) {
-            val y = 2.6f + f * 3.2f
-            out += n("$id-vN$f", listOf(0f, y, d / 2f + 0.03f), box(w * 0.86f, 1.3f, 0.05f), glass, shadow = false)
-            out += n("$id-vS$f", listOf(0f, y, -d / 2f - 0.03f), box(w * 0.86f, 1.3f, 0.05f), glass, shadow = false)
-            out += n("$id-vE$f", listOf(w / 2f + 0.03f, y, 0f), box(0.05f, 1.3f, d * 0.86f), glass, shadow = false)
-            out += n("$id-vO$f", listOf(-w / 2f - 0.03f, y, 0f), box(0.05f, 1.3f, d * 0.86f), glass, shadow = false)
-        }
+        // Una fachada = UN draw call instanciado con una banda por planta (antes, una por planta).
+        val stack = InstanceSpec(count = floors, distribution = "pila", size = listOf(0f, 3.2f, 0f))
+        out += n("$id-vN", listOf(0f, 2.6f, d / 2f + 0.03f), box(w * 0.86f, 1.3f, 0.05f), glass, shadow = false).copy(instances = stack)
+        out += n("$id-vS", listOf(0f, 2.6f, -d / 2f - 0.03f), box(w * 0.86f, 1.3f, 0.05f), glass, shadow = false).copy(instances = stack)
+        out += n("$id-vE", listOf(w / 2f + 0.03f, 2.6f, 0f), box(0.05f, 1.3f, d * 0.86f), glass, shadow = false).copy(instances = stack)
+        out += n("$id-vO", listOf(-w / 2f - 0.03f, 2.6f, 0f), box(0.05f, 1.3f, d * 0.86f), glass, shadow = false).copy(instances = stack)
         return out
     }
 
@@ -173,15 +173,17 @@ object Archetypes {
             for (lane in 1 until r.lanes) {
                 val off = -r.width / 2f + lane * laneW
                 val dashes = floor(len / 6f).toInt()
-                for (k in 0 until dashes) {
-                    val d = (k + 0.5f) * 6f - len / 2f + (len - dashes * 6f) / 2f
-                    val px = cx + (dx / len) * d + off * (dz / len)
-                    val pz = cz + (dz / len) * d - off * (dx / len)
-                    out += NodeSpec(
-                        id = "via$index-m$s-$lane-$k", position = listOf(px, 0.025f, pz), rotation = listOf(0f, yaw, 0f),
-                        geometry = GeometrySpec("box", width = 0.14f, height = 0.01f, depth = 3f), material = paint, castShadow = false,
-                    )
-                }
+                if (dashes == 0) continue
+                // Todas las marcas del tramo en UN draw call: la primera marca + copias cada 6 m
+                // en la dirección de la vía (eje Z local tras girar el nodo).
+                val d = 0.5f * 6f - len / 2f + (len - dashes * 6f) / 2f
+                val px = cx + (dx / len) * d + off * (dz / len)
+                val pz = cz + (dz / len) * d - off * (dx / len)
+                out += NodeSpec(
+                    id = "via$index-m$s-$lane", position = listOf(px, 0.025f, pz), rotation = listOf(0f, yaw, 0f),
+                    geometry = GeometrySpec("box", width = 0.14f, height = 0.01f, depth = 3f), material = paint, castShadow = false,
+                    instances = InstanceSpec(count = dashes.coerceAtMost(2000), distribution = "pila", size = listOf(0f, 0f, 6f)),
+                )
             }
         }
         return out

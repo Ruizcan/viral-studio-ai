@@ -142,6 +142,8 @@ object InstanceFactory {
                     val a = i.toFloat() / n * 2 * PI.toFloat()
                     floatArrayOf(cos(a) * s.radius, 0f, sin(a) * s.radius)
                 }
+                // Pila: copias idénticas a intervalos regulares (size = paso x, y, z). Sin azar.
+                "pila" -> floatArrayOf(i * s.size[0], i * s.size[1], i * s.size[2])
                 "box" -> floatArrayOf((rnd.nextFloat() - 0.5f) * s.size[0], (rnd.nextFloat() - 0.5f) * s.size[1], (rnd.nextFloat() - 0.5f) * s.size[2])
                 "grid" -> {
                     val gx = i % grid; val gz = i / grid
@@ -166,6 +168,7 @@ object InstanceFactory {
             axes[i * 3] = cos(a) * rr; axes[i * 3 + 1] = z; axes[i * 3 + 2] = sin(a) * rr
             ph[i] = rnd.nextFloat() * 360f
             sp[i] = (rnd.nextFloat() * 2 - 1) * s.spin
+            if (s.distribution == "pila") { sc[i] = 1f; ph[i] = 0f; sp[i] = 0f }
         }
         return Layout(pos, sc, axes, ph, sp)
     }

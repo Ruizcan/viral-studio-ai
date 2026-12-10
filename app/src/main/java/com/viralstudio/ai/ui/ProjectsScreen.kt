@@ -81,6 +81,10 @@ private fun shareText(context: Context, title: String, text: String) {
     runCatching { context.startActivity(Intent.createChooser(i, title)) }
 }
 
+private fun describe(p: com.viralstudio.ai.data.StoredProject) =
+    if (p.isComposition) "Composición · ${p.scenes} planos" + if (p.audio != null) " · con narración" else " · sin narración"
+    else "${p.scenes} escenas"
+
 /** Biblioteca › Proyectos: mis proyectos, demos, importación y borrador desde una idea. */
 @Composable
 fun ProjectsHome(vm: ProjectsViewModel) {
@@ -103,7 +107,7 @@ fun ProjectsHome(vm: ProjectsViewModel) {
             SectionLabel("Mis proyectos")
             mine.forEachIndexed { i, p ->
                 if (i > 0) Hairline()
-                ListRow(p.title, "${p.scenes} escenas", Icons.Outlined.Movie, onClick = { vm.open(p) }, trailing = {
+                ListRow(p.title, describe(p), Icons.Outlined.Movie, onClick = { vm.open(p) }, trailing = {
                     VsButton("Eliminar", { vm.delete(p) }, kind = ButtonKind.Ghost)
                 })
             }
@@ -112,17 +116,18 @@ fun ProjectsHome(vm: ProjectsViewModel) {
             SectionLabel("Demostraciones")
             demos.forEachIndexed { i, p ->
                 if (i > 0) Hairline()
-                ListRow(p.title, "${p.scenes} escenas · ${p.id}", Icons.Outlined.Movie, onClick = { vm.open(p) })
+                ListRow(p.title, describe(p) + " · ${p.id}", Icons.Outlined.Movie, onClick = { vm.open(p) })
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionLabel("Importar proyecto JSON")
+            SectionLabel("Importar proyecto o composición JSON")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 VsButton("Archivo", { openJson.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }, kind = ButtonKind.Secondary,
                     icon = Icons.Outlined.FileOpen, modifier = Modifier.weight(1f))
                 VsButton("Pegar", { pasted = ""; pasteOpen = true }, kind = ButtonKind.Secondary, icon = Icons.Outlined.ContentPaste, modifier = Modifier.weight(1f))
             }
-            Text("Se valida con el esquema v2; los errores indican su ruta (p. ej. scenes[2].nodes[0]).", style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
+            Text("Un proyecto v2 se valida con su esquema (los errores indican su ruta, p. ej. scenes[2].nodes[0]). Una composición declarativa (frases, entidades, eventos, planos y gráficos) se compila en el teléfono; su narración WAV se asigna en «Diagnóstico».",
+                style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionLabel("Borrador 3D desde una idea")
@@ -140,6 +145,14 @@ fun ProjectsHome(vm: ProjectsViewModel) {
                 }
             }, kind = ButtonKind.Secondary, enabled = idea.isNotBlank(), icon = Icons.Outlined.ContentCopy, modifier = Modifier.fillMaxWidth())
             Text("Copia instrucciones, esquema y biblioteca para el asistente que prefieras; pega aquí su respuesta con «Pegar». La app no se conecta a ningún servicio.",
+                style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
+            VsButton("Plan de director (experimental)", {
+                val (sys, user) = com.viralstudio.ai.engine.compose.PlanExpander.prompt(idea, seconds, vm.assets.library)
+                val prompt = sys + "\n\n" + user
+                copy(context, "Plan de director", prompt)
+                shareText(context, "Pedir un plan de director", prompt)
+            }, kind = ButtonKind.Secondary, enabled = idea.isNotBlank(), icon = Icons.Outlined.ContentCopy, modifier = Modifier.fillMaxWidth())
+            Text("Pide a Gemini o Qwen un plan compacto (reparto, planos, acciones y gráficos por frase, sin coordenadas). Al pegarlo, la app lo convierte en una composición y muestra qué recursos faltan.",
                 style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
         }
         Spacer(Modifier.height(24.dp))
@@ -178,6 +191,8 @@ fun ProjectEditor(vm: ProjectsViewModel) {
     val batch by vm.batch.collectAsState()
     val state by vm.exportState.collectAsState()
     val message by vm.message.collectAsState()
+    val comp by vm.composition.collectAsState()
+    val openWav = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { vm.importNarration(it) } }
     var jump by remember { mutableStateOf<Int?>(null) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val saveJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> uri?.let { vm.writeJson(it) } }
@@ -195,15 +210,16 @@ fun ProjectEditor(vm: ProjectsViewModel) {
         })
         Column(Modifier.padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             message?.let { m -> Notice(m, Tone.Neutral) { VsButton("Cerrar", vm::clearMessage, kind = ButtonKind.Ghost) } }
-            PreviewPlayer(source, exporting = state is ExportState.Running, jumpTo = jump, scenes = scenes, height = (screenH * 0.52f).dp.coerceIn(320.dp, 560.dp))
+            PreviewPlayer(source, exporting = state is ExportState.Running, jumpTo = jump, scenes = scenes, height = (screenH * 0.52f).dp.coerceIn(320.dp, 560.dp), audio = comp?.audio)
             if (errors.isNotEmpty()) Notice("El proyecto tiene ${errors.size} error${if (errors.size > 1) "es" else ""}", Tone.Error,
                 body = "Corrige el JSON o los textos para previsualizar y renderizar.") {
                 errors.take(30).forEach { Text("${it.path}: ${it.message}", style = MaterialTheme.typography.bodySmall, color = Vs.Fg) }
             }
             if (notes.isNotEmpty()) Notice("Sobre este borrador", Tone.Neutral) { notes.forEach { Text("· $it", style = MaterialTheme.typography.bodySmall, color = Vs.Muted) } }
 
-            Segmented(listOf(0 to "Escenas", 1 to "Ajustes", 2 to "Exportar"), tab, { tab = it })
+            Segmented(listOf(0 to "Escenas", 1 to "Ajustes", 2 to "Exportar", 3 to "Diagnóstico"), tab, { tab = it })
             when (tab) {
+                3 -> Diagnostics(p, comp, source, errors.size) { openWav.launch(arrayOf("audio/wav", "audio/x-wav", "audio/*")) }
                 0 -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     val stretch = timeline?.stretch ?: 1f
                     p.scenes.forEachIndexed { si, s ->
@@ -265,5 +281,58 @@ fun ProjectEditor(vm: ProjectsViewModel) {
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+
+/** Diagnóstico del proyecto abierto: lo que se compiló, lo medido y lo estimado. */
+@Composable
+private fun Diagnostics(
+    p: com.viralstudio.ai.engine.project.VideoProject,
+    comp: ProjectsViewModel.OpenComposition?,
+    source: com.viralstudio.ai.export.ProjectSource?,
+    errorCount: Int,
+    pickWav: () -> Unit,
+) {
+    fun line(t: String, tone: Tone = Tone.Neutral) = t to tone
+    val rows = buildList {
+        val secs = source?.evaluator?.timeline?.let { it.durationInFrames / it.fps.toFloat() }
+        add(line(String.format(Locale.US, "Duración: %s · %d escenas · %d×%d a %d fps", secs?.let { String.format(Locale.US, "%.2f s", it) } ?: "—", p.scenes.size, p.width, p.height, p.fps)))
+        add(line(if (errorCount == 0) "Validación del motor: sin errores" else "Validación del motor: $errorCount errores", if (errorCount == 0) Tone.Ok else Tone.Error))
+        val nodes = p.scenes.maxOfOrNull { it.nodes.size } ?: 0
+        add(line("Gráficos (motion graphics) por escena: máx. ${p.scenes.maxOfOrNull { it.graphics.size } ?: 0} · referencias a nodos por escena: máx. $nodes"))
+        p.meta["tiempos"]?.let { add(line("Tiempos de frase: $it", if (it == "medidos") Tone.Ok else Tone.Warn)) }
+        p.meta["subtitulos"]?.let { add(line("Subtítulos: $it", if (it.contains("medida")) Tone.Ok else Tone.Warn)) }
+        p.meta["alineacion"]?.let { add(line("Alineación: $it")) }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        rows.forEach { (t, tone) -> StatusLine(t, tone) }
+        if (comp != null) {
+            Hairline()
+            SectionLabel("Composición")
+            val r = comp.report
+            StatusLine("Compilada en el teléfono en ${comp.compileMs} ms · ${r.shots.size} planos · ${r.graphics} gráficos anclados a la voz", Tone.Neutral)
+            if (r.estimatedAnchors > 0) StatusLine("${r.estimatedAnchors} anclas con tiempo ESTIMADO (sin tiempos por palabra)", Tone.Warn)
+            val audioLine = when {
+                comp.audio == null -> "Sin narración: el video se exportará sin voz" to Tone.Warn
+                comp.audioSeconds == null -> "Narración ilegible: ${comp.audio.name}" to Tone.Error
+                kotlin.math.abs(comp.audioSeconds - r.totalSeconds) > 0.5f ->
+                    String.format(Locale.US, "Narración %.2f s ≠ video %.2f s (diferencia %.2f s)", comp.audioSeconds, r.totalSeconds, comp.audioSeconds - r.totalSeconds) to Tone.Warn
+                else -> String.format(Locale.US, "Narración %.2f s · video %.2f s: coinciden", comp.audioSeconds, r.totalSeconds) to Tone.Ok
+            }
+            StatusLine(audioLine.first, audioLine.second)
+            VsButton(if (comp.audio == null) "Asignar narración (WAV)" else "Cambiar narración (WAV)", pickWav, kind = ButtonKind.Secondary, modifier = Modifier.fillMaxWidth())
+            SectionLabel("Planos")
+            r.shots.forEachIndexed { i, s ->
+                Text(String.format(Locale.US, "%d. %.2f–%.2f s · %s%s", i + 1, s.start, s.end, s.type, s.subject?.let { " · $it" } ?: ""),
+                    style = MaterialTheme.typography.bodySmall, color = Vs.Fg)
+            }
+            if (r.warnings.isNotEmpty()) {
+                SectionLabel("Avisos del compilador")
+                r.warnings.forEach { Text("· $it", style = MaterialTheme.typography.bodySmall, color = Vs.Muted) }
+            }
+        }
+        Text("Las métricas de rendimiento se miden en este teléfono: los fps de la vista previa aparecen bajo el video; las de exportación (fotogramas/s, tiempo total, memoria pico, temperatura) en el resultado de «Exportar».",
+            style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
     }
 }

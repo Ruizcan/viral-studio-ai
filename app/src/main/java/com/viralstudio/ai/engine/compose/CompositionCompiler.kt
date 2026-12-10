@@ -6,6 +6,12 @@ import com.viralstudio.ai.engine.project.CameraKey
 import com.viralstudio.ai.engine.project.CameraSpec
 import com.viralstudio.ai.engine.project.ComponentSpec
 import com.viralstudio.ai.engine.project.DofSpec
+import com.viralstudio.ai.engine.project.EasingNames
+import com.viralstudio.ai.engine.project.GraphicItem
+import com.viralstudio.ai.engine.project.GraphicSpec
+import com.viralstudio.ai.engine.project.MapRoute
+import com.viralstudio.ai.engine.project.MotionGraphics
+import com.viralstudio.ai.engine.project.WordTime
 import com.viralstudio.ai.engine.project.GeometrySpec
 import com.viralstudio.ai.engine.project.KeyframeSpec
 import com.viralstudio.ai.engine.project.MaterialSpec
@@ -35,6 +41,9 @@ data class CompileReport(
     val shots: List<ShotInfo>,
     val totalSeconds: Float,
     val warnings: List<String>,
+    /** medida (Whisper por palabra) | estimada | frase */
+    val captionSync: String = "frase",
+    val graphics: Int = 0,
 )
 
 data class ShotInfo(val start: Float, val end: Float, val type: String, val subject: String?)
@@ -49,7 +58,7 @@ data class CompiledComposition(val project: VideoProject, val report: CompileRep
  */
 object CompositionCompiler {
 
-    val OPS = listOf("aparecer", "desaparecer", "mover_a", "escalar", "brillar", "detener", "acelerar", "girar")
+    val OPS = listOf("aparecer", "desaparecer", "mover_a", "escalar", "brillar", "apagar", "detener", "acelerar", "girar")
     val SHOTS = listOf("general", "medio", "primer_plano", "detalle", "cenital", "seguimiento", "orbital", "travelling", "dolly", "revelacion", "subjetiva")
     val TRANSITIONS = listOf("none", "crossfade", "fade", "wipe", "slide", "zoom", "flash", "blur")
     val GLB = listOf("persona", "robot", "esqueleto")
@@ -106,8 +115,36 @@ object CompositionCompiler {
 
     // ------------------------------------------------------------------ validación
 
-    fun validate(c: Composition, library: AssetLibrary): List<String> {
+    val GROUP_MODES = listOf("secuencia", "simultaneo")
+    val CAPTION_STYLES = listOf("palabras", "frase")
+
+    /**
+     * Expande los grupos de acciones en eventos sueltos. El ancla del grupo se conserva y cada
+     * paso sólo suma un desfase, así que sigue ligado a la voz (y a su estimación, si la hay).
+     */
+    internal fun withGroups(c: Composition): Composition {
+        if (c.groups.isEmpty()) return c
+        val extra = c.groups.flatMap { g ->
+            var cursor = 0f
+            g.steps.map { st ->
+                val off = if (g.mode == "simultaneo") st.delay else cursor + st.delay
+                if (g.mode != "simultaneo") cursor = off + st.duration + g.gap
+                EventSpec(g.at.copy(offset = g.at.offset + off), st.target, st.op, st.value, st.to, st.duration, st.easing)
+            }
+        }
+        return c.copy(events = c.events + extra)
+    }
+
+    fun validate(c: Composition, library: AssetLibrary): List<String> = check(withGroups(c), library)
+
+    private fun check(c: Composition, library: AssetLibrary): List<String> {
         val err = ArrayList<String>()
+        c.groups.forEachIndexed { i, g ->
+            if (g.mode !in GROUP_MODES) err += "groups[$i].mode: '${g.mode}' no es uno de $GROUP_MODES"
+            if (g.steps.isEmpty()) err += "groups[$i].steps: el grupo está vacío"
+        }
+        if (c.captionStyle !in CAPTION_STYLES) err += "captionStyle: '${c.captionStyle}' no es uno de $CAPTION_STYLES"
+        c.events.forEachIndexed { i, ev -> ev.easing?.let { if (it !in EasingNames.all) err += "events[$i].easing: '$it' no existe (${EasingNames.all.keys})" } }
         if (c.lines.isEmpty()) err += "lines: hace falta al menos una frase"
         if (c.world !in Presets.WORLDS) err += "world: '${c.world}' no es uno de ${Presets.WORLDS}"
         if (c.lighting !in Presets.LIGHTS) err += "lighting: '${c.lighting}' no es uno de ${Presets.LIGHTS}"
@@ -177,6 +214,25 @@ object CompositionCompiler {
         c.overlays.forEachIndexed { i, o ->
             anchor(o.at, "overlays[$i].at"); o.until?.let { anchor(it, "overlays[$i].until") }
             if (o.follow != null && o.follow !in byId) err += "overlays[$i].follow: '${o.follow}' no existe"
+        }
+        c.graphics.forEachIndexed { i, q ->
+            val w = "graphics[$i]"
+            val g = q.graphic
+            anchor(q.at, "$w.at"); q.until?.let { anchor(it, "$w.until") }
+            q.itemsAt.forEachIndexed { k, a -> anchor(a, "$w.itemsAt[$k]") }
+            if (g.type !in MotionGraphics.TYPES) err += "$w.graphic.type: '${g.type}' no es uno de ${MotionGraphics.TYPES}"
+            if (q.itemsAt.size > g.items.size) err += "$w.itemsAt: ${q.itemsAt.size} anclas para ${g.items.size} items"
+            listOfNotNull(g.follow, g.target).plus(g.tracks).forEach { if (it !in byId) err += "$w: la entidad '$it' no existe" }
+            q.speedOf?.let { id ->
+                if (byId[id]?.follow == null) err += "$w.speedOf: '$id' no existe o no sigue una trayectoria"
+                if (g.type !in listOf("contador", "velocimetro")) err += "$w.speedOf: sólo vale para contador o velocimetro"
+            }
+            q.routes.forEachIndexed { k, r ->
+                if (r.path !in c.paths) err += "$w.routes[$k]: trayectoria '${r.path}' no existe"
+                r.at?.let { anchor(it, "$w.routes[$k].at") }
+            }
+            if ((q.routes.isNotEmpty() || g.type == "minimapa") && g.type != "minimapa") err += "$w.routes: sólo vale para minimapa"
+            if (g.type == "subtitulos") err += "$w: los subtítulos por palabra se generan solos con captionStyle = palabras"
         }
         return err
     }
@@ -251,27 +307,31 @@ object CompositionCompiler {
         return Motion(times, pos, yaw)
     }
 
-    private fun staticMotion(e: EntitySpec, moves: List<Triple<Float, Float, List<Float>>>, turns: List<Triple<Float, Float, Float>>, total: Float): Motion {
+    private class Act(val st: Float, val dur: Float, val to: List<Float>?, val v: Float, val ease: (Float) -> Float)
+    private fun ease(name: String?): (Float) -> Float = name?.let { EasingNames.all[it] } ?: ::inOutCubic
+
+    private fun staticMotion(e: EntitySpec, moves: List<Act>, turns: List<Act>, total: Float): Motion {
         val n = (total / KEY_STEP).toInt() + 2
         val times = FloatArray(n) { it * KEY_STEP }
         val pos = Array(n) { i ->
             var p = e.at.toFloatArray()
-            for ((st, dur, to) in moves) {
+            for (m in moves) {
                 val t = times[i]
-                if (t < st) break
-                val u = if (dur <= 0f) 1f else ((t - st) / dur).coerceIn(0f, 1f)
-                val k = inOutCubic(u)
+                if (t < m.st) break
+                val u = if (m.dur <= 0f) 1f else ((t - m.st) / m.dur).coerceIn(0f, 1f)
+                val k = m.ease(u)
+                val to = m.to!!
                 p = FloatArray(3) { p[it] + (to[it] - p[it]) * k }
             }
             p
         }
         val yaw = FloatArray(n) { i ->
             var y = e.rot[1]
-            for ((st, dur, deg) in turns) {
+            for (m in turns) {
                 val t = times[i]
-                if (t < st) break
-                val u = if (dur <= 0f) 1f else ((t - st) / dur).coerceIn(0f, 1f)
-                y += deg * inOutCubic(u)
+                if (t < m.st) break
+                val u = if (m.dur <= 0f) 1f else ((t - m.st) / m.dur).coerceIn(0f, 1f)
+                y += m.v * m.ease(u)
             }
             y
         }
@@ -304,8 +364,9 @@ object CompositionCompiler {
 
     // ------------------------------------------------------------------ compilación
 
-    fun compile(c: Composition, library: AssetLibrary): CompiledComposition {
-        val errors = validate(c, library)
+    fun compile(c0: Composition, library: AssetLibrary): CompiledComposition {
+        val c = withGroups(c0)
+        val errors = check(c, library)
         if (errors.isNotEmpty()) throw CompositionException(errors)
         val warnings = ArrayList<String>()
         val tm = timing(c)
@@ -313,6 +374,11 @@ object CompositionCompiler {
         fun time(a: Anchor): Float = resolve(a, c, tm)!!.let { (t, est) -> if (est) estimatedAnchors++; max(0f, t) }
         val total = (tm.ends.last() + c.tail).coerceAtLeast(1f)
         if (tm.estimated) warnings += "Tiempos de frase ESTIMADOS por número de palabras (no hay audio medido)."
+        if (c.tail > 2.5f) warnings += "Cierre de ${"%.1f".format(c.tail)} s sin narración tras la última frase: puede perder espectadores."
+        for (i in 1 until c.lines.size) {
+            val gap = tm.starts[i] - tm.ends[i - 1]
+            if (gap > 1.5f) warnings += "Silencio de ${"%.1f".format(gap)} s entre las frases $i y ${i + 1}."
+        }
 
         val byId = c.entities.associateBy { it.id }
         val evs = c.events.map { it to time(it.at) }.sortedBy { it.second }
@@ -329,8 +395,8 @@ object CompositionCompiler {
                 followMotion(f, paths.getValue(f.path), changes, total)
             } ?: staticMotion(
                 e,
-                mine.filter { it.first.op == "mover_a" }.map { (ev, t) -> Triple(t, ev.duration, ev.to!!) },
-                mine.filter { it.first.op == "girar" }.map { (ev, t) -> Triple(t, ev.duration, ev.value!!) },
+                mine.filter { it.first.op == "mover_a" }.map { (ev, t) -> Act(t, ev.duration, ev.to!!, 0f, ease(ev.easing)) },
+                mine.filter { it.first.op == "girar" }.map { (ev, t) -> Act(t, ev.duration, null, ev.value!!, ease(ev.easing)) },
                 total,
             )
         }
@@ -387,15 +453,24 @@ object CompositionCompiler {
                 else -> emptyList()
             }
             // brillar: pulso del emisivo en las piezas propias que lo tengan.
-            val glows = mine.filter { it.first.op == "brillar" }
+            // apagar: el emisivo baja a 0 (o a value) y se queda así: luces que se apagan.
+            val glows = mine.filter { it.first.op == "brillar" || it.first.op == "apagar" }
             if (glows.isNotEmpty()) {
                 val ks = ArrayList<KeyframeSpec>()
                 ks += KeyframeSpec(0f, JsonPrimitive(1f), "linear")
+                var level = 1f
                 glows.forEach { (ev, t) ->
                     val d = ev.duration.coerceAtLeast(0.2f)
-                    ks += KeyframeSpec(t, JsonPrimitive(1f), "outQuad")
-                    ks += KeyframeSpec(t + d * 0.3f, JsonPrimitive(ev.value ?: 3f), "inOutSine")
-                    ks += KeyframeSpec(t + d, JsonPrimitive(1f), "linear")
+                    if (ev.op == "apagar") {
+                        val to = ev.value ?: 0f
+                        ks += KeyframeSpec(t, JsonPrimitive(level), ev.easing ?: "inOutSine")
+                        ks += KeyframeSpec(t + d, JsonPrimitive(to), "linear")
+                        level = to
+                    } else {
+                        ks += KeyframeSpec(t, JsonPrimitive(level), "outQuad")
+                        ks += KeyframeSpec(t + d * 0.3f, JsonPrimitive(ev.value ?: 3f), "inOutSine")
+                        ks += KeyframeSpec(t + d, JsonPrimitive(level), "linear")
+                    }
                 }
                 val anim = AnimationSpec("emissiveIntensity", ks.sortedBy { it.t }.fold(ArrayList<KeyframeSpec>()) { acc, k -> if (acc.isEmpty() || k.t >= acc.last().t) acc += k; acc })
                 fun addGlow(n: NodeSpec): NodeSpec = n.copy(
@@ -421,7 +496,7 @@ object CompositionCompiler {
                 scaleEvs.forEach { (ev, t) ->
                     val target = when (ev.op) { "aparecer" -> base; "desaparecer" -> 0.001f; else -> base * ev.value!! }
                     val start = max(t, ks.last().t)
-                    ks += KeyframeSpec(start, s3(cur), if (ev.op == "aparecer") "outBack" else "inOutCubic")
+                    ks += KeyframeSpec(start, s3(cur), ev.easing ?: if (ev.op == "aparecer") "outBack" else "inOutCubic")
                     ks += KeyframeSpec(start + ev.duration.coerceAtLeast(0.05f), s3(target), "linear")
                     cur = target
                 }
@@ -492,6 +567,46 @@ object CompositionCompiler {
             Triple(o, a, max(b, a + 0.4f))
         }
 
+        // Motion graphics: ventana [a, b] de cada componente y enlaces de datos ya resueltos.
+        fun speedKmh(id: String, t: Float): Float {
+            val m = motions.getValue(id)
+            val t0 = max(0f, t - 0.1f)
+            val p0 = m.sample(t0).first; val p1 = m.sample(t0 + 0.2f).first
+            return hypot(p1[0] - p0[0], p1[2] - p0[2]) / 0.2f * 3.6f
+        }
+        fun flat(p: PathSpec) = (if (p.closed) p.points + listOf(p.points.first()) else p.points).map { listOf(it[0], it[2]) }
+        val graphicWindows = c.graphics.map { q ->
+            val a = time(q.at)
+            val b = max(q.until?.let { time(it) } ?: (a + (q.duration ?: 3f)), a + 0.4f)
+            var g = q.graphic
+            if (q.itemsAt.isNotEmpty()) g = g.copy(items = g.items.mapIndexed { k, it -> q.itemsAt.getOrNull(k)?.let { an -> it.copy(at = max(0f, time(an) - a)) } ?: it })
+            q.speedOf?.let { id ->
+                // El número que se ve ES la velocidad simulada del vehículo: frena cuando frena.
+                val n = ((b - a) / 0.4f).toInt().coerceAtLeast(1)
+                g = g.copy(items = (0..n).map { k -> val tt = a + (b - a) * k / n; GraphicItem(value = kotlin.math.round(speedKmh(id, tt)), at = tt - a) })
+            }
+            if (g.type == "minimapa") {
+                val pts = c.paths.values.flatMap { it.points }
+                val bounds = g.bounds.ifEmpty {
+                    if (pts.isEmpty()) listOf(-50f, -50f, 50f, 50f) else {
+                        val x0 = pts.minOf { it[0] }; val x1 = pts.maxOf { it[0] }; val z0 = pts.minOf { it[2] }; val z1 = pts.maxOf { it[2] }
+                        val m = max(x1 - x0, z1 - z0) * 0.08f + 2f
+                        listOf(x0 - m, z0 - m, x1 + m, z1 + m)
+                    }
+                }
+                g = g.copy(
+                    bounds = bounds,
+                    streets = g.streets.ifEmpty { c.roads.map { flat(c.paths.getValue(it.path)) } },
+                    routes = g.routes + q.routes.map { r ->
+                        MapRoute(flat(c.paths.getValue(r.path)), r.color, r.width, r.at?.let { max(0f, time(it) - a) } ?: 0.3f, r.duration)
+                    },
+                )
+            }
+            Triple(g, a, b)
+        }
+        val (subWords, subEstimated) = if (c.captions && c.captionStyle == "palabras") captionWords(c, tm) else emptyList<WordTime>() to false
+        if (subEstimated) warnings += "Subtítulos por palabra con sincronía ESTIMADA: faltan tiempos medidos por palabra en alguna frase."
+
         val scenes = windows.mapIndexed { si, (shot, start, end) ->
             val dur = end - start
             val camera = camera(
@@ -515,7 +630,22 @@ object CompositionCompiler {
                     )
                 }
             }
-            if (c.captions) lineWindows.forEachIndexed { li, (a, b) ->
+            val graphics = ArrayList<GraphicSpec>()
+            graphicWindows.forEach { (g, a, b) ->
+                val from = max(a, start); val to = min(b, end)
+                if (to - from < 0.1f) return@forEach
+                graphics += g.copy(from = from - start, to = min(to - start, dur), t0 = from - a, life = b - a)
+            }
+            if (subWords.isNotEmpty()) {
+                val inShot = subWords.groupBy { it.g }.values.filter { ws -> ws.first().t < end && ws.last().e + 0.35f > start }.flatten()
+                // Posición adaptativa: si un gráfico fijo ocupa la franja del subtítulo, éste sube.
+                val busy = graphics.any { g -> g.follow == null && g.type !in listOf("cortina", "franja") && abs(g.y - c.captionY) < g.h / 2f + 0.05f }
+                if (inShot.isNotEmpty()) graphics += GraphicSpec(
+                    type = "subtitulos", id = "subtitulos", from = 0f, t0 = start, life = total, layer = 100,
+                    y = if (busy) 0.62f else c.captionY, size = c.captionSize, words = inShot, enter = "none", exit = "none",
+                )
+            }
+            if (c.captions && c.captionStyle == "frase") lineWindows.forEachIndexed { li, (a, b) ->
                 clip(a, b + 0.15f) { f, t, first, last ->
                     TextSpec(text = c.lines[li], style = "caption", y = 0.86f, from = f, to = t, enter = if (first) "fade" else "none", exit = if (last) "fade" else "none", animDuration = 0.2f, box = "#000000aa")
                 }
@@ -528,6 +658,7 @@ object CompositionCompiler {
                 nodes = listOfNotNull(if (roadNodes.isNotEmpty()) NodeSpec(id = "vias", component = ROADS) else null) +
                     roots.map { NodeSpec(component = "$ENTITY${it.id}", timeOffset = start) },
                 texts = texts,
+                graphics = graphics,
                 transition = if (si == 0 || shot.transition == "none") null else TransitionSpec(shot.transition, duration = min(0.4f, dur * 0.3f)),
                 post = post,
                 narration = lineWindows.indices.filter { lineWindows[it].first < end && lineWindows[it].second > start }.joinToString(" ") { c.lines[it] },
@@ -542,12 +673,61 @@ object CompositionCompiler {
         val project = VideoProject(
             id = c.id, title = c.title, script = c.lines, scenes = scenes, seed = c.seed, components = components,
             description = "Compilado desde una composición declarativa (${c.entities.size} entidades, ${c.events.size} eventos, ${scenes.size} planos).",
-            meta = mapOf("generador" to "composicion", "tiempos" to if (tm.estimated) "estimados" else "medidos"),
+            meta = mapOf(
+                "generador" to "composicion", "tiempos" to if (tm.estimated) "estimados" else "medidos",
+                "subtitulos" to when { subWords.isEmpty() -> c.captionStyle; subEstimated -> "palabras (sincronía estimada)"; else -> "palabras (sincronía medida)" },
+                // Para el QC de movimiento: sujeto de cada plano y entidades de la composición.
+                "sujetos" to windows.joinToString(",") { it.first.subject ?: "" },
+                "entidades" to c.entities.joinToString(",") { it.id },
+            ) + (c.alignment?.let { mapOf("alineacion" to it) } ?: emptyMap()),
         )
         return CompiledComposition(
             project,
-            CompileReport(tm.estimated, estimatedAnchors, windows.map { (s, a, b) -> ShotInfo(a, b, s.type, s.subject) }, total, warnings),
+            CompileReport(
+                tm.estimated, estimatedAnchors, windows.map { (s, a, b) -> ShotInfo(a, b, s.type, s.subject) }, total, warnings,
+                captionSync = when { subWords.isEmpty() -> "frase"; subEstimated -> "estimada"; else -> "medida" },
+                graphics = c.graphics.size,
+            ),
         )
+    }
+
+    // ------------------------------------------------------------------ subtítulos
+
+    private fun clean(w: String) = w.lowercase().filter { it.isLetterOrDigit() }
+
+    /**
+     * Palabras con su tiempo, agrupadas en líneas cortas (≤ 4 palabras o ≤ 22 caracteres, y
+     * corte en signos de puntuación). Usa los tiempos medidos por palabra si coinciden con el
+     * texto; si no, reparte la frase por número de letras y lo marca como estimación.
+     */
+    internal fun captionWords(c: Composition, tm: Any? = null): Pair<List<WordTime>, Boolean> {
+        val t = (tm as? Timing) ?: timing(c)
+        val keys = c.keywords.map(::clean).toSet()
+        val out = ArrayList<WordTime>()
+        var g = 0
+        var est = t.estimated
+        c.lines.forEachIndexed { li, line ->
+            val ws = line.split(Regex("\\s+")).filter { it.isNotBlank() }
+            if (ws.isEmpty()) return@forEachIndexed
+            val measured = c.wordTimes?.getOrNull(li)?.takeIf { it.size == ws.size }
+            if (measured == null) est = true
+            val starts = measured ?: run {
+                val totalChars = ws.sumOf { it.length + 1 }.toFloat()
+                var acc = 0f
+                ws.map { w -> (t.starts[li] + (t.ends[li] - t.starts[li]) * acc / totalChars).also { acc += w.length + 1 } }
+            }
+            var count = 0; var chars = 0
+            ws.forEachIndexed { k, w ->
+                if (count > 0 && (count >= 4 || chars + w.length > 22)) { g++; count = 0; chars = 0 }
+                val st = starts[k]
+                val en = if (k + 1 < ws.size) starts[k + 1] else t.ends[li]
+                out += WordTime(w, st, max(en, st + 0.08f), key = clean(w) in keys || w.any { it.isDigit() }, g = g)
+                count++; chars += w.length + 1
+                if (w.last() in ".,;:?!…") { g++; count = 0; chars = 0 }
+            }
+            if (count > 0) { g++ }
+        }
+        return out to est
     }
 
     // ------------------------------------------------------------------ cámara

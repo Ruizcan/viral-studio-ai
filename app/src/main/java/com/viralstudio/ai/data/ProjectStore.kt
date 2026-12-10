@@ -3,12 +3,26 @@ package com.viralstudio.ai.data
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.viralstudio.ai.engine.compose.Composition
+import com.viralstudio.ai.engine.compose.CompositionLoader
 import com.viralstudio.ai.engine.project.ProjectJson
 import com.viralstudio.ai.engine.project.VideoProject
 import java.io.File
 
 /** Proyecto listado en la app: demo incluida en el APK o guardado por el usuario. */
-data class StoredProject(val id: String, val title: String, val scenes: Int, val builtIn: Boolean, val json: String)
+data class StoredProject(
+    val id: String, val title: String, val scenes: Int, val builtIn: Boolean, val json: String,
+    /** proyecto (VideoProject v2) | composicion (se compila al abrir). */
+    val kind: String = KIND_PROJECT,
+    /** Narración: "asset:<ruta>" en el APK o ruta de archivo; null = sin narración. */
+    val audio: String? = null,
+) {
+    val isComposition get() = kind == KIND_COMPOSITION
+    companion object {
+        const val KIND_PROJECT = "proyecto"
+        const val KIND_COMPOSITION = "composicion"
+    }
+}
 
 /** Archivo importado por el usuario (modelo o imagen) en almacenamiento interno. */
 data class ImportedFile(val name: String, val sizeBytes: Long) {
@@ -25,6 +39,64 @@ class ProjectStore(context: Context) {
     private val app = context.applicationContext
     val projectDir = File(app.filesDir, "projects").also { it.mkdirs() }
     val importDir = File(app.filesDir, "imports").also { it.mkdirs() }
+    /** Composiciones guardadas por el usuario: <id>.json + <id>.wav (narración) opcional. */
+    val compositionDir = File(app.filesDir, "compositions").also { it.mkdirs() }
+
+    private fun summarizeComposition(json: String, builtIn: Boolean, audio: String?): StoredProject? = runCatching {
+        val c = CompositionLoader.json.decodeFromString(Composition.serializer(), json)
+        StoredProject(c.id, c.title, c.shots.size, builtIn, json, StoredProject.KIND_COMPOSITION, audio)
+    }.getOrNull()
+
+    /** Composiciones de demostración incluidas en el APK (assets/compositions). */
+    fun demoCompositions(): List<StoredProject> {
+        val names = app.assets.list("compositions").orEmpty().toSet()
+        return names.filter { it.endsWith(".json") }.sorted().mapNotNull { n ->
+            val text = app.assets.open("compositions/$n").bufferedReader().use { it.readText() }
+            val declared = runCatching { CompositionLoader.json.decodeFromString(Composition.serializer(), text).narration }.getOrNull()
+            val wav = listOfNotNull(declared, n.removeSuffix(".json") + ".wav").firstOrNull { it in names }
+            summarizeComposition(text, true, wav?.let { "asset:compositions/$it" })
+        }
+    }
+
+    fun userCompositions(): List<StoredProject> = compositionDir.listFiles { f -> f.extension == "json" && !f.name.startsWith("_") }
+        .orEmpty().sortedByDescending { it.lastModified() }.mapNotNull { f ->
+            val wav = File(compositionDir, f.nameWithoutExtension + ".wav")
+            summarizeComposition(f.readText(), false, if (wav.exists()) wav.absolutePath else null)
+        }
+
+    /**
+     * Archivo de narración utilizable por MediaPlayer y el exportador. Las del APK se copian una
+     * vez a almacenamiento interno (los assets no tienen ruta de archivo).
+     */
+    fun audioFile(ref: String?): File? {
+        if (ref == null) return null
+        if (!ref.startsWith("asset:")) return File(ref).takeIf { it.exists() }
+        val path = ref.removePrefix("asset:")
+        val out = File(File(compositionDir, "_apk").also { it.mkdirs() }, File(path).name)
+        val size = runCatching { app.assets.openFd(path).use { it.length } }.getOrDefault(-1L)
+        if (!out.exists() || (size > 0 && out.length() != size)) {
+            app.assets.open(path).use { i -> out.outputStream().use { o -> i.copyTo(o) } }
+        }
+        return out
+    }
+
+    /** Guarda la composición (texto tal cual) y, si la hay, una copia de su narración. */
+    fun saveComposition(id: String, json: String, audio: File?): File {
+        val f = File(compositionDir, safeId(id) + ".json")
+        f.writeText(json)
+        val wav = File(compositionDir, safeId(id) + ".wav")
+        if (audio != null && audio.canonicalPath != wav.canonicalPath) audio.copyTo(wav, overwrite = true)
+        return f
+    }
+
+    /** Copia un WAV elegido por el usuario como narración provisional de la composición abierta. */
+    fun importNarration(uri: Uri): File {
+        val raw = displayName(uri) ?: "narracion.wav"
+        require(raw.endsWith(".wav", true)) { "La narración debe ser un archivo .wav" }
+        val bytes = app.contentResolver.openInputStream(uri).use { requireNotNull(it) { "No se pudo abrir el archivo" }.readNBytesCompat(MAX_IMPORT + 1) }
+        require(bytes.size <= MAX_IMPORT) { "El archivo supera ${MAX_IMPORT / 1024 / 1024} MB" }
+        return File(compositionDir, "_draft.wav").also { it.writeBytes(bytes) }
+    }
 
     private fun summarize(json: String, builtIn: Boolean): StoredProject? = runCatching {
         val p = ProjectJson.decodeFromString(VideoProject.serializer(), json)
@@ -51,6 +123,10 @@ class ProjectStore(context: Context) {
         File(projectDir, "_render.json").also { it.writeText(ProjectJson.encodeToString(VideoProject.serializer(), project)) }
 
     fun delete(id: String) { File(projectDir, safeId(id) + ".json").delete() }
+
+    fun deleteComposition(id: String) {
+        File(compositionDir, safeId(id) + ".json").delete(); File(compositionDir, safeId(id) + ".wav").delete()
+    }
 
     fun readText(uri: Uri, maxBytes: Int = MAX_JSON): String {
         app.contentResolver.openInputStream(uri).use { input ->
