@@ -21,7 +21,11 @@ después «k6.f».
 | Memoria nativa de ORT con el paquete (PC, 6 hilos, Python ORT 1.32) | PC | pico ≈ 1,44 GB (4 sesiones ≈ 1,0 GB + caché KV + decodificador); sin arena 1,44 GB; sin preempaquetado 1,42 GB (sin mejora demostrable) · JVM+ORT con el motor Kotlin: 1,8 GB |
 | Lectura del motivo de cierre (ApplicationExitInfo) y del tombstone nativo: `TombstoneTest` | local | ✅ 2/2 |
 | Regresión completa app + `narrative-jvm` | local | ✅ 130/130 · lint, release y diagnóstico verificados |
-| **Síntesis y reproducción en el 2303ERA42L** | — | ⛔ **Pendiente: repetir «Prueba por etapas» con la nueva APK para saber por qué murió el proceso** |
+| Motivo del cierre anterior (registro de Android) | teléfono | **MEMORIA BAJA**: Android cerró la app con PSS 1592 MB (RAM libre al empezar: 2,7 GB) |
+| **Prueba por etapas A–I en el 2303ERA42L (commit 1d8a68c)** | teléfono | ✅ **Chatterbox LATAM sin Internet generó y reprodujo 7,3 s de audio** (es_mx_f1). Carga 8,9 s · LM 184 tokens en 34,8 s (5,3 tok/s) · decodificador 10 pasos 164,6 s · total 208 s (≈ 28 × tiempo real) · temperatura MODERADO |
+| Calidad percibida en el teléfono | usuario | ⚠️ «suena un poco robótica» |
+| Efecto de int8 en el decodificador, mismos tokens y mismo ruido, frente a ONNX fp32 | PC | |Δ log-mel| medio 0,058 (estimador 0,053, codificador 0,014); dos semillas de ruido en fp32 difieren 0,438 → int8 cambia el audio 8 veces menos que la variación normal: no explica el tono robótico |
+| 6 pasos frente a 10 | PC | |Δ| 0,083 (muy por debajo de 0,438) · estimador −40 % de tiempo |
 
 ## Fase 1 en el teléfono (informado por el usuario, 2303ERA42L)
 ✅ Exportación 1080×1920 · 30 FPS · 12 s · 360/360 frames verificados · render 52,6 s ·

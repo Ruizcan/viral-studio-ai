@@ -127,7 +127,9 @@ falta la primera ejecución en el 2303ERA42L. Ver TEST_RESULTS.md.
       entradas/salidas de los modelos y de las voces, APK de diagnóstico sin ofuscar y `mapping.txt` como
       artefacto privado en CI. En el teléfono pasaron A–F; en G el proceso murió sin excepción Java →
       añadido registro paso a paso en G y lectura del motivo de cierre de Android (y del tombstone nativo).
-      Pendiente: que la prueba física genere y reproduzca audio.
+      ✅ Segunda prueba física: generó y reprodujo 7,3 s de voz sin Internet (208 s en total).
+      Pendiente: calidad («un poco robótica», comparación A/B enviada), velocidad (28 × tiempo real) y
+      memoria (Android cerró una vez la app por memoria baja con PSS 1,59 GB).
 - [ ] **Voz — etapa C en el teléfono**: prueba de 15 s (carga, velocidad, memoria, temperatura, escucha).
 - [ ] **Prueba física** de TTS, AAC, subtítulos, render médico/narrativo e IA local en el teléfono.
 
