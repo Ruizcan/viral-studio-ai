@@ -1,7 +1,19 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-10 (arquitectura híbrida: proveedores de guion, skills, control de afirmaciones, humor).
+Última actualización: 2026-12-10 (rediseño monocromático de la interfaz).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
+
+## Rediseño de la interfaz (2026-12-10)
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| Compilación de todas las pantallas nuevas | local | ✅ |
+| `UiShotsTest` (Robolectric, gráficos nativos, 393×852 dp): Inicio, Crear, Voz, Biblioteca, Configuración avanzada, Estudio de escenas se componen sin errores; capturas revisadas a ojo (`docs/ui-rediseno.png`) | local | ✅ 6 pantallas (sólo con `-Pui.shots=true`) |
+| `WavPeaksTest` (silencio/sonido en orden con un bloque extra en el WAV; tramos de > 1 MB alineados — fallo real encontrado y corregido: se leía el tramo anterior; WAV 24 bits y MP3 → sin forma de onda) | local | ✅ 3/3 |
+| Regresión completa app + `narrative-jvm` | local | ✅ 156 pruebas, 0 fallos (1 omitida: capturas sin la opción) |
+| `lintDebug` | local | ✅ sin errores |
+| `assembleRelease` · `assembleDiagnostic` · `verify-apk.sh` (release) | local | ✅ release 69 964 928 bytes · diagnóstico 117 956 312 bytes · Inter incluida |
+| Teléfono (aspecto real, fluidez, miniaturas, formas de onda, datos conservados al actualizar) | — | ⏳ pendiente |
 
 ## Arquitectura híbrida (2026-12-10)
 

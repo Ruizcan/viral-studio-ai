@@ -1,5 +1,19 @@
 # Progreso
 
+## Rediseño monocromático de la interfaz (2026-12-10)
+
+- [x] Sistema de diseño propio (`ui/design/`): paleta #0C0C0C/#191919/#292929/#B3B3B3/#FFFFFF,
+      rojo/ámbar/verde sólo para estados, Inter (OFL) en 4 pesos, componentes personalizados.
+- [x] Navegación Inicio / Crear / Voz / Biblioteca + Configuración avanzada con los diagnósticos.
+- [x] Crear compacto con secciones plegables; Voz como estudio de narración con tomas y forma
+      de onda leída del WAV; Biblioteca con miniaturas verticales reales de MediaStore.
+- [x] Editor con vista previa grande y línea temporal de escenas (tocar/arrastrar para buscar).
+- [x] Pantallas secundarias rediseñadas: modelo de IA, estudio de escenas, recursos, proyectos,
+      revisión de guion, comparaciones de voz. Icono de lanzador monocromo.
+- [x] Sin cambios en motores, shaders, exportación, IA, voces ni datos guardados.
+- [ ] Probar en el teléfono: legibilidad, fluidez, miniaturas reales, formas de onda y que
+      modelos/proyectos/ajustes instalados sigan presentes tras actualizar.
+
 ## Narrativa: director, calidad del guion, voz por fragmento y dirección visual (2026-12-10)
 
 - [x] `NarrativeDirector`: 9 formatos y 7 tipos de gancho elegidos por idea, categoría y duración;

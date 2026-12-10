@@ -1,12 +1,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Planeta -->
-    <path android:fillColor="#FF0E5A8A" android:pathData="M54,32a22,22 0,1 0,0.001 0z" />
-    <path android:fillColor="#FF2F8A4A"
-        android:pathData="M42,40c6,-3 12,1 10,6c-2,5 -9,3 -12,8c-2,3 -6,1 -6,-3c0,-5 3,-9 8,-11zM60,58c5,-2 11,1 10,6c-1,4 -6,6 -10,4c-4,-2 -5,-8 0,-10z" />
-    <!-- Anillo orbital -->
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFC46B" android:strokeWidth="3"
-        android:pathData="M20,62c0,-6 15,-14 34,-14s34,8 34,14s-15,8 -34,8s-34,-2 -34,-8z" />
-    <!-- Botón de reproducción -->
-    <path android:fillColor="#FFFFFFFF" android:pathData="M49,45l12,9l-12,9z" />
+    <!-- viralstudio. : una «v» de trazo grueso y el punto final de la identidad tipográfica -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M33,38h9.2l8.3,24.6l8.3,-24.6h9.2l-12.9,34h-9.2z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M70,64.5h7.5v7.5h-7.5z" />
 </vector>

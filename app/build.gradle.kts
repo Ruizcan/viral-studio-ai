@@ -103,7 +103,7 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", robolectricJarsDir.absolutePath)
     // Opciones de la exportación de vistas previas (-Ppreview.library=histologia, etc.)
-    listOf("preview.every", "preview.project", "preview.quality", "preview.library", "preview.file").forEach { k ->
+    listOf("preview.every", "preview.project", "preview.quality", "preview.library", "preview.file", "ui.shots").forEach { k ->
         providers.gradleProperty(k).orNull?.let { systemProperty(k, it) }
     }
 }
@@ -133,4 +133,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16")
     testImplementation("androidx.test:core:1.7.0")
+    // Capturas de la interfaz en JVM (Robolectric con gráficos nativos), sólo con -Pui.shots=true.
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

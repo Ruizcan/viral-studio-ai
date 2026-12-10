@@ -13,6 +13,7 @@
 | Play AI Delivery / Asset Delivery / Core Common, Play Services Tasks/Basement, WorkManager (dependencias transitivas de LiteRT; no se usan) | 0.1.1-alpha01 / 2.3.0 / 2.0.4 / 18.x / 2.9.1 | Play Core Software Development Kit Terms of Service / Android SDK License / Apache License 2.0 |
 | kotlinx.serialization (JSON) | 1.9.0 | Apache License 2.0 |
 | kotlinx.coroutines | 1.10.2 | Apache License 2.0 |
+| Tipografía Inter (subconjunto latino en `res/font`, sin modificar el diseño) | 4.1 | SIL Open Font License 1.1 (texto en `assets/licenses/Inter-OFL.txt`) |
 
 LiteRT-LM y LiteRT incluyen las librerías nativas `liblitertlm_jni.so`, `libLiteRt.so`,
 `libLiteRtClGlAccelerator.so` y `liblitert_jni.so` (arm64-v8a; LiteRT también armeabi-v7a),

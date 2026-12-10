@@ -565,7 +565,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
             when {
                 l.startsWith("ESCENA:") -> out += StringBuilder(l.removePrefix("ESCENA:").trim())
                 out.isNotEmpty() && (l.startsWith("ACCION:") || l.startsWith("OBJETO:")) -> out.last().append("\n").append(l)
-                out.isNotEmpty() && l.startsWith("NARRA:") -> out.last().append("\n🎙 ").append(l.removePrefix("NARRA:").trim())
+                out.isNotEmpty() && l.startsWith("NARRA:") -> out.last().append("\nNarración: ").append(l.removePrefix("NARRA:").trim())
             }
         }
         return out.mapIndexed { i, b -> "Escena ${i + 1}: $b" }

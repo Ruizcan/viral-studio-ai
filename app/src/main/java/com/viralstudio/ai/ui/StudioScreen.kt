@@ -7,42 +7,36 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.opengl.GLSurfaceView
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Casino
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material.icons.outlined.Casino
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -52,98 +46,121 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.viralstudio.ai.export.ExportService
-import com.viralstudio.ai.export.FrameSource
-import com.viralstudio.ai.export.Scene3DSource
 import com.viralstudio.ai.export.ExportState
 import com.viralstudio.ai.export.ExportedVideo
+import com.viralstudio.ai.export.FrameSource
+import com.viralstudio.ai.export.Scene3DSource
 import com.viralstudio.ai.preview.PreviewRenderer
 import com.viralstudio.ai.preview.PreviewSurfaceView
 import com.viralstudio.ai.skills.SkillParams
+import com.viralstudio.ai.ui.design.ButtonKind
+import com.viralstudio.ai.ui.design.ChipRow
+import com.viralstudio.ai.ui.design.Expandable
+import com.viralstudio.ai.ui.design.KeyValue
+import com.viralstudio.ai.ui.design.Panel
+import com.viralstudio.ai.ui.design.ParamSlider
+import com.viralstudio.ai.ui.design.ScreenPadding
+import com.viralstudio.ai.ui.design.SectionLabel
+import com.viralstudio.ai.ui.design.StatusLine
+import com.viralstudio.ai.ui.design.Stepper
+import com.viralstudio.ai.ui.design.Tabular
+import com.viralstudio.ai.ui.design.ThinProgress
+import com.viralstudio.ai.ui.design.Tone
+import com.viralstudio.ai.ui.design.TransportButton
+import com.viralstudio.ai.ui.design.VideoThumb
+import com.viralstudio.ai.ui.design.VsButton
+import com.viralstudio.ai.ui.design.VsField
+import com.viralstudio.ai.ui.design.VsTopBar
 import java.util.Locale
 import kotlin.math.roundToInt
 
+/** Estudio de escenas 3D por skill (p. ej. la Tierra cinemática): vista previa primero. */
 @Composable
-fun StudioScreen(vm: StudioViewModel, modifier: Modifier = Modifier) {
+fun SceneStudioScreen(vm: StudioViewModel, back: () -> Unit) {
     val scene by vm.scene.collectAsState()
     val params by vm.params.collectAsState()
     val sceneError by vm.sceneError.collectAsState()
     val skill by vm.skill.collectAsState()
-
-    Column(
-        modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        SectionCard("Skill") {
-            vm.skills.forEach { s ->
-                val selected = s.id == skill.id
-                OutlinedButton(onClick = { vm.selectSkill(s) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (selected) "✓ ${s.displayName}" else s.displayName)
-                }
-            }
-            Text(skill.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-
-        val exportState by vm.exportState.collectAsState()
-        PreviewCard(scene, exporting = exportState is ExportState.Running)
-
-        SectionCard("Parámetros") {
-            ParamsEditor(params, vm)
-            sceneError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        }
-
-        ExportCard(vm)
-        Spacer(Modifier.height(24.dp))
-    }
-}
-
-@Composable
-internal fun SectionCard(title: String, content: @Composable () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            content()
-        }
-    }
-}
-
-@Composable
-internal fun PreviewCard(scene: com.viralstudio.ai.engine.scene.Scene3D, exporting: Boolean) {
+    val exportState by vm.exportState.collectAsState()
+    BackHandler(onBack = back)
     val source = remember(scene) { Scene3DSource(scene) }
-    FramePreviewCard(source, exporting)
+
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        VsTopBar("Estudio de escenas", onBack = back, subtitle = skill.displayName)
+        Column(Modifier.padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            PreviewPlayer(source, exporting = exportState is ExportState.Running)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionLabel("Skill")
+                ChipRow(vm.skills.map { it to it.displayName }, skill, vm::selectSkill)
+                Text(skill.description, style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionLabel("Parámetros")
+                VsField(params.title, { v -> vm.updateParams { it.copy(title = v.take(60)) } }, "Título", singleLine = true)
+                VsField(params.subtitle, { v -> vm.updateParams { it.copy(subtitle = v.take(80)) } }, "Subtítulo", singleLine = true)
+                ParamSlider("Duración", "${params.durationSeconds} s", params.durationSeconds.toFloat(), { v -> vm.updateParams { it.copy(durationSeconds = v.roundToInt()) } },
+                    SkillParams.MIN_DURATION.toFloat()..SkillParams.MAX_DURATION.toFloat(), steps = SkillParams.MAX_DURATION - SkillParams.MIN_DURATION - 1)
+                ParamSlider("Partículas", "${(params.particleDensity * 100).toInt()} %", params.particleDensity, { v -> vm.updateParams { it.copy(particleDensity = v) } }, 0f..1f)
+                ParamSlider("Nubes", "${(params.cloudCoverage * 100).toInt()} %", params.cloudCoverage, { v -> vm.updateParams { it.copy(cloudCoverage = v) } }, 0f..1f)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Semilla ${params.seed}", style = Tabular.copy(fontSize = 14.sp), color = Vs.Fg)
+                        Text("Cambia la órbita, la luz y la paleta", style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
+                    }
+                    VsButton("Variación", vm::randomizeSeed, kind = ButtonKind.Secondary, icon = Icons.Outlined.Casino)
+                }
+                sceneError?.let { StatusLine(it, Tone.Error) }
+            }
+            ExportPanel(vm)
+            Spacer(Modifier.height(24.dp))
+        }
+    }
 }
+
+/** Escena dentro de la línea temporal: nombre y frame de inicio. */
+data class TimelineScene(val label: String, val startFrame: Int)
 
 /**
- * Vista previa de cualquier [FrameSource] (escena v1 o proyecto v2) con el MISMO renderer que
- * la exportación, a 540×960. [title] permite indicar qué se está viendo.
+ * Vista previa de cualquier [FrameSource] con el MISMO renderer que la exportación (540×960),
+ * transporte y línea temporal por escenas. [jumpTo] permite saltar desde fuera.
  */
 @Composable
-internal fun FramePreviewCard(source: FrameSource?, exporting: Boolean, title: String = "Vista previa en tiempo real", jumpTo: Int? = null) {
+internal fun PreviewPlayer(
+    source: FrameSource?,
+    exporting: Boolean,
+    jumpTo: Int? = null,
+    scenes: List<TimelineScene> = emptyList(),
+    height: Dp = 420.dp,
+    caption: String? = null,
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var frame by remember { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     val cfg = source?.config ?: com.viralstudio.ai.core.timeline.VideoConfig()
+    val total = cfg.durationInFrames.coerceAtLeast(1)
 
     val view = remember {
         lateinit var v: PreviewSurfaceView
@@ -172,107 +189,84 @@ internal fun FramePreviewCard(source: FrameSource?, exporting: Boolean, title: S
         lifecycleOwner.lifecycle.addObserver(obs)
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
+    fun seek(f: Int) {
+        if (playing) { view.previewRenderer.pause(); playing = false }
+        val c = f.coerceIn(0, total - 1)
+        frame = c
+        view.previewRenderer.seek(c)
+    }
 
-    SectionCard(title) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Box(
-                Modifier
-                    .height(440.dp)
-                    .aspectRatio(9f / 16f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.Black),
-            ) {
+            Box(Modifier.height(height).aspectRatio(9f / 16f).clip(RoundedCornerShape(12.dp)).background(Color.Black).border(1.dp, Vs.Line, RoundedCornerShape(12.dp))) {
                 AndroidView(factory = { view }, modifier = Modifier.matchParentSize())
-                error?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Center).padding(12.dp))
-                }
+                error?.let { Text(it, color = Vs.Error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.Center).padding(12.dp)) }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            FilledTonalIconButton(onClick = {
+            TransportButton(if (playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, if (playing) "Pausar" else "Reproducir", {
                 if (playing) view.previewRenderer.pause() else view.previewRenderer.play()
                 playing = !playing
-            }) {
-                Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = if (playing) "Pausar" else "Reproducir")
+            }, size = 48.dp)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(String.format(Locale.US, "%s / %s", clock(frame, cfg.fps), clock(total, cfg.fps)), style = Tabular.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = Vs.Fg)
+                Text(caption ?: "Frame $frame de $total · vista previa 540×960", style = Tabular.copy(fontSize = 12.sp), color = Vs.Muted)
             }
-            Slider(
-                value = frame.toFloat().coerceIn(0f, (cfg.durationInFrames - 1).toFloat()),
-                onValueChange = {
-                    if (playing) { view.previewRenderer.pause(); playing = false }
-                    frame = it.toInt()
-                    view.previewRenderer.seek(it.toInt())
-                },
-                valueRange = 0f..(cfg.durationInFrames - 1).toFloat(),
-                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-            )
         }
-        Text(
-            String.format(Locale.US, "Frame %d / %d · %.1f s / %.1f s · vista previa 540×960",
-                frame, cfg.durationInFrames, frame / cfg.fps.toFloat(), cfg.durationSeconds),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Timeline(frame, total, scenes, ::seek)
     }
 }
 
+private fun clock(frame: Int, fps: Int): String {
+    val s = frame / fps.coerceAtLeast(1).toFloat()
+    return String.format(Locale.US, "%d:%04.1f", (s / 60).toInt(), s % 60)
+}
+
+/** Línea temporal: bloques por escena proporcionales a su duración + cabezal. Toca o arrastra para buscar. */
 @Composable
-private fun ParamsEditor(params: SkillParams, vm: StudioViewModel) {
-    OutlinedTextField(
-        value = params.title,
-        onValueChange = { v -> vm.updateParams { it.copy(title = v.take(60)) } },
-        label = { Text("Título") },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    OutlinedTextField(
-        value = params.subtitle,
-        onValueChange = { v -> vm.updateParams { it.copy(subtitle = v.take(80)) } },
-        label = { Text("Subtítulo") },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    LabeledSlider(
-        "Duración: ${params.durationSeconds} s",
-        params.durationSeconds.toFloat(),
-        SkillParams.MIN_DURATION.toFloat()..SkillParams.MAX_DURATION.toFloat(),
-        steps = SkillParams.MAX_DURATION - SkillParams.MIN_DURATION - 1,
-    ) { v -> vm.updateParams { it.copy(durationSeconds = v.roundToInt()) } }
-    LabeledSlider("Densidad de partículas: ${(params.particleDensity * 100).toInt()} %", params.particleDensity, 0f..1f) { v ->
-        vm.updateParams { it.copy(particleDensity = v) }
-    }
-    LabeledSlider("Cobertura de nubes: ${(params.cloudCoverage * 100).toInt()} %", params.cloudCoverage, 0f..1f) { v ->
-        vm.updateParams { it.copy(cloudCoverage = v) }
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text("Semilla: ${params.seed}", style = MaterialTheme.typography.bodyMedium)
-            Text("Cambia la órbita, la luz y la paleta", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Timeline(frame: Int, total: Int, scenes: List<TimelineScene>, seek: (Int) -> Unit) {
+    val blocks = scenes.ifEmpty { listOf(TimelineScene("", 0)) }
+    val onSeek by rememberUpdatedState(seek)
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(8.dp)).background(Vs.Bg).border(1.dp, Vs.Line, RoundedCornerShape(8.dp))
+            .semantics { contentDescription = "Línea temporal. Toca o arrastra para ir a otro momento." }
+            .pointerInput(total) {
+                detectTapGestures { o -> onSeek((o.x / size.width * total).toInt()) }
+            }
+            .pointerInput(total) {
+                detectHorizontalDragGestures { change, _ -> onSeek((change.position.x / size.width * total).toInt()) }
+            },
+    ) {
+        val w = maxWidth
+        Row(Modifier.fillMaxSize()) {
+            blocks.forEachIndexed { i, s ->
+                val end = blocks.getOrNull(i + 1)?.startFrame ?: total
+                val len = (end - s.startFrame).coerceAtLeast(1)
+                val active = frame in s.startFrame until end
+                Box(
+                    Modifier.weight(len.toFloat()).fillMaxHeight().padding(horizontal = 1.dp, vertical = 4.dp).clip(RoundedCornerShape(5.dp))
+                        .background(if (active && scenes.isNotEmpty()) Vs.Line else Vs.Surface),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (s.label.isNotEmpty()) Text(s.label, style = MaterialTheme.typography.labelMedium, color = if (active) Vs.Fg else Vs.Muted,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 8.dp))
+                }
+            }
         }
-        FilledTonalButton(onClick = { vm.randomizeSeed() }) {
-            Icon(Icons.Filled.Casino, contentDescription = null)
-            Spacer(Modifier.width(6.dp))
-            Text("Nueva variación")
-        }
+        val x = w * (frame.toFloat() / total).coerceIn(0f, 1f)
+        Box(Modifier.offset(x = x - 1.dp).width(2.dp).fillMaxHeight().background(Vs.Fg))
     }
 }
 
+/** Exportación del estudio de escenas: lote, progreso y resultados. */
 @Composable
-private fun LabeledSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, steps: Int = 0, onChange: (Float) -> Unit) {
-    Column {
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-        Slider(value = value, onValueChange = onChange, valueRange = range, steps = steps)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ExportCard(vm: StudioViewModel) {
+private fun ExportPanel(vm: StudioViewModel) {
     val context = LocalContext.current
     val state by vm.exportState.collectAsState()
     val batch by vm.batch.collectAsState()
     val encoder by vm.encoder.collectAsState()
     val sceneError by vm.sceneError.collectAsState()
-
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         // La exportación funciona aunque se deniegue: sólo se oculta la notificación de progreso.
         vm.startExport()
@@ -280,106 +274,83 @@ private fun ExportCard(vm: StudioViewModel) {
     fun export() {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            vm.startExport()
-        }
+        ) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else vm.startExport()
     }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionLabel("Exportar · MP4 1080×1920 · 30 FPS")
+        encoder?.takeIf { !it.ok }?.let { StatusLine(it.text, Tone.Error) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Videos", style = MaterialTheme.typography.bodyMedium)
+                Text("Una semilla distinta por video", style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
+            }
+            Stepper(batch, 1..ExportService.MAX_BATCH, vm::setBatch, enabled = state !is ExportState.Running)
+        }
+        ExportProgress(state, vm::cancelExport) {
+            VsButton("Exportar", ::export, enabled = sceneError == null && encoder?.ok != false, large = true, modifier = Modifier.fillMaxWidth())
+        }
+        ExportResults(state, vm::acknowledgeExport)
+    }
+}
 
-    SectionCard("Exportación MP4") {
-        encoder?.let {
-            Text(it.text, style = MaterialTheme.typography.bodySmall,
-                color = if (it.ok) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
+/** Progreso de exportación compartido (o el botón de inicio si no hay exportación en curso). */
+@Composable
+internal fun ExportProgress(state: ExportState, cancel: () -> Unit, idle: @Composable () -> Unit) {
+    when (val s = state) {
+        is ExportState.Running -> Panel {
+            Text("Video ${s.videoIndex} de ${s.videoCount} · " + if (s.totalFrames == 0 && s.phase.isNotEmpty()) s.phase else "frame ${s.frame} de ${s.totalFrames}",
+                style = MaterialTheme.typography.bodyMedium)
+            ThinProgress(s.progress)
+            Text(String.format(Locale.US, "%.1f frames/s · puedes apagar la pantalla", s.renderFps), style = Tabular.copy(fontSize = 12.sp), color = Vs.Muted)
+            VsButton("Cancelar", cancel, kind = ButtonKind.Secondary)
         }
-        Text("Videos a generar automáticamente (una semilla distinta por video):", style = MaterialTheme.typography.bodyMedium)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            for (n in 1..ExportService.MAX_BATCH) {
-                SegmentedButton(
-                    selected = batch == n,
-                    onClick = { vm.setBatch(n) },
-                    shape = SegmentedButtonDefaults.itemShape(n - 1, ExportService.MAX_BATCH),
-                    enabled = state !is ExportState.Running,
-                ) { Text("$n") }
-            }
-        }
-        when (val s = state) {
-            is ExportState.Running -> {
-                Text("Video ${s.videoIndex} de ${s.videoCount} · frame ${s.frame} / ${s.totalFrames}")
-                LinearProgressIndicator(progress = { s.progress }, modifier = Modifier.fillMaxWidth())
-                Text(String.format(Locale.US, "Velocidad de render: %.1f frames/s", s.renderFps),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Puedes apagar la pantalla: la exportación continúa en segundo plano.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton(onClick = { vm.cancelExport() }) { Text("Cancelar") }
-            }
-            else -> {
-                Button(
-                    onClick = { export() },
-                    enabled = sceneError == null && encoder?.ok != false,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Generar y exportar MP4 · 1080×1920 · 30 FPS") }
-            }
-        }
-        when (val s = state) {
-            is ExportState.Finished -> ResultList("Exportación completada", s.videos) { vm.acknowledgeExport() }
-            is ExportState.Cancelled -> ResultList("Exportación cancelada", s.completed) { vm.acknowledgeExport() }
-            is ExportState.Failed -> {
-                Text("Error: ${s.message}", color = MaterialTheme.colorScheme.error)
-                ResultList(null, s.completed) { vm.acknowledgeExport() }
-            }
-            else -> Unit
-        }
+        else -> idle()
     }
 }
 
 @Composable
+internal fun ExportResults(state: ExportState, ack: () -> Unit) {
+    when (val s = state) {
+        is ExportState.Finished -> ResultList("Exportación completada", s.videos, ack)
+        is ExportState.Cancelled -> ResultList("Exportación cancelada", s.completed, ack)
+        is ExportState.Failed -> { StatusLine("Error: ${s.message}", Tone.Error); ResultList(null, s.completed, ack) }
+        else -> Unit
+    }
+}
+
+/** Videos exportados: miniatura real, acciones y ficha técnica plegada. */
+@Composable
 internal fun ResultList(title: String?, videos: List<ExportedVideo>, onAck: () -> Unit) {
     val context = LocalContext.current
-    title?.let { Text(it, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary) }
-    videos.forEach { v ->
-        val st = v.stats
-        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-            Text(v.displayName, style = MaterialTheme.typography.bodyMedium)
-            if (st.samplesInFile != st.framesRendered) {
-                Text(
-                    "Aviso: el MP4 contiene ${st.samplesInFile} frames de ${st.framesRendered} renderizados.",
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Text(
-                String.format(
-                    Locale.US,
-                    "%d×%d%s · %d FPS · %d/%d frames verificados en el MP4 · %.1f s · %.1f MB · render %.1f s · %s",
-                    st.width, st.height, if (st.rotated) " (rotación 90°)" else "", st.fps, st.samplesInFile, st.framesRendered,
-                    st.durationUs / 1_000_000.0, st.sizeBytes / 1_048_576.0, st.elapsedMs / 1000.0, st.encoderName,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            v.audio?.let { a ->
-                Text(
-                    String.format(Locale.US, "Audio AAC leído del MP4: %d Hz · %.1f s de audio · %.1f s de video", a.sampleRate, a.audioSeconds, a.videoSeconds),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            v.notes.forEach { n -> Text("• $n", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            if (st.timings.renderMs > 0) {
-                Text("Tiempos: " + st.timings.summary(st.framesRendered), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { openVideo(context, v.uri) }) { Text("Reproducir") }
-                FilledTonalButton(onClick = { shareVideo(context, v.uri) }) {
-                    Icon(Icons.Filled.Share, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Compartir")
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        title?.let { StatusLine(it, if (videos.isNotEmpty()) Tone.Ok else Tone.Neutral, style = MaterialTheme.typography.bodyMedium) }
+        videos.forEach { v ->
+            val st = v.stats
+            Panel {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    VideoThumb(v.uri, Modifier.width(72.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(v.displayName, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(String.format(Locale.US, "%.1f s · %.1f MB", st.durationUs / 1_000_000.0, st.sizeBytes / 1_048_576.0), style = Tabular.copy(fontSize = 12.sp), color = Vs.Muted)
+                        if (st.samplesInFile != st.framesRendered) StatusLine("El MP4 contiene ${st.samplesInFile} frames de ${st.framesRendered} renderizados.", Tone.Warn)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            VsButton("Reproducir", { openVideo(context, v.uri) }, icon = Icons.Outlined.PlayArrow)
+                            VsButton("Compartir", { shareVideo(context, v.uri) }, kind = ButtonKind.Secondary, icon = Icons.Outlined.Share)
+                        }
+                    }
+                }
+                Expandable("Ficha técnica") {
+                    KeyValue("Resolución", "${st.width}×${st.height}" + if (st.rotated) " (rotación 90°)" else "")
+                    KeyValue("Frames", "${st.samplesInFile}/${st.framesRendered} verificados · ${st.fps} FPS")
+                    KeyValue("Render", String.format(Locale.US, "%.1f s · %s", st.elapsedMs / 1000.0, st.encoderName))
+                    v.audio?.let { a -> KeyValue("Audio AAC", String.format(Locale.US, "%d Hz · %.1f s de audio · %.1f s de video", a.sampleRate, a.audioSeconds, a.videoSeconds)) }
+                    if (st.timings.renderMs > 0) KeyValue("Tiempos", st.timings.summary(st.framesRendered))
+                    v.notes.forEach { n -> Text("· $n", style = MaterialTheme.typography.bodySmall, color = Vs.Muted) }
                 }
             }
         }
+        VsButton("Aceptar", onAck, kind = ButtonKind.Secondary)
     }
-    OutlinedButton(onClick = onAck) { Text("Aceptar") }
 }
 
 fun openVideo(context: android.content.Context, uri: Uri) {
@@ -395,3 +366,4 @@ fun shareVideo(context: android.content.Context, uri: Uri) {
     chooser.clipData = send.clipData
     runCatching { context.startActivity(chooser) }
 }
+

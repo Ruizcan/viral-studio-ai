@@ -10,6 +10,14 @@ servicios de pago.
 > La imagen y `docs/preview-earth-cinematic.mp4` proceden del arnés de verificación WebGL2,
 > que ejecuta los **mismos shaders y datos de escena** que la app (ver `tools/render-preview`).
 
+## Interfaz (rediseño 2026-12-10 — pendiente de prueba en el teléfono)
+
+Cuatro secciones: **Inicio**, **Crear** (la antigua Fábrica), **Voz** y **Biblioteca**; los
+diagnósticos están en **Configuración avanzada** (engranaje en Inicio). Diseño monocromático
+con Inter, miniaturas reales y formas de onda reales: [docs/DISENO.md](docs/DISENO.md).
+Donde este documento diga «pestaña Fábrica / Proyectos / Recursos / Estudio», hoy es Crear,
+Biblioteca › Proyectos, Biblioteca › Recursos e Inicio › Estudio de escenas.
+
 ## Qué hace hoy (fase 3, etapa 5 — pendiente de prueba en el teléfono)
 
 - **Fábrica** (pestaña principal): eliges tipo (*animación narrativa 2D/2.5D* o *anatomía
