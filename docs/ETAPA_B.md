@@ -13,6 +13,10 @@ teléfono** y lo **pendiente**. Nada de lo que sigue está verificado en un Andr
   - El compilador avisa ahora si la cola supera 2,5 s o si hay huecos de más de 1,5 s entre frases.
 - **Tiempos**: una prueba comprueba que la duración del WAV incluido en la APK coincide (±0,05 s)
   con el final de la última frase más la cola. Comprueba también que planos y frases son contiguos.
+- **Transiciones**: un fundido cruzado superponía los planos y acortaba el video 0,4 s, con lo
+  que la voz quedaba desincronizada desde ese corte.
+  - Ahora el plano anterior se alarga lo que dura la transición, y cada plano empieza con su frase.
+  - Una prueba lo comprueba en todas las composiciones.
 - **Alineación**: el alineador ya no descarta todas las palabras cuando Whisper escribe números con
   cifras.
   - Empareja las palabras con `difflib` e interpola las que no coinciden.
@@ -145,7 +149,10 @@ Todas con narración de Chatterbox LATAM (es_m1) y palabras alineadas con faster
 - **Defectos visibles que siguen ahí**:
   - demo 2: la tarjeta de barras aparece vacía durante unos instantes antes de crecer, y el Sol
     domina los primeros planos;
-  - demo 3: las escenas nocturnas son oscuras y los árboles se ven pequeños.
+  - demo 3: las escenas nocturnas son oscuras y los árboles se ven pequeños;
+  - demo 3: la flecha «derrumbe» está fijada a la pantalla y sigue visible un instante en el
+    plano siguiente, señalando a un edificio que ya no está;
+  - demo 3: el primer plano empieza con un encuadre bajo, con una farola cortada.
 
 ## 8. Director creativo mínimo (experimental)
 

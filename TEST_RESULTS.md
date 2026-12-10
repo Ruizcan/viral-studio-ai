@@ -1,7 +1,28 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-10 (calidad audiovisual · Etapa A).
+Última actualización: 2026-12-10 (Etapa A consolidada + Android + Etapa B).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
+
+## Etapa A consolidada + Android + Etapa B (2026-12-10)
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| Composiciones (`CompositionCompilerTest`, `MotionGraphicsTest` y `DirectorPlanTest`) | local | ✅ |
+| Las composiciones de la APK son idénticas a las de la Skill y su WAV dura lo mismo que el video (±0,05 s) | local | ✅ |
+| Las transiciones no desplazan la narración: cada plano empieza con su frase y la línea de tiempo dura lo que la voz | local | ✅ (antes de esta corrección, un fundido acortaba la demo 2 en 0,4 s) |
+| El velocímetro cae exactamente con la frenada | local | ✅ |
+| Subtítulos por palabra: tiempos medidos, grupos cortos y zona segura; sin tiempos se marcan como estimados | local | ✅ |
+| Grupos secuenciales y simultáneos; validación de gráficos | local | ✅ |
+| QC: el movimiento de cámara solo no cuenta como acción; la frenada se detecta como movimiento y luego quietud | local | ✅ |
+| QC de las 3 demos | local | ✅ acción ≥ 60 % (100 / 68 / 94 %), ≤ 2,5 s sin acción, 0 avisos |
+| Coste de render (`renderCostAudit`) | local | ✅ ≤ 1500 llamadas de dibujo; tráfico 1005 → 323 |
+| Plan de director escrito a mano | local | ✅ se expande, diagnostica recursos y referencias, compila y valida |
+| Esquema JSON regenerado desde el modelo (`SchemaExportTest`) | local | ✅ |
+| Regresión completa app + `narrative-jvm` (`--rerun-tasks`) + `lintDebug` | local | ✅ 209 pruebas, 0 fallos (5 omitidas, sólo con su opción) |
+| 3 MP4 renderizados sin pantalla con los mismos shaders, con narración de Chatterbox y storyboards | PC | ✅ `docs/etapa-b/` |
+| Vista previa, exportación, métricas y QC del MP4 en Android | — | ⏳ implementado, sin probar en el teléfono |
+| Director con Gemini/Qwen reales | — | ⏳ sin clave ni modelo en este entorno |
+| Videos de referencia | — | ⏳ no recibidos |
 
 ## Calidad audiovisual · Etapa A (2026-12-10)
 
