@@ -353,6 +353,13 @@ object CharacterDrawer {
         g.fillCircle(hx, hy + 4f, if (c.female) 17f else 19f, Paint.of(skin))
     }
 
+    /** Sólo la cabeza, centrada en el origen (vista cenital, primeros planos frontales). */
+    fun drawHeadOnly(g: Gfx, c: ResolvedCharacter, p: Pose, f: Face, light: Light) {
+        g.save(); g.scale(c.headScale, c.headScale)
+        drawHead(g, c, p, f, light.lit(c.skin), light)
+        g.restore()
+    }
+
     private fun drawHead(g: Gfx, c: ResolvedCharacter, p: Pose, f: Face, skin: Int, light: Light) {
         val hair = light.lit(c.hairColor)
         val turn = p.headTurn.coerceIn(-1f, 1f)

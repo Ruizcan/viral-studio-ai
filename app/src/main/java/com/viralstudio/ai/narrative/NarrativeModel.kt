@@ -23,6 +23,8 @@ data class NarrativeProject(
     val meta: ProjectMeta = ProjectMeta(),
     /** Plan narrativo con que se escribió (formato, gancho…); null en proyectos antiguos. */
     val story: StorySpec? = null,
+    /** Producción por planos (storyboard + composición): si existe, manda en la imagen. */
+    val production: com.viralstudio.ai.narrative.comp.Production? = null,
 )
 
 /** Decisiones del director narrativo, guardadas para la prueba del guion y el diagnóstico. */
@@ -54,6 +56,8 @@ data class VoiceCueSpec(
     val pauseAfter: Float = 0.15f,
     /** Palabras que llevan el énfasis (tal como aparecen en la narración). */
     val emphasis: List<String> = emptyList(),
+    /** Etiquetas de actuación del guion (ver comp/Acting.kt); nunca se pronuncian. */
+    val acting: List<String> = emptyList(),
 )
 
 @Serializable
@@ -217,6 +221,7 @@ object NarrativeCatalog {
             if (com.viralstudio.ai.narrative.story.HookType.of(st.hook) == null) e += "story.hook: '${st.hook}' no existe"
         }
         p.cast.forEach { (k, v) -> e += CharacterPresets.validate(v, "cast.$k") }
+        p.production?.let { e += com.viralstudio.ai.narrative.comp.CompCatalog.validate(it).map { m -> "production.$m" } }
         val ids = HashSet<String>()
         p.scenes.forEachIndexed { i, s ->
             val at = "scenes[$i]"

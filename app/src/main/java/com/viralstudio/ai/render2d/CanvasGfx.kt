@@ -58,6 +58,7 @@ class CanvasGfx(var canvas: Canvas, override val width: Int, override val height
     override fun beginLayer(alpha: Float) { canvas.saveLayerAlpha(null, (alpha.coerceIn(0f, 1f) * 255).toInt()) }
     override fun endLayer() = canvas.restore()
     override fun clipRect(x: Float, y: Float, w: Float, h: Float) { canvas.clipRect(x, y, x + w, y + h) }
+    override fun clipPath(path: VPath) { canvas.clipPath(Path(build(path))) }
 
     private fun setup(st: TextStyle) {
         textPaint.typeface = if (st.bold) bold else Typeface.DEFAULT

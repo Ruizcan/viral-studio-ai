@@ -26,6 +26,8 @@ dependencies {
 tasks.test {
     workingDir = rootDir.resolve("app")
     systemProperty("java.awt.headless", "true")
+    providers.gradleProperty("referenciaVoz").orNull?.let { systemProperty("referencia.voz", it) }
+    maxParallelForks = 1
     maxHeapSize = "1g"
     outputs.upToDateWhen { false }
 }

@@ -103,6 +103,27 @@ object NarrationDirector {
             val intent = com.viralstudio.ai.narrative.story.VoiceIntent.of(c.intent) ?: return@map fallback[i]
             val m = intentMap(intent)
             val k = c.intensity.coerceIn(0f, 1f)
+            val tags = c.acting.mapNotNull { com.viralstudio.ai.narrative.comp.ActingTag.of(it) }
+            if (tags.isNotEmpty()) {
+                // Actuación explícita del guion: cada motor recibe sólo lo que sabe interpretar.
+                val a = com.viralstudio.ai.narrative.comp.ActingDirection.of(
+                    com.viralstudio.ai.narrative.comp.VoiceLine(narrations[i], tags, 0, narrations[i].length, pauseBefore = c.pauseBefore, pauseAfter = c.pauseAfter))
+                return@map fallback[i].copy(
+                    instructions = style.brief + " Actuación: " + tags.joinToString { it.label } + ". Español latinoamericano neutro, natural y humano; nada robótico.",
+                    // Android TTS: velocidad y tono son sus únicos controles reales
+                    rate = (a.androidRate * userRate).coerceIn(0.5f, 2f),
+                    pitch = a.androidPitch,
+                    // Chatterbox LATAM: sin control de emoción comprobado → valores neutros fijos;
+                    // la actuación llega por pausas reales y puntuación (nunca se leen las etiquetas)
+                    exaggeration = 0.5f, cfgWeight = 0.5f,
+                    pauseAfter = c.pauseAfter.coerceIn(0f, 3f),
+                    pauseBefore = c.pauseBefore.coerceIn(0f, 3f),
+                    // Gemini TTS: indicación expresiva corta en inglés (risas incluidas)
+                    shortStyle = a.geminiStyle.ifBlank { styleWords(style) },
+                    intent = a.intent?.id ?: intent.id,
+                    emphasis = c.emphasis,
+                )
+            }
             val paceRate = when (c.pace) { "lento" -> 0.93f; "rapido" -> 1.07f; else -> 1f }
             val paceCfg = when (c.pace) { "lento" -> -0.08f; "rapido" -> 0.08f; else -> 0f }
             val degree = when { k < 0.35f -> "subtly"; k > 0.75f -> "intensely"; else -> null }

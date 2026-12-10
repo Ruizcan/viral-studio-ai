@@ -27,6 +27,8 @@ interface Gfx {
     fun beginLayer(alpha: Float)
     fun endLayer()
     fun clipRect(x: Float, y: Float, w: Float, h: Float)
+    /** Máscara con forma arbitraria (lente, ventana, viñeta circular); se deshace con restore(). */
+    fun clipPath(path: VPath)
     fun text(s: String, x: Float, y: Float, style: TextStyle)
     /** Ancho del texto con el estilo dado (para maquetar subtítulos palabra a palabra). */
     fun measure(s: String, style: TextStyle): Float

@@ -20,7 +20,7 @@ class NarrativeTimeline(val project: NarrativeProject, timings: List<SceneTiming
         if (s.narration.isBlank()) SceneTiming(s.duration ?: 2f, emptyList(), measured = false)
         else Narration.estimate(s.narration, project.voice.rate)
     }
-    val durations: List<Float> = project.scenes.mapIndexed { i, s -> max(s.duration ?: 0f, this.timings[i].duration).coerceAtLeast(1f) }
+    val durations: List<Float> = project.scenes.mapIndexed { i, s -> max(s.duration ?: 0f, this.timings[i].duration).coerceAtLeast(if (project.production != null) 0.2f else 1f) }
     val starts: List<Float> = durations.runningFold(0f) { a, d -> a + d }.dropLast(1)
     val totalSeconds: Float = durations.sum()
     val fps get() = project.fps
@@ -53,7 +53,11 @@ class NarrativeRenderer(val timeline: NarrativeTimeline) {
         const val TRANSITION = 0.45f
     }
 
+    private val production: com.viralstudio.ai.narrative.comp.ProductionRenderer? =
+        if (project.production != null) com.viralstudio.ai.narrative.comp.ProductionRenderer(timeline) else null
+
     fun render(g: Gfx, frame: Int) {
+        production?.let { it.render(g, frame); return }
         val t = frame.toFloat() / timeline.fps
         val i = timeline.sceneAt(t)
         val local = t - timeline.starts[i]

@@ -82,7 +82,7 @@ object VoicePost {
             // resta lo recortado ANTES de esta palabra
             (t - cuts.filter { it.first - shift0 < t }.sumOf { it.second.toDouble() }.toFloat()).coerceAtLeast(0f)
         }
-        return Result(SpokenScene(Pcm(p.rate, data), words), 20f * log10(gain), removed, peakBefore)
+        return Result(SpokenScene(Pcm(p.rate, data), words, sp.pauseAfter, sp.pauseBefore), 20f * log10(gain), removed, peakBefore)
     }
 
     /** Umbral de silencio relativo al pico (las voces de distintos motores tienen niveles muy distintos). */

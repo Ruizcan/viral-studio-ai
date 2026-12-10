@@ -129,6 +129,8 @@ class Mixer(val seconds: Float, val rate: Int = Soundtrack.RATE) {
     fun addVoice(p: Pcm, at: Float, gain: Float = 1f) = add(voice, p, at, gain)
     fun addFx(p: Pcm, at: Float, gain: Float = 0.5f) = add(fx, p, at, gain)
     fun setMusic(p: Pcm, gain: Float) = add(music, p, 0f, gain)
+    /** Pista que se atenúa bajo la voz (música o ambiente) colocada en [at]. */
+    fun addMusic(p: Pcm, at: Float, gain: Float) = add(music, p, at, gain)
 
     private fun add(dst: FloatArray, p0: Pcm, at: Float, gain: Float) {
         val p = p0.resample(rate)

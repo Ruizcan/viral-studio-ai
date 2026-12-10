@@ -102,6 +102,7 @@ class AwtGfx(val image: BufferedImage) : Gfx {
     }
 
     override fun clipRect(x: Float, y: Float, w: Float, h: Float) = g.clip(java.awt.geom.Rectangle2D.Float(x, y, w, h))
+    override fun clipPath(path: VPath) = g.clip(shape(path))
 
     private fun font(st: TextStyle) = Font(Font.SANS_SERIF, if (st.bold) Font.BOLD else Font.PLAIN, 1).deriveFont(st.size)
 
