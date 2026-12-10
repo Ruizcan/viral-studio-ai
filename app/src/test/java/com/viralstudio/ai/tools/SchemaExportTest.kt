@@ -2,6 +2,7 @@ package com.viralstudio.ai.tools
 
 import com.viralstudio.ai.engine.mesh.Shapes
 import com.viralstudio.ai.engine.project.EasingNames
+import com.viralstudio.ai.engine.project.MotionGraphics
 import com.viralstudio.ai.engine.project.PROJECT_SCHEMA_VERSION
 import com.viralstudio.ai.engine.project.ProceduralTextures
 import com.viralstudio.ai.engine.project.ProjectJson
@@ -54,6 +55,9 @@ class SchemaExportTest {
         "KeyframeSpec.easing" to EasingNames.all.keys.sorted(),
         "MaterialSpec.texture" to ProceduralTextures.NAMES,
         "GroundSpec.texture" to ProceduralTextures.NAMES,
+        "GraphicSpec.type" to MotionGraphics.TYPES,
+        "GraphicSpec.enter" to MotionGraphics.ENTERS,
+        "GraphicSpec.exit" to MotionGraphics.EXITS,
     )
 
     private val docs = mapOf(
