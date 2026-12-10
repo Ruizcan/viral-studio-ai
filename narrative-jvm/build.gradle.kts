@@ -27,7 +27,8 @@ tasks.test {
     workingDir = rootDir.resolve("app")
     systemProperty("java.awt.headless", "true")
     providers.gradleProperty("referenciaVoz").orNull?.let { systemProperty("referencia.voz", it) }
-    maxParallelForks = 1
+    providers.gradleProperty("referenciaJson").orNull?.let { systemProperty("referencia.json", it) }
+    providers.gradleProperty("produccionesDir").orNull?.let { systemProperty("producciones.dir", it) }
     maxHeapSize = "1g"
     outputs.upToDateWhen { false }
 }

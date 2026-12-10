@@ -66,6 +66,32 @@ fun main(args: Array<String>) {
         }
         engine.close(); return
     }
+    if (args.getOrNull(1) == "produccion2") {
+        // Dos etapas: Qwen escribe SÓLO el guion actuado; el storyboard lo arma StoryboardDrafter.
+        val l = JvmLlm(engine)
+        val dir = File(args[2]).apply { mkdirs() }
+        val ideas = File(args[3]).readLines(Charsets.UTF_8).filter { it.isNotBlank() }
+        ideas.forEachIndexed { i, idea ->
+            val o = com.viralstudio.ai.generator.ProductionGenerator.fromScript(l, idea, seed = 31 + i)
+            File(dir, "q$i.report.txt").writeText("«$idea»\n" + o.report() + "\n\n" + o.attempts.joinToString("\n\n") { "##### ${it.stage}\n${it.reply}" })
+            o.production?.let { File(dir, "q$i.json").writeText(com.viralstudio.ai.narrative.comp.CompCatalog.encode(it)) }
+            println("=== $i «$idea» → ${o.brief.skill.id} · aprobado=${o.approved} · ${o.review?.score} · ${peakRss()}")
+        }
+        engine.close(); return
+    }
+    if (args.getOrNull(1) == "produccion") {
+        // Producción completa: idea → director creativo → storyboard (Qwen) → composición → crítica.
+        val l = JvmLlm(engine)
+        val dir = File(args[2]).apply { mkdirs() }
+        val ideas = File(args[3]).readLines(Charsets.UTF_8).filter { it.isNotBlank() }
+        ideas.forEachIndexed { i, idea ->
+            val o = com.viralstudio.ai.generator.ProductionGenerator.generate(l, idea, seed = 21 + i, maxTokens = (System.getenv("MAXTOK") ?: "3000").toInt())
+            File(dir, "p$i.report.txt").writeText("«$idea»\n" + o.report() + "\n\n" + o.attempts.joinToString("\n\n") { "##### ${it.stage}\n${it.reply}" })
+            o.production?.let { File(dir, "p$i.json").writeText(com.viralstudio.ai.narrative.comp.CompCatalog.encode(it)) }
+            println("=== $i «$idea» → ${o.brief.skill.id} · aprobado=${o.approved} · ${o.review?.score} · ${peakRss()}")
+        }
+        engine.close(); return
+    }
     val llm = JvmLlm(engine)
     val out = File(args.getOrElse(2) { "/tmp/probe-out" }).apply { mkdirs() }
     val kind = args.getOrElse(1) { "narrativo" }

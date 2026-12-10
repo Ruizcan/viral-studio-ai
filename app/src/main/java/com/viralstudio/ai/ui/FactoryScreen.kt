@@ -180,6 +180,8 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, openModel: () ->
                 VsButton(if (r.count == 1) "Generar video" else "Generar ${r.count} videos", vm::generate, enabled = enabled && canWrite, large = true, modifier = Modifier.fillMaxWidth())
                 VsButton("Probar sólo el guion", vm::testScript, kind = ButtonKind.Secondary, enabled = enabled && canWrite && scriptBusy == null,
                     icon = Icons.Outlined.Description, modifier = Modifier.fillMaxWidth())
+                if (r.kind == "narrativo") VsButton("Producción creativa (director + storyboard)", vm::produceCreative, kind = ButtonKind.Secondary,
+                    enabled = enabled && (canWrite || com.viralstudio.ai.narrative.comp.CreativeDirector.isScript(ideas)) && scriptBusy == null, icon = Icons.Outlined.Description, modifier = Modifier.fillMaxWidth())
                 scriptBusy?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Vs.Muted); ThinProgress(null) }
             }
 

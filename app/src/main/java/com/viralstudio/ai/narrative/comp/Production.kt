@@ -72,8 +72,15 @@ data class Shot(
     val ambience: String? = null,
     /** Estimación previa; la duración real la decide el audio. */
     val estSeconds: Float? = null,
-    val comp: ShotComp,
+    /** Composición. Vacía en un borrador: [ShotComposer] la construye con operaciones validadas. */
+    val comp: ShotComp = ShotComp(""),
+    /** Momento clave dentro del plano (cambio de cámara/acción en una frase concreta). */
+    val beat: Beat? = null,
 )
+
+/** Momento clave de un plano: en la frase [word] cambia la cámara, la acción o aparece un texto. */
+@Serializable
+data class Beat(val word: String, val camera: String? = null, val action: String? = null, val text: String? = null)
 
 /** Efecto sonoro anclado a una palabra/frase del plano ([word]) o a una fracción del plano ([at]). */
 @Serializable

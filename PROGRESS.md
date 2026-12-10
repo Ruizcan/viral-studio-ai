@@ -1,5 +1,38 @@
 # Progreso
 
+## Producción audiovisual por planos (2026-12-10) — ver `docs/PRODUCCION.md`
+
+- [x] Actuación separada del texto (`[whispers]`, `[dramatic pause]`, `[deadpan]`…): nunca se leen.
+      Cada pausa es silencio real. Gemini recibe un estilo expresivo; Chatterbox, texto limpio y
+      valores neutros; Android, sólo velocidad y tono. Las limitaciones se informan.
+- [x] Storyboard por plano con todos los campos pedidos. Cada plano se ancla a una frase (no a una
+      palabra suelta) y la duración sale de la voz real.
+- [x] Motor de composición:
+  - capas con paralaje, máscaras, claves por frase y articulaciones;
+  - multitudes y personaje–objeto;
+  - fondo independiente, luz y cámara lenta;
+  - 11 tipos de plano con intención y transiciones narrativas.
+- [x] Decorados nuevos: interior de bus con paisaje en movimiento, fila de banco, dormitorio
+      cenital, parque con arbustos. Objetos nuevos: reloj de pulsera y analógico, lupa,
+      binoculares, pájaros, palomas y otros.
+- [x] Diseño sonoro sintetizado: ambientes, efectos por palabra y música documental que calla antes
+      del remate.
+- [x] 15 skills audiovisuales, `CreativeDirector` (formato automático y pregunta inicial
+      obligatoria en los hipotéticos), `ShotComposer` (sólo operaciones validadas),
+      `StoryboardDrafter` (storyboard sin IA), `CreativeCritic` (un JSON válido no basta),
+      `ProductionGenerator` (Gemini: storyboard completo; Qwen: sólo el guion; guion pegado: sin IA).
+- [x] App:
+  - botón «Producción creativa» en Crear;
+  - «El humano sin teléfono» como primera demostración;
+  - el render y la exportación usan la producción.
+- [x] Prueba de aceptación: `docs/referencia/humano-sin-telefono.mp4`.
+  - 7 planos, 37,4 s, voz real de Chatterbox LATAM.
+  - Subtítulos alineados: desfase medio −65 ms.
+- [x] Qwen 2.5-1.5B medido con producciones: no alcanza la calidad pedida (0/7 aprobadas, el
+      crítico explica el motivo). Detalle en el documento.
+- [ ] Gemini como guionista de producciones: falta probarlo con tu clave y comparar con Qwen.
+- [ ] Teléfono: render de producciones (velocidad, memoria), escucha, botón «Producción creativa».
+
 ## Rediseño monocromático de la interfaz (2026-12-10)
 
 - [x] Sistema de diseño propio (`ui/design/`): paleta #0C0C0C/#191919/#292929/#B3B3B3/#FFFFFF,

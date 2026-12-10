@@ -248,7 +248,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
     fun generateDemos() {
         if (running()) { _message.value = "Ya hay una generación en curso."; return }
         val r = _request.value
-        val names = if (r.kind == "narrativo") listOf("narrative/sin-dormir-nunca.json", "narrative/la-puerta-del-pasillo.json", "narrative/bostezo-contagioso.json")
+        val names = if (r.kind == "narrativo") listOf("productions/humano-sin-telefono.json", "narrative/sin-dormir-nunca.json", "narrative/la-puerta-del-pasillo.json", "narrative/bostezo-contagioso.json")
         else listOf("projects/cicatriza-herida.json", "projects/foliculo-inflamado.json", "projects/nervio-regeneracion.json")
         archiveBatch()
         val id = SimpleDateFormat("MMdd-HHmmss", Locale.US).format(Date())
@@ -257,7 +257,10 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         val b = FactoryBatch.create(id, System.currentTimeMillis(), r.copy(autoIdeas = false, ideas = listOf("demo"), count = n))
         b.ideasSource = "demostraciones incluidas en la app (sin IA)"
         b.items.forEachIndexed { i, item ->
-            val text = ctx.assets.open(names[i]).bufferedReader().use { it.readText() }
+            val raw = ctx.assets.open(names[i]).bufferedReader().use { it.readText() }
+            // las producciones por planos se convierten en proyecto con la voz elegida
+            val text = if (names[i].startsWith("productions/")) NarrativeCatalog.encode(
+                com.viralstudio.ai.narrative.comp.ProductionPlan(com.viralstudio.ai.narrative.comp.CompCatalog.parse(raw)).toProject("demo-$id-${i + 1}", r.voice)) else raw
             val f = File(demoDir, "demo-$id-${i + 1}.json").apply { writeText(text) }
             item.idea = "Demostración incluida (sin IA)"
             item.title = if (r.kind == "narrativo") NarrativeCatalog.parse(text).title else ProjectJson.decodeFromString(VideoProject.serializer(), text).title
@@ -515,6 +518,66 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } catch (e: Throwable) {
                 _scriptPreview.value = ScriptPreview(false, "Error", "", emptyList(), emptyList(), listOf(e.message ?: e.javaClass.simpleName), "La prueba falló: ${e.message ?: e}", null)
+            } finally {
+                if (awake.isHeld) awake.release()
+                System.gc()
+                _scriptBusy.value = null
+            }
+        }
+    }
+
+    /**
+     * Producción creativa: el director creativo elige el formato, la IA (Qwen local o Gemini)
+     * escribe guion actuado + storyboard, el compositor arma cada plano con operaciones
+     * validadas y el crítico creativo la evalúa. Sólo queda lista para renderizar si se aprueba.
+     */
+    fun produceCreative() {
+        val r = _request.value
+        val pasted = com.viralstudio.ai.narrative.comp.CreativeDirector.isScript(_ideasText.value.trim())
+        // un guion pegado no necesita IA (ni modelo instalado ni Gemini)
+        if (!pasted) scriptProviderProblem(r.scriptProvider)?.let { _message.value = it; return }
+        if (_scriptBusy.value != null || _modelBusy.value != null || running()) { _message.value = "Espera a que termine la tarea en curso."; return }
+        val text = _ideasText.value.trim()
+        val idea = (if (com.viralstudio.ai.narrative.comp.CreativeDirector.isScript(text)) text.lines().joinToString(" ") { it.trim() }.trim()
+            else text.lines().map { it.trim() }.firstOrNull { it.isNotBlank() }) ?: run { _message.value = "Escribe una idea o pega un guion para la producción."; return }
+        viewModelScope.launch(Dispatchers.Default) {
+            _scriptBusy.value = if (pasted) "Armando el storyboard de tu guion…" else if (r.scriptProvider == com.viralstudio.ai.generator.ScriptProvider.GEMINI) "Conectando con Gemini…" else "Cargando la IA local…"
+            val awake = awake("produccion")
+            try {
+                val work: suspend (com.viralstudio.ai.generator.ScriptProvider?, MemoryPeak?) -> Unit = { provider, mem ->
+                    val brief = com.viralstudio.ai.narrative.comp.CreativeDirector.direct(idea)
+                    if (provider != null) _scriptBusy.value = "Director creativo: ${brief.skill.label}. Escribiendo (${provider.label})…"
+                    val t0 = SystemClock.elapsedRealtime()
+                    // Gemini escribe el storyboard completo; la IA local (1,5 B) sólo el guion, y el
+                    // storyboard lo arma el código. Un guion pegado por el usuario no usa la IA.
+                    val gemini = provider?.id == com.viralstudio.ai.generator.ScriptProvider.GEMINI
+                    val o = if (gemini && !pasted)
+                        com.viralstudio.ai.generator.ProductionGenerator.generate(provider!!.model, idea, r.seconds.coerceAtLeast(25), r.seed)
+                    else com.viralstudio.ai.generator.ProductionGenerator.fromScript(provider?.model, idea, r.seconds.coerceAtLeast(25), r.seed)
+                    mem?.close()
+                    val wall = SystemClock.elapsedRealtime() - t0
+                    val id = "produccion-" + SimpleDateFormat("MMdd-HHmmss", Locale.US).format(Date())
+                    val prod = o.production
+                    val plan = prod?.let { com.viralstudio.ai.narrative.comp.ProductionPlan(it) }
+                    val story = plan?.let { com.viralstudio.ai.narrative.comp.StoryboardDoc.markdown(it) }.orEmpty()
+                    val report = o.report() + "\n" + story
+                    File(dir, "audit").mkdirs(); File(dir, "audit/prueba-guion.txt").writeText(report)
+                    val path = if (o.approved && plan != null) File(File(dir, "projects").apply { mkdirs() }, "$id.json").apply {
+                        writeText(NarrativeCatalog.encode(plan.toProject(id, r.voice)))
+                    }.absolutePath else null
+                    val issues = o.review?.issues.orEmpty()
+                    _scriptPreview.value = ScriptPreview(o.approved, prod?.concept?.title ?: idea,
+                        "${brief.skill.label} · ${o.review?.score ?: 0}/100 · %.0f s".format(wall / 1000.0) + " · memoria: " + (mem?.summary() ?: "en línea"),
+                        prod?.shots?.mapIndexed { i, s -> "${s.id} · ${com.viralstudio.ai.narrative.comp.CameraType.of(s.comp.camera.first().type)?.label ?: s.camera} · ${com.viralstudio.ai.narrative.comp.Stages.label(s.comp.stage)}\n${plan?.narration(i).orEmpty()}\n→ ${s.action}" }.orEmpty(),
+                        issues.filter { it.level == com.viralstudio.ai.narrative.comp.CreativeCritic.Level.AVISO }.map { (it.shot?.let { s -> "$s: " } ?: "") + it.text },
+                        issues.filter { it.level == com.viralstudio.ai.narrative.comp.CreativeCritic.Level.BLOQUEA }.map { (it.shot?.let { s -> "$s: " } ?: "") + it.text } +
+                            (if (prod == null) listOf("La IA no devolvió un storyboard utilizable.") else emptyList()),
+                        report, path, provider = provider?.label ?: "guion propio (sin IA)", skill = listOf(brief.skill.label) + brief.reasons,
+                        plan = listOfNotNull(prod?.concept?.logline, prod?.concept?.narrator, prod?.concept?.humor).filter { it.isNotBlank() })
+                }
+                if (pasted) work(null, null) else withProvider(r.scriptProvider) { provider, mem -> work(provider, mem) }
+            } catch (e: Throwable) {
+                _scriptPreview.value = ScriptPreview(false, "Error", "", emptyList(), emptyList(), listOf(e.message ?: e.javaClass.simpleName), "La producción falló: ${e.message ?: e}", null)
             } finally {
                 if (awake.isHeld) awake.release()
                 System.gc()

@@ -32,9 +32,11 @@ class ReferenceRenderTest {
         val dir = System.getProperty("referencia.voz")?.let(::File)
         assumeTrue("sin -PreferenciaVoz", dir != null && dir.isDirectory)
         dir!!
-        val prod = CompCatalog.parse(File("src/main/assets/productions/humano-sin-telefono.json").readText())
+        val src = System.getProperty("referencia.json")?.let(::File) ?: File("src/main/assets/productions/humano-sin-telefono.json")
+        val name = src.name.substringBefore('.')
+        val prod = CompCatalog.parse(src.readText())
         val plan = ProductionPlan(prod)
-        val project = plan.toProject("humano-sin-telefono", VoiceSpec())
+        val project = plan.toProject(name, VoiceSpec())
         val words = File(dir, "words.json").takeIf { it.exists() }?.let { Json.parseToJsonElement(it.readText()).jsonArray }
         val spoken = plan.lines.mapIndexed { i, l ->
             val pcm = Pcm.readWav(File(dir, "%02d.wav".format(i)))
@@ -44,11 +46,11 @@ class ReferenceRenderTest {
         val timings = NarrativeAudio.timings(project, spoken)
         val tl = NarrativeTimeline(project, timings)
         val out = File("build/reference").apply { mkdirs() }
-        val wav = File(out, "humano-sin-telefono.wav")
+        val wav = File(out, "$name.wav")
         Pcm.writeWav(ProductionAudio.mix(tl, spoken), wav)
         val pr = ProductionRenderer(tl)
-        File(out, "humano-storyboard-real.md").writeText(StoryboardDoc.markdown(plan, pr.times.durations))
-        File(out, "humano-timing.txt").writeText(buildString {
+        File(out, "$name-storyboard-real.md").writeText(StoryboardDoc.markdown(plan, pr.times.durations))
+        File(out, "$name-timing.txt").writeText(buildString {
             appendLine("total %.2f s, %d frames".format(tl.totalSeconds, tl.totalFrames))
             plan.production.shots.forEachIndexed { s, sh -> appendLine("plano %-8s %6.2f → %6.2f s".format(sh.id, pr.times.starts[s], pr.times.starts[s] + pr.times.durations[s])) }
             tl.timings.forEachIndexed { i, t -> appendLine("línea %02d @%.2f exacto=%s %s".format(i, tl.starts[i], t.wordTimesExact, t.words.joinToString(" ") { w -> "%s@%.2f".format(w.text, tl.starts[i] + w.start) })) }
@@ -57,7 +59,7 @@ class ReferenceRenderTest {
             rep.sfx.forEach { appendLine("sfx $it") }
         })
         val w = 1080; val h = 1920
-        val mp4 = File(out, "humano-sin-telefono.mp4")
+        val mp4 = File(out, "$name.mp4")
         val ff = ProcessBuilder("ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", "${w}x$h", "-r", "${tl.fps}",
             "-i", "-", "-i", wav.path, "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", mp4.path).redirectErrorStream(true).redirectOutput(File(out, "ffmpeg.log")).start()

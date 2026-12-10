@@ -1,7 +1,26 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-10 (rediseño monocromático de la interfaz).
+Última actualización: 2026-12-10 (producción audiovisual por planos).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
+
+## Producción audiovisual por planos (2026-12-10)
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| `ProductionTest`: etiquetas fuera del texto hablado; pausas dramáticas y cómicas reales; una palabra repetida («En») rechazada como ancla; producción de referencia válida e ida y vuelta por JSON; fotogramas clave de los 7 planos | local | ✅ 4/4 |
+| `CreativeTest`: formato elegido por la idea; pregunta inicial obligatoria; 15 skills completas; prompt < 5000 caracteres (cabe en los 4096 tokens de Qwen); crítico aprueba la referencia y rechaza planos idénticos / «sólo hablando»; borrador de IA → composición válida; objeto inexistente informado; **historia de un gato que el motor no sabe dibujar → rechazada**; storyboard automático del guion pegado | local | ✅ 4/4 |
+| `ProductionGeneratorTest` (respuestas fijas de prueba): guion pegado sin IA; copia del ejemplo → corrección con el motivo → aprobado; JSON ilegible nunca se aprueba | local | ✅ 3/3 |
+| Video de referencia «El humano sin teléfono» (`ReferenceRenderTest`, voz real Chatterbox LATAM `es_m1` en PyTorch, 16 líneas) | PC | ✅ 37,4 s, 1121 frames 1080×1920@30, H.264 + AAC, −19,6 LUFS |
+| Inteligibilidad de la voz (faster-whisper small por línea) | PC | ✅ 94/94 palabras reconocidas |
+| Sincronía de subtítulos (Whisper sobre la mezcla final vs tiempos del render) | PC | ✅ desfase medio −65 ms · p90 170 ms · máx. 1,0 s (palabra tras la pausa dramática) |
+| Qwen 2.5-1.5B q8 escribiendo el storyboard completo en JSON (3 ideas) | PC | ❌ 0/3 legibles (comas sobrantes, truncado, listas del catálogo copiadas, ejemplo copiado) |
+| Qwen 2.5-1.5B q8 escribiendo sólo el guion actuado (4 ideas) | PC | ❌ 0/4 aprobados por el crítico (demasiado largos, frases repetidas, nombres al azar, acotaciones, sin sentido) · 11–16 tok/s · pico 2,4 GB |
+| Composición automática de guiones pegados (terror «pasillo», parodia «lunes») revisada a ojo | PC | ✅ tras 6 correcciones del compositor/crítico (ver `docs/PRODUCCION.md`) |
+| Video automático «pasillo» con voz real Chatterbox `es_mx_f1` | PC | ✅ 25,1 s · 11/11 líneas reconocidas por Whisper |
+| Regresión completa app + `narrative-jvm` | local | ✅ 169 pruebas, 0 fallos (3 omitidas: capturas y renders con voz, sólo con su opción) |
+| `lintDebug` · `assembleRelease` · `verify-apk.sh` | local | ✅ release 70 182 981 bytes; serializadores de producción y asset incluidos |
+| Gemini como guionista de producciones | — | ⏳ sin probar (no hay clave en este entorno) |
+| Teléfono (render, memoria, escucha, botón «Producción creativa», demo) | — | ⏳ pendiente |
 
 ## Rediseño de la interfaz (2026-12-10)
 

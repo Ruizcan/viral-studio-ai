@@ -66,7 +66,7 @@ object Anchors {
                 }
             }
         }
-        if (pos.isNotEmpty() && pos[0] > 0 && e.isEmpty()) e += "shots[0].anchor: el primer plano debe empezar con la primera frase del guion"
+        if (pos.isNotEmpty() && pos[0] > 0 && script.spoken.substring(0, pos[0]).any { it.isLetterOrDigit() } && e.isEmpty()) e += "shots[0].anchor: el primer plano debe empezar con la primera frase del guion"
         for (i in 1 until pos.size) if (pos[i] >= 0 && pos[i - 1] >= 0 && pos[i] <= pos[i - 1]) e += "shots[$i].anchor: «${p.shots[i].anchor}» está antes que el plano anterior"
         return pos to e
     }
