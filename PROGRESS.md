@@ -1,5 +1,25 @@
 # Progreso
 
+## Calidad audiovisual · Etapa A: auditoría + composición universal (2026-12-10)
+
+- [x] Auditoría del motor (`docs/AUDITORIA_MOTOR.md`): dos motores, estado por punto, 6 causas
+      de videos estáticos y plan por etapas A–I.
+- [x] Composición declarativa universal (`engine/compose/`, `docs/COMPOSICION.md`):
+  - entidades con jerarquía y capas;
+  - recursos de biblioteca, arquetipos procedurales originales, modelos GLB y formas;
+  - restricción de seguir una trayectoria con perfil de velocidad;
+  - carreteras generadas;
+  - 8 operaciones ancladas a palabras de la narración;
+  - 11 tipos de plano resueltos por sujeto, con detección de oclusiones;
+  - etiquetas, contadores y subtítulos.
+- [x] Compilador determinista a `VideoProject`:
+  - entidades definidas una sola vez y tiempo continuo entre planos;
+  - simplificación de keyframes (15,7 MB → 1,1 MB en la demo);
+  - informe de tiempos estimados frente a medidos.
+- [x] Demo de tráfico con voz real de Chatterbox y tiempos medidos con Whisper, renderizada a MP4.
+- [ ] Videos de referencia: no llegaron a la sesión (ni adjuntos ni en el repositorio).
+- [ ] Etapas B–I, pruebas de aceptación A–E y medición en el Xiaomi.
+
 ## Gestión de modelos de IA y cuotas (2026-12-10) — ver `docs/MODELOS.md`
 
 - [x] Modelo de guion y modelo de voz elegidos por separado en Crear:

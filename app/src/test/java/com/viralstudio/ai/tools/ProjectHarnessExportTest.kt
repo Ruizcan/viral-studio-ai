@@ -27,7 +27,8 @@ import java.util.Base64
  * v2 en frames concretos de cada proyecto demo: mallas, partículas y FrameScene. Así la
  * verificación visual usa EXACTAMENTE los datos del motor Kotlin y los mismos shaders.
  *
- * -Dpreview.every=N (por defecto 45) · -Dpreview.project=id · -Dpreview.quality=bajo|medio|alto
+ * -Dpreview.every=N (por defecto 45) · -Dpreview.project=id · -Dpreview.quality=bajo|medio|alto ·
+ * -Dpreview.range=desde:hasta (frames)
  */
 class ProjectHarnessExportTest {
 
@@ -66,7 +67,13 @@ class ProjectHarnessExportTest {
             val frames = ArrayList<FrameScene>()
             var f = 0
             if (libCats != null) frames += ev.evaluate(60)
-            else while (f < ev.timeline.durationInFrames) { frames += ev.evaluate(f); f += every }
+            else {
+                // -Dpreview.range=desde:hasta (frames) para exportar videos largos por tramos.
+                val range = System.getProperty("preview.range")?.split(':')?.map { it.toInt() }
+                f = range?.get(0) ?: 0
+                val end = minOf(range?.get(1) ?: Int.MAX_VALUE, ev.timeline.durationInFrames)
+                while (f < end) { frames += ev.evaluate(f); f += every }
+            }
             val meshKeys = LinkedHashSet<String>(); val particleKeys = LinkedHashSet<String>()
             frames.forEach { fs ->
                 listOfNotNull(fs.primary, fs.secondary).forEach { sf ->

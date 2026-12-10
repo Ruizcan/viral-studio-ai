@@ -103,7 +103,7 @@ tasks.withType<Test>().configureEach {
     systemProperty("robolectric.offline", "true")
     systemProperty("robolectric.dependency.dir", robolectricJarsDir.absolutePath)
     // Opciones de la exportación de vistas previas (-Ppreview.library=histologia, etc.)
-    listOf("preview.every", "preview.project", "preview.quality", "preview.library", "preview.file", "ui.shots").forEach { k ->
+    listOf("preview.every", "preview.project", "preview.quality", "preview.library", "preview.file", "ui.shots", "composition.export", "preview.range").forEach { k ->
         providers.gradleProperty(k).orNull?.let { systemProperty(k, it) }
     }
 }

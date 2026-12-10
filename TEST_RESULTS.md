@@ -1,7 +1,20 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-10 (gestión de modelos de IA y cuotas).
+Última actualización: 2026-12-10 (calidad audiovisual · Etapa A).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
+
+## Calidad audiovisual · Etapa A (2026-12-10)
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| `CompositionCompilerTest` (7 pruebas): la demo compila a un proyecto válido (resolver + validador) y evaluable de principio a fin; determinismo byte a byte; `detener` detiene de verdad el coche y la recta se queda en pocos keyframes; tiempo continuo entre planos; errores por referencias, operaciones, planos, frases de anclaje y ciclos; tiempos medidos frente a estimados (y avisado); la cámara esquiva un edificio interpuesto | local | ✅ 7/7 |
+| Narración real de la demo: Chatterbox LATAM (es_m1) + alineación de palabras con faster-whisper | PC | ✅ 5 frases, 17,2 s, 61/61 palabras alineadas |
+| Render sin pantalla (mismos shaders, WebGL2/SwiftShader) y revisión de fotogramas | PC | ✅ tras 3 iteraciones de corrección (ver `docs/AUDITORIA_MOTOR.md` §5) |
+| Video completo `docs/etapa-a/trafico-mapa-540p.mp4` (650 fotogramas renderizados uno a uno + narración) y hoja de planos `docs/etapa-a/trafico-mapa-planos.png` | PC | ✅ 21,7 s; tras 5 iteraciones de corrección |
+| Regresión completa app + `narrative-jvm` (`--rerun-tasks`) | local | ✅ 187 pruebas, 0 fallos (5 omitidas, sólo con su opción) |
+| `lintDebug` | local | ✅ |
+| Comparación con los videos de referencia | — | ⏳ los videos no llegaron a la sesión |
+| Teléfono | — | ⏳ pendiente |
 
 ## Gestión de modelos de IA y cuotas (2026-12-10)
 
