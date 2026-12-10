@@ -23,9 +23,13 @@ class StagedScriptTest {
     private class Scripted(vararg answers: String) : TextModel {
         val queue = ArrayDeque(answers.toList())
         val calls = ArrayList<Pair<String, String>>()
+        /** Respuestas a las llamadas de reparación del control de calidad (vacía = no repara). */
+        val repairs = ArrayDeque<String>()
+        val repairCalls = ArrayList<String>()
         override val label = "prueba"
         override var lastStats: LlmStats? = null
         override fun generate(system: String, user: String, regex: String?, seed: Int, maxTokens: Int, temperature: Double): String {
+            if ("Reescribe SOLO las líneas" in user) { repairCalls += user; lastStats = null; return repairs.removeFirstOrNull() ?: "" }
             calls += system to user
             val a = queue.removeFirstOrNull() ?: ""
             lastStats = LlmStats(1.0, 300, if (a == TRUNC) maxTokens else a.length / 4, 200.0, 15.0, a.length)
@@ -64,15 +68,15 @@ class StagedScriptTest {
         val o = ScriptGenerator.narrative(m, "Un gato descubre que puede hablar", "auto", 30, "gato")
         val p = o.project
         assertNotNull(o.errors.toString(), p)
-        assertEquals(6, p!!.scenes.size)
+        assertEquals(5, p!!.scenes.size) // 30 s → 5 líneas de 10–20 palabras (el plan del director)
         assertEquals("Un Gato Descubre Que Puede Hablar", p.title)
-        assertEquals("curiosidad", p.genre)
+        assertEquals("humor", p.genre) // el director decide el género por la idea, no el modelo
         assertTrue(p.scenes[0].narration.startsWith("En la casa de los Gatos"))
         assertTrue(NarrativeCatalog.validate(p).isEmpty())
         // un protagonista coherente (el más frecuente), no uno distinto por escena
         assertEquals(1, p.cast.size)
         assertTrue(o.audit.fallbacks.any { "protagonista" in it })
-        assertEquals(2, o.audit.calls.size)
+        assertEquals(2, o.audit.calls.count { !it.stage.startsWith("QC") })
         assertTrue(o.audit.text().contains("Respuesta original") && o.audit.text().contains("Pipo"))
         // la narración es SIEMPRE la del modelo
         p.scenes.forEach { s -> assertTrue(s.narration, realStory.contains(s.narration.take(20))) }
@@ -102,7 +106,7 @@ class StagedScriptTest {
         val o = ScriptGenerator.narrative(m, "El ascensor", "terror", 30, "x")
         assertNotNull(o.errors.toString(), o.project)
         val continuation = m.calls[1].second
-        assertTrue(continuation, continuation.contains("Escribe SOLO las escenas 3 a 6"))
+        assertTrue(continuation, continuation.contains("Escribe SOLO las escenas 3 a 5"))
         assertTrue(o.audit.rejected.any { "cortada por el límite" in it })
         assertTrue(o.audit.calls[0].finish.startsWith("límite"))
         assertEquals(5, o.project!!.scenes.size)
@@ -179,7 +183,7 @@ class StagedScriptTest {
         assertTrue(o.audit.unknownResources.joinToString(), o.audit.unknownResources.any { "faro" in it })
         p.scenes.forEach { s -> assertTrue(s.set in Sets.ALL); s.props.forEach { pr -> assertTrue(pr.id in Props.ALL) } }
         assertTrue(p.scenes[2].props.any { it.id == "telefono" } || o.audit.fallbacks.isNotEmpty())
-        assertEquals("curiosidad", p.genre) // género inexistente → alternativa registrada
+        assertEquals("historia", p.genre) // «auto» sin señales claras → historia (el género del modelo se ignora)
     }
 
     @Test fun medicalStagedUsesOnlyTopicResourcesAndVerifiedFacts() {

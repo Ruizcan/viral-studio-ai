@@ -13,6 +13,8 @@ class SpokenScene(
     val wordStarts: List<Float>?,
     /** Silencio natural después de la frase (s), decidido por el director de narración. */
     val pauseAfter: Float = 0f,
+    /** Silencio REAL antes de la frase (s): pausa dramática o cómica (se añade al inicio de la escena). */
+    val pauseBefore: Float = 0f,
 )
 
 /**
@@ -40,19 +42,20 @@ object NarrativeAudio {
                 est.copy(duration = maxOf(min ?: 0f, if (text.isBlank()) (min ?: 2f) else est.duration + extra.getOrElse(i) { 0f }))
             } else {
                 val speech = sp.pcm.seconds
-                val dur = maxOf(min ?: 0f, LEAD + speech + TAIL + sp.pauseAfter + extra.getOrElse(i) { 0f })
+                val lead = LEAD + sp.pauseBefore
+                val dur = maxOf(min ?: 0f, lead + speech + TAIL + sp.pauseAfter + extra.getOrElse(i) { 0f })
                 val ws = Narration.words(text)
                 val exact = sp.wordStarts != null && sp.wordStarts.size == ws.size
                 val words = if (exact) {
                     val st = sp.wordStarts!!
                     ws.mapIndexed { k, (w, key) ->
-                        val a = LEAD + st[k]
-                        val b = if (k + 1 < st.size) LEAD + st[k + 1] - 0.02f else LEAD + speech
+                        val a = lead + st[k]
+                        val b = if (k + 1 < st.size) lead + st[k + 1] - 0.02f else lead + speech
                         WordTiming(w, a, maxOf(a + 0.05f, b), key)
                     }
-                } else Narration.distribute(text, LEAD, speech)
+                } else Narration.distribute(text, lead, speech)
                 val frames = (dur * fps).toInt() + 1
-                SceneTiming(dur, words, measured = true, wordTimesExact = exact, envelope = sp.pcm.envelope(fps, LEAD, frames), speechStart = LEAD)
+                SceneTiming(dur, words, measured = true, wordTimesExact = exact, envelope = sp.pcm.envelope(fps, lead, frames), speechStart = lead)
             }
         }
 
@@ -67,7 +70,7 @@ object NarrativeAudio {
     /** Mezcla genérica: voz de cada escena en su inicio + cama musical + efectos (tiempo, nombre, ganancia). */
     fun mixScenes(starts: List<Float>, totalSeconds: Float, spoken: List<SpokenScene?>, bed: String?, seed: Int, fx: List<Triple<Float, String, Float>>): Pcm {
         val m = Mixer(totalSeconds + 0.1f)
-        spoken.forEachIndexed { i, sp -> if (sp != null) m.addVoice(sp.pcm, starts[i] + LEAD) }
+        spoken.forEachIndexed { i, sp -> if (sp != null) m.addVoice(sp.pcm, starts[i] + LEAD + sp.pauseBefore) }
         if (bed != null && bed != "ninguno") m.setMusic(Soundtrack.bed(bed, totalSeconds, seed), 0.3f)
         fx.forEachIndexed { k, (t, name, gain) -> m.addFx(Soundtrack.sfx(name, k), maxOf(0f, t), gain) }
         return m.mix()
@@ -75,7 +78,7 @@ object NarrativeAudio {
 
     fun mix(project: NarrativeProject, timeline: NarrativeTimeline, spoken: List<SpokenScene?>, music: Boolean = true, sfx: Boolean = true): Pcm {
         val m = Mixer(timeline.totalSeconds + 0.1f)
-        spoken.forEachIndexed { i, sp -> if (sp != null) m.addVoice(sp.pcm, timeline.starts[i] + LEAD) }
+        spoken.forEachIndexed { i, sp -> if (sp != null) m.addVoice(sp.pcm, timeline.starts[i] + LEAD + sp.pauseBefore) }
         if (music) m.setMusic(Soundtrack.bed(bedFor(project), timeline.totalSeconds, project.seed), 0.32f)
         if (sfx) {
             project.scenes.forEachIndexed { i, s ->

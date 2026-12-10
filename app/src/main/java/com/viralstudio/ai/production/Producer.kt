@@ -88,7 +88,8 @@ class Producer(private val context: Context, private val cacheDir: File) {
         val errors = NarrativeCatalog.validate(project)
         if (errors.isNotEmpty()) throw ExportException("Proyecto no válido: ${errors.take(5).joinToString("; ")}")
         val notes = ArrayList<String>()
-        val spoken: List<SpokenScene?> = if (order.withVoice) narrate(project.scenes.map { it.narration }, "narrativo", project.genre, project.id, order.voice, phase, notes) else {
+        val spoken: List<SpokenScene?> = if (order.withVoice) narrate(project.scenes.map { it.narration }, "narrativo", project.genre, project.id, order.voice, phase, notes,
+            project.scenes.map { it.voice }) else {
             notes += "Sin voz: duraciones estimadas por sílabas, subtítulos con tiempos aproximados."
             project.scenes.map { null }
         }
@@ -109,7 +110,8 @@ class Producer(private val context: Context, private val cacheDir: File) {
         }
         val notes = ArrayList<String>()
         val narrations = loaded.scenes.map { it.narration }
-        val spoken = if (order.withVoice) narrate(narrations, "medico", null, loaded.id, order.voice, phase, notes) else {
+        val spoken = if (order.withVoice) narrate(narrations, "medico", null, loaded.id, order.voice, phase, notes,
+            com.viralstudio.ai.narrative.story.VoiceDirector.cues(narrations, null, "medico")) else {
             notes += "Sin voz: duraciones del proyecto y subtítulos con tiempos estimados."
             narrations.map { null }
         }
@@ -135,10 +137,10 @@ class Producer(private val context: Context, private val cacheDir: File) {
      * disponible o falla, el error sube tal cual: nunca se cambia en silencio a otra voz.
      */
     private fun narrate(narrations: List<String>, kind: String, genre: String?, projectId: String, voice: VoiceSpec,
-                        phase: (String) -> Unit, notes: MutableList<String>): List<SpokenScene?> = runBlocking {
+                        phase: (String) -> Unit, notes: MutableList<String>, cues: List<com.viralstudio.ai.narrative.VoiceCueSpec?>? = null): List<SpokenScene?> = runBlocking {
         val t0 = android.os.SystemClock.elapsedRealtime()
         try {
-            val r = com.viralstudio.ai.voice.Narrator(context).narrate(narrations, kind, genre, voice, projectId, File(cacheDir, "tts"), phase)
+            val r = com.viralstudio.ai.voice.Narrator(context).narrate(narrations, kind, genre, voice, projectId, File(cacheDir, "tts"), phase, cues)
             voiceReport = r.report.text()
             notes += "Voz: ${r.report.engine} · ${r.report.model} · ${r.report.voice} · estilo ${r.report.style}"
             notes += r.report.notes

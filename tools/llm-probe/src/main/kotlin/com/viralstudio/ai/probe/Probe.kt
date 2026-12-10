@@ -49,23 +49,57 @@ fun main(args: Array<String>) {
         println("VELOCIDAD hilos=${threads ?: "pred"}: ${l.lastStats}")
         engine.close(); return
     }
+    if (args.getOrNull(1) == "raw") {
+        // Prompts libres: cada archivo *.prompt = 1.ª línea sistema, resto usuario. Escribe *.out.
+        val l = JvmLlm(engine)
+        val dir = File(args[2])
+        val seeds = (System.getenv("SEEDS") ?: "1").split(',').map { it.trim().toInt() }
+        dir.listFiles { f -> f.extension == "prompt" }!!.sortedBy { it.name }.forEach { f ->
+            val (sys, user) = f.readText().let { it.substringBefore('\n') to it.substringAfter('\n') }
+            val sb = StringBuilder()
+            for (sd in seeds) {
+                val txt = l.generate(sys, user, null, sd, (System.getenv("MAXTOK") ?: "400").toInt(), (System.getenv("LLM_TEMP") ?: "0.8").toDouble())
+                sb.append("##### semilla $sd · ${l.lastStats?.summary()}\n$txt\n\n")
+            }
+            File(dir, f.nameWithoutExtension + ".out").writeText(sb.toString())
+            println("${f.name}: ${l.lastStats?.summary()}")
+        }
+        engine.close(); return
+    }
     val llm = JvmLlm(engine)
     val out = File(args.getOrElse(2) { "/tmp/probe-out" }).apply { mkdirs() }
     val kind = args.getOrElse(1) { "narrativo" }
-    val ideas = args.drop(3).map { it.replace('_', ' ') }.ifEmpty { listOf("¿Qué pasaría si nunca pudieras dormir?") }
+    // @archivo: una idea por línea en UTF-8 (los argumentos de la JVM pierden las tildes con locale POSIX).
+    val ideas = args.drop(3).flatMap { a -> if (a.startsWith("@")) File(a.drop(1)).readLines(Charsets.UTF_8).filter { it.isNotBlank() } else listOf(a.replace('_', ' ')) }.ifEmpty { listOf("¿Qué pasaría si nunca pudieras dormir?") }
     val root = File("src/main/assets")
-    ideas.forEachIndexed { i, idea ->
+    val secs = System.getenv("SECONDS_TARGET")?.toIntOrNull() ?: 30
+    ideas.forEachIndexed { i, raw ->
+        // «genero::idea» fija la categoría (para comparar la misma idea en varias categorías).
+        val genre = if ("::" in raw) raw.substringBefore("::") else "auto"
+        val idea = raw.substringAfter("::")
         val o = if (kind == "medico") {
             val lib = AssetLibrary.parse(File(root, "library").listFiles { f -> f.extension == "json" }!!.associate { it.name to it.readText() })
             val k = MedicalKnowledge.parse(File(root, "knowledge/medico.json").readText())
             ScriptGenerator.medical(llm, idea, k, lib, 30, "sonda-$i", seed = 11 + i)
-        } else ScriptGenerator.narrative(llm, idea, "auto", 30, "sonda-$i", seed = 11 + i)
+        } else ScriptGenerator.narrative(llm, idea, genre, secs, "sonda-$i", seed = 11 + i)
         val text = o.audit.text()
         File(out, "$kind-$i.txt").writeText(text + "\n\nErrores: ${o.errors}\nAvisos: ${o.warnings}\nMemoria: ${peakRss()}\n")
         println("=== $kind $i «$idea» → ${o.audit.result} · llamadas ${o.audit.calls.size} · " +
             o.audit.calls.joinToString(" | ") { "${it.stats?.prefillTokens}→${it.stats?.decodeTokens} tok ${"%.1f".format(it.stats?.seconds ?: 0.0)} s" } + " · ${peakRss()}")
         when (o) {
-            is ScriptGenerator.Narrative -> o.project?.let { p -> File(out, "$kind-$i.json").writeText(com.viralstudio.ai.narrative.NarrativeCatalog.encode(p)) }
+            is ScriptGenerator.Narrative -> o.project?.let { p ->
+                File(out, "$kind-$i.json").writeText(com.viralstudio.ai.narrative.NarrativeCatalog.encode(p))
+                File(out, "$kind-$i.guion.txt").writeText(buildString {
+                    appendLine("«$idea» · categoría pedida: $genre · ${p.genre} · ${p.story?.format} · gancho ${p.story?.hook}")
+                    appendLine("TITULO: ${p.title}")
+                    p.scenes.forEachIndexed { k, sc -> val v = sc.voice
+                        appendLine("${k + 1}. [${sc.role} · ${v?.intent} ${v?.intensity} ${v?.pace} antes ${v?.pauseBefore} después ${v?.pauseAfter} énfasis ${v?.emphasis}] ${sc.narration}")
+                        appendLine("   visual: ${sc.set} · ${sc.camera.shot}/${sc.camera.move} · ${sc.actors.joinToString { a -> "${a.action}/${a.expression}" + a.beats.joinToString("") { b -> " →${b.at} ${b.expression ?: b.action}" } }} · trans ${sc.transition}" +
+                            (sc.caption?.let { c -> " · rótulo «${c.text}»" } ?: "") + sc.props.joinToString("") { pr -> " · ${pr.id}@${pr.appear}" })
+                    }
+                    appendLine(); appendLine("Control de calidad:"); o.audit.quality.forEach { appendLine(it) }
+                })
+            }
             is ScriptGenerator.Medical -> o.project?.let { p -> File(out, "$kind-$i.json").writeText(com.viralstudio.ai.engine.project.ProjectJson.encodeToString(com.viralstudio.ai.engine.project.VideoProject.serializer(), p)) }
         }
     }

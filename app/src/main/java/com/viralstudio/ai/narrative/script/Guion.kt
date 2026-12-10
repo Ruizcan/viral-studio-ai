@@ -17,11 +17,14 @@ import java.text.Normalizer
  * OBJETO: despertador; capa=pantalla; anim=latir
  * TEXTO: gancho | ¿Y si nunca durmieras?
  * NARRA: Imagina que esta noche cierras los ojos… y el sueño *nunca* llega.
+ * VOZ: intencion=suspenso; intensidad=0.6; ritmo=lento; antes=0; despues=0.4; enfasis=nunca
  * ```
+ * `PLAN: formato=…; gancho=…; ficcion=si` guarda las decisiones del director narrativo y
+ * `ESCENA: …; rol=giro` el papel de cada escena.
  */
 object Guion {
     /** Claves admitidas (narrativo y médico). */
-    val KEYS = listOf("TITULO", "GENERO", "REPARTO", "TEMA", "ESCENA", "ACCION", "OBJETO", "TEXTO", "NARRA", "EXTRA")
+    val KEYS = listOf("TITULO", "GENERO", "REPARTO", "TEMA", "PLAN", "ESCENA", "ACCION", "OBJETO", "TEXTO", "NARRA", "VOZ", "EXTRA")
 
     data class Line(val number: Int, val key: String, val value: String) {
         /** Primer elemento sin `=` (p. ej. el actor en ACCION) o null. */

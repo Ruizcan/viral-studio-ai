@@ -1,5 +1,28 @@
 # Progreso
 
+## Narrativa: director, calidad del guion, voz por fragmento y dirección visual (2026-12-10)
+
+- [x] `NarrativeDirector`: 9 formatos y 7 tipos de gancho elegidos por idea, categoría y duración;
+      variedad dentro del lote; hipotéticos con pregunta sólo como gancho y momentos de tiempo
+      sólo cuando encajan; ficción marcada.
+- [x] Prompts compactos con un ejemplo de OTRO tema por formato (medido: el modelo de 1,5 B
+      obedece mejor a un ejemplo que a reglas abstractas); marcas de tiempo, énfasis y voz los
+      decide el código.
+- [x] `ScriptQuality`: control de calidad antes de la voz y reparación sólo de las líneas marcadas;
+      borrador sin ejemplo si el primero copia o falla en la mitad de las líneas.
+- [x] `VoiceDirector`: 12 intenciones con intensidad, ritmo, pausas y énfasis por fragmento;
+      mapeo a los controles REALES de Gemini, Chatterbox y Android; pausas como silencio real.
+- [x] `VisualDirector`: plano, movimiento, transición, efecto y cambio de expresión sincronizado
+      con la palabra con énfasis; variedad de acciones; médico con el recurso que nombra la frase.
+- [x] Guion compacto con `PLAN:`, `rol=` y `VOZ:`; proyecto con `story`, `role` y `voice`.
+- [x] «Probar solo el guion»: escena por escena, editar, regenerar escena, escuchar narración,
+      comparar interpretaciones, avisos de calidad y aprobar antes de renderizar.
+- [x] Pruebas reales con Qwen en PC (14 guiones) y medición de Chatterbox por intención
+      (`docs/pruebas/narrativa-qwen-2026-12-10.md`, `docs/NARRATIVA.md`).
+- [ ] Escuchar en el teléfono Gemini y Chatterbox con intenciones (Chatterbox: en PC el efecto no
+      supera la variación entre semillas; no se declara que funcione).
+- [ ] Medir en el teléfono el tiempo extra de las llamadas de calidad (2–4 llamadas por guion).
+
 ## Fase 1 — APK instalable que genera y exporta una animación 3D real ✅ (código completo)
 
 - [x] Inspección del repositorio y del entorno (sin SDK de Android, sin KVM; red limitada).

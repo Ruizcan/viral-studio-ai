@@ -51,7 +51,26 @@ data class Capabilities(
     val wordTimings: Boolean,
     /** Sintetiza texto (false = sólo importa audio ya grabado). */
     val synthesizes: Boolean = true,
-)
+    /** Acepta énfasis en palabras concretas (Gemini: palabras clave en MAYÚSCULAS). */
+    val emphasis: Boolean = false,
+) {
+    /** Controles de interpretación que este motor aplica de verdad (para informes y la prueba del guion). */
+    fun realControls(): List<String> = buildList {
+        if (styleInstructions) add("estilo e intención en lenguaje natural")
+        if (expressiveness) add("intensidad emocional")
+        if (rate) add("velocidad")
+        if (pitch) add("tono")
+        if (emphasis) add("énfasis por palabra")
+        if (synthesizes) add("pausas antes/después (silencio real en la mezcla)")
+    }
+    fun missingControls(): List<String> = buildList {
+        if (!styleInstructions) add("instrucciones de estilo")
+        if (!expressiveness) add("intensidad emocional")
+        if (!rate) add("velocidad")
+        if (!pitch) add("tono")
+        if (!emphasis) add("énfasis por palabra")
+    }
+}
 
 data class Availability(val ready: Boolean, val status: String, val action: String? = null)
 

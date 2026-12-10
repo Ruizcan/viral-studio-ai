@@ -1,7 +1,22 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-09 (corrección de Chatterbox en Android: tokenizador, prueba por etapas).
+Última actualización: 2026-12-10 (sistema narrativo: director, calidad del guion, voz por fragmento, dirección visual).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
+
+## Sistema narrativo (2026-12-10)
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| `StoryDirectionTest` (misma idea en 6 categorías → ≥ 4 formatos y ≥ 5 arcos de voz distintos; hipotéticos con 1 pregunta y momentos en orden; variedad en lote; QC de preguntas, repeticiones, cliché, revelación prematura, humor explicado, cifras; marcas de tiempo corregidas sin modelo; la reparación sólo toca lo marcado; énfasis tomado del texto; cambio visual sincronizado; `PLAN`/`rol`/`VOZ` compilan y validan) | local | ✅ 9/9 |
+| `StagedScriptTest` adaptado (las respuestas REALES anteriores de Qwen siguen compilando) | local | ✅ |
+| Regresión completa app + `narrative-jvm` | local | ✅ 139/139 |
+| `lintDebug` · `assembleRelease` · `assembleDiagnostic` · `verify-apk.sh` | local | ✅ release 69 511 483 bytes · diagnóstico 117 429 367 bytes |
+| Qwen2.5-1.5B real: «Un hombre que no puede dejar de estornudar» en humor, terror, curiosidad, educativo e historia | PC | ✅ 5 formatos distintos (situación cómica, misterio, explicación científica ×2, giro inesperado) con arcos de voz distintos · ❌ inventa fisiología en divulgación (se avisa siempre) · ⚠️ humor flojo |
+| Qwen real: 5 ideas hipotéticas | PC | ronda 2: ❌ copiaba el ejemplo «nunca dormir» en 3 ideas (detectado por el QC) → ejemplos nuevos + borrador sin ejemplo → ronda 3–4: ✅ temas propios, 1 pregunta, momentos en orden; 2 líneas copiadas en 1 de 5 (señaladas) |
+| Coste de la IA por guion | PC | 2–4 llamadas · ≈ 360–420 tokens de entrada y 120–230 de salida por llamada · 7–25 s por llamada en PC |
+| Chatterbox: misma frase con 8 intenciones (exaggeration/cfg reales) | PC | duración 6,2–7,0 s, tono medio 218–242 Hz; con ajustes neutros y otra semilla 5,8–6,2 s y 214–242 Hz → **diferencias del orden de la semilla: no demostrado** |
+| Gemini con intenciones | — | ⏳ no probado (sin clave en el entorno); falta escucharlo en el teléfono |
+| Interpretación emocional percibida | teléfono | ⏳ pendiente de escucha del usuario |
 
 ## Chatterbox en el teléfono — fallo físico y corrección
 

@@ -21,6 +21,39 @@ data class NarrativeProject(
     val subtitles: SubtitleSpec = SubtitleSpec(),
     val voice: VoiceSpec = VoiceSpec(),
     val meta: ProjectMeta = ProjectMeta(),
+    /** Plan narrativo con que se escribió (formato, gancho…); null en proyectos antiguos. */
+    val story: StorySpec? = null,
+)
+
+/** Decisiones del director narrativo, guardadas para la prueba del guion y el diagnóstico. */
+@Serializable
+data class StorySpec(
+    /** Id de [com.viralstudio.ai.narrative.story.StoryFormat]. */
+    val format: String,
+    /** Id de [com.viralstudio.ai.narrative.story.HookType]. */
+    val hook: String,
+    /** Ficción (hipótesis, humor, terror, historia) frente a divulgación. */
+    val fiction: Boolean = true,
+    val reason: String = "",
+)
+
+/**
+ * Interpretación de un fragmento narrado. Sólo se aplica al audio lo que el motor elegido
+ * admite (ver voice/NarrationDirector.kt); el resto se informa como no disponible.
+ */
+@Serializable
+data class VoiceCueSpec(
+    /** Id de [com.viralstudio.ai.narrative.story.VoiceIntent]. */
+    val intent: String,
+    /** 0–1. */
+    val intensity: Float = 0.5f,
+    /** lento | normal | rapido */
+    val pace: String = "normal",
+    /** Silencio antes y después del fragmento (s). */
+    val pauseBefore: Float = 0f,
+    val pauseAfter: Float = 0.15f,
+    /** Palabras que llevan el énfasis (tal como aparecen en la narración). */
+    val emphasis: List<String> = emptyList(),
 )
 
 @Serializable
@@ -42,6 +75,10 @@ data class NScene(
     val caption: CaptionSpec? = null,
     /** Transición de entrada: corte | fundido | negro | barrido | zoom | destello */
     val transition: String = "corte",
+    /** Papel narrativo (gancho, giro, remate…; ver story/NarrativeDirector.kt). */
+    val role: String? = null,
+    /** Interpretación de la voz para esta escena (null = la deduce el director de voz). */
+    val voice: VoiceCueSpec? = null,
 )
 
 @Serializable
@@ -157,6 +194,7 @@ object NarrativeCatalog {
     val CAPTION_STYLES = listOf("titulo", "etiqueta", "contador", "gancho")
     val SUBTITLE_STYLES = listOf("narrativo", "medico", "ninguno")
     val FACING = listOf("derecha", "izquierda")
+    val PACES = listOf("lento", "normal", "rapido")
 
     val json = Json { ignoreUnknownKeys = false; encodeDefaults = false; prettyPrint = true; explicitNulls = false }
 
@@ -174,6 +212,10 @@ object NarrativeCatalog {
         if (p.subtitles.y !in 0.1f..0.9f) e += "subtitles.y: debe estar entre 0.1 y 0.9"
         if (p.voice.rate !in 0.5f..2f) e += "voice.rate: entre 0.5 y 2"
         if (p.voice.pitch !in 0.5f..2f) e += "voice.pitch: entre 0.5 y 2"
+        p.story?.let { st ->
+            if (com.viralstudio.ai.narrative.story.StoryFormat.of(st.format) == null) e += "story.format: '${st.format}' no existe"
+            if (com.viralstudio.ai.narrative.story.HookType.of(st.hook) == null) e += "story.hook: '${st.hook}' no existe"
+        }
         p.cast.forEach { (k, v) -> e += CharacterPresets.validate(v, "cast.$k") }
         val ids = HashSet<String>()
         p.scenes.forEachIndexed { i, s ->
@@ -186,6 +228,13 @@ object NarrativeCatalog {
             if (s.transition !in TRANSITIONS) e += "$at.transition: '${s.transition}' no existe"
             if (s.duration != null && s.duration !in 0.8f..30f) e += "$at.duration: entre 0.8 y 30 s"
             if (s.narration.isBlank() && s.duration == null) e += "$at: sin narración necesita 'duration'"
+            s.role?.let { if (it !in com.viralstudio.ai.narrative.story.Roles.ALL) e += "$at.role: '$it' no existe" }
+            s.voice?.let { v ->
+                if (v.intent !in com.viralstudio.ai.narrative.story.VoiceIntent.IDS) e += "$at.voice.intent: '${v.intent}' no existe (${com.viralstudio.ai.narrative.story.VoiceIntent.IDS.joinToString()})"
+                if (v.intensity !in 0f..1f) e += "$at.voice.intensity: entre 0 y 1"
+                if (v.pace !in PACES) e += "$at.voice.pace: '${v.pace}' no existe (${PACES.joinToString()})"
+                if (v.pauseBefore !in 0f..3f || v.pauseAfter !in 0f..3f) e += "$at.voice: pausas entre 0 y 3 s"
+            }
             if (s.camera.shot !in SHOTS) e += "$at.camera.shot: '${s.camera.shot}' no existe"
             if (s.camera.move !in MOVES) e += "$at.camera.move: '${s.camera.move}' no existe"
             s.camera.focus?.let { f ->

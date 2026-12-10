@@ -111,7 +111,10 @@ class FactoryScripts(
         item.attempts++
         try {
             val outcome = if (r.kind == "narrativo") {
-                ScriptGenerator.narrative(model, item.idea, r.genre, r.seconds, id, r.voice, seed, avoid, angle)
+                val others = batch.items.filter { it.index != item.index }
+                ScriptGenerator.narrative(model, item.idea, r.genre, r.seconds, id, r.voice, seed, avoid, null,
+                    recent = others.mapNotNull { com.viralstudio.ai.narrative.story.StoryFormat.of(it.format) },
+                    recentHooks = others.mapNotNull { com.viralstudio.ai.narrative.story.HookType.of(it.hook) })
             } else {
                 ScriptGenerator.medical(model, item.idea, knowledge(), ProjectAssets(context).library, r.seconds, id, seed, avoid, angle)
             }
@@ -127,6 +130,7 @@ class FactoryScripts(
             when (outcome) {
                 is ScriptGenerator.Narrative -> outcome.project?.let { p ->
                     file.writeText(NarrativeCatalog.encode(p)); item.title = p.title
+                    item.format = p.story?.format ?: ""; item.hook = p.story?.hook ?: ""
                     progress(5, item.index, "${p.scenes.size} escenas, ${p.cast.size} personajes")
                 }
                 is ScriptGenerator.Medical -> outcome.project?.let { p ->

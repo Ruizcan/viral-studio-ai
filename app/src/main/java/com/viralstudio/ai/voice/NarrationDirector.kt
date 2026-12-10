@@ -59,7 +59,71 @@ object NarrationDirector {
          * frases breves (los bloques largos de «Director's Notes» hacen que la voz derive).
          */
         val shortStyle: String,
+        /** Intención del fragmento (ver VoiceIntent) o null si se dedujo sólo del estilo. */
+        val intent: String? = null,
+        /** Silencio REAL antes de la frase (s): se inserta en la mezcla, no se pide al motor. */
+        val pauseBefore: Float = 0f,
+        /** Palabras con énfasis: sólo Gemini las recibe (en MAYÚSCULAS dentro del texto). */
+        val emphasis: List<String> = emptyList(),
     )
+
+    /**
+     * Ajustes REALES por intención. Chatterbox: `exaggeration` escala el vector de emoción y
+     * `cfg` es la guía del modelo de lenguaje (más baja = ritmo más pausado, según su
+     * documentación). Android: rate/pitch suaves. Gemini: [VoiceIntent.english] como estilo.
+     */
+    private data class IntentMap(val exag: Float, val cfg: Float, val rate: Float, val pitch: Float)
+
+    private fun intentMap(i: com.viralstudio.ai.narrative.story.VoiceIntent) = when (i) {
+        com.viralstudio.ai.narrative.story.VoiceIntent.CALMA -> IntentMap(0.35f, 0.5f, 0.95f, 0.99f)
+        com.viralstudio.ai.narrative.story.VoiceIntent.SERIEDAD -> IntentMap(0.4f, 0.5f, 0.97f, 0.98f)
+        com.viralstudio.ai.narrative.story.VoiceIntent.TRISTEZA -> IntentMap(0.4f, 0.45f, 0.92f, 0.97f)
+        com.viralstudio.ai.narrative.story.VoiceIntent.CURIOSIDAD -> IntentMap(0.55f, 0.45f, 1.02f, 1.02f)
+        com.viralstudio.ai.narrative.story.VoiceIntent.SORPRESA -> IntentMap(0.8f, 0.35f, 1.04f, 1.04f)
+        com.viralstudio.ai.narrative.story.VoiceIntent.ENTUSIASMO -> IntentMap(0.85f, 0.35f, 1.07f, 1.04f)
+        com.viralstudio.ai.narrative.story.VoiceIntent.URGENCIA -> IntentMap(0.75f, 0.6f, 1.1f, 1.02f)
+        com.viralstudio.ai.narrative.story.VoiceIntent.SUSPENSO -> IntentMap(0.6f, 0.3f, 0.92f, 0.97f)
+        com.viralstudio.ai.narrative.story.VoiceIntent.MIEDO -> IntentMap(0.7f, 0.3f, 0.95f, 0.98f)
+        com.viralstudio.ai.narrative.story.VoiceIntent.HUMOR -> IntentMap(0.7f, 0.4f, 1.05f, 1.03f)
+        com.viralstudio.ai.narrative.story.VoiceIntent.IRONIA -> IntentMap(0.6f, 0.4f, 0.98f, 1.0f)
+        com.viralstudio.ai.narrative.story.VoiceIntent.REVELACION -> IntentMap(0.75f, 0.3f, 0.96f, 1.0f)
+    }
+
+    /**
+     * Dirección a partir de las intenciones por fragmento del guion ([cues], una por escena; si
+     * una falta se usa [direct]). La identidad vocal no cambia: sólo varían los controles que
+     * cada motor admite, dentro de rangos moderados.
+     */
+    fun fromCues(narrations: List<String>, cues: List<com.viralstudio.ai.narrative.VoiceCueSpec?>, style: Style,
+                 expressiveness: Float = 0.5f, userRate: Float = 1f): List<SceneDirection> {
+        val fallback = direct(narrations, style, expressiveness, userRate)
+        val e = expressiveness.coerceIn(0f, 1f)
+        return narrations.indices.map { i ->
+            val c = cues.getOrNull(i) ?: return@map fallback[i]
+            val intent = com.viralstudio.ai.narrative.story.VoiceIntent.of(c.intent) ?: return@map fallback[i]
+            val m = intentMap(intent)
+            val k = c.intensity.coerceIn(0f, 1f)
+            val paceRate = when (c.pace) { "lento" -> 0.93f; "rapido" -> 1.07f; else -> 1f }
+            val paceCfg = when (c.pace) { "lento" -> -0.08f; "rapido" -> 0.08f; else -> 0f }
+            val degree = when { k < 0.35f -> "subtly"; k > 0.75f -> "intensely"; else -> null }
+            val paceWords = when (c.pace) { "lento" -> "slow pace"; "rapido" -> "brisk pace"; else -> null }
+            val short = listOfNotNull(styleWords(style), listOfNotNull(degree, intent.english).joinToString(" "), paceWords,
+                if (userRate < 0.95f) "speaking slowly" else if (userRate > 1.1f) "speaking rapidly" else null).joinToString(", ")
+            fallback[i].copy(
+                instructions = style.brief + " Intención de esta frase: ${intent.label.lowercase()} (intensidad ${(k * 100).toInt()} %). " +
+                    "Español latinoamericano neutro, natural y humano; nada robótico." + (if (c.pace != "normal") " Ritmo ${c.pace}." else ""),
+                rate = (m.rate * paceRate * userRate).coerceIn(0.5f, 2f),
+                pitch = m.pitch.coerceIn(0.8f, 1.2f),
+                exaggeration = (m.exag + (k - 0.5f) * 0.4f + (e - 0.5f) * 0.3f).coerceIn(0.25f, 1f),
+                cfgWeight = (m.cfg + paceCfg).coerceIn(0.2f, 0.7f),
+                pauseAfter = c.pauseAfter.coerceIn(0f, 3f),
+                pauseBefore = c.pauseBefore.coerceIn(0f, 3f),
+                shortStyle = short,
+                intent = intent.id,
+                emphasis = c.emphasis,
+            )
+        }
+    }
 
     private fun styleWords(s: Style) = when (s) {
         Style.CURIOSIDAD -> "energetic and curious, with natural surprise"
@@ -144,8 +208,10 @@ object NarrationDirector {
      * del texto: palabras clave (*así*) en MAYÚSCULAS para el énfasis y, en terror, una pausa
      * breve (`<short pause>`) tras los puntos suspensivos.
      */
-    fun geminiText(text: String, style: Style): String {
+    fun geminiText(text: String, style: Style, emphasis: List<String> = emptyList()): String {
         var t = Regex("\\*([^*]+)\\*").replace(text.trim()) { it.groupValues[1].uppercase() }
+        // Énfasis decidido por el director (palabras de 4+ letras; nunca siglas cortas que se deletrearían).
+        emphasis.filter { it.length >= 4 }.forEach { w -> t = Regex("(?<![\\p{L}])" + Regex.escape(w) + "(?![\\p{L}])").replaceFirst(t, w.uppercase()) }
         t = t.replace("*", "").replace(Regex("\\s+"), " ")
         if (style == Style.TERROR) t = t.replace(Regex("(\\.\\.\\.|…)(?!\\s*<)"), "$1 <short pause>")
         return t.trim()

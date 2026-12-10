@@ -106,6 +106,14 @@ object NarrativeCompiler {
             if (genreWord.isNotBlank()) w += "Género «$genreWord» no existe; se usó «curiosidad»."
         }
 
+        // Plan narrativo
+        val story = lines.firstOrNull { it.key == "PLAN" }?.params()?.let { pp ->
+            val f = pp["formato"]?.let { com.viralstudio.ai.narrative.story.StoryFormat.of(Guion.norm(it)) }
+            val h = pp["gancho"]?.let { com.viralstudio.ai.narrative.story.HookType.of(Guion.norm(it)) }
+            if (f == null || h == null) { w += "PLAN incompleto o con valores inexistentes; se ignoró."; null }
+            else com.viralstudio.ai.narrative.StorySpec(f.id, h.id, fiction = Guion.norm(pp["ficcion"] ?: "si") in setOf("si", "true", "1"), reason = pp["motivo"] ?: "")
+        }
+
         // Reparto
         val cast = LinkedHashMap<String, CharacterSpec>()
         lines.filter { it.key == "REPARTO" }.flatMap { l -> l.value.split(';', ',') }.map { it.trim() }.filter { it.isNotEmpty() }.forEach { item ->
@@ -127,7 +135,7 @@ object NarrativeCompiler {
                     if (drafts.size >= MAX_SCENES) { if (drafts.size == MAX_SCENES) w += "Máximo $MAX_SCENES escenas; se recortó el resto."; drafts += Draft(l, dropped = true); continue }
                     drafts += Draft(l)
                 }
-                "ACCION", "OBJETO", "TEXTO", "NARRA" -> {
+                "ACCION", "OBJETO", "TEXTO", "NARRA", "VOZ" -> {
                     val d = drafts.lastOrNull() ?: Draft(Guion.Line(l.number, "ESCENA", "")).also { drafts += it; w += "Instrucciones antes de la primera ESCENA: se creó una escena por defecto." }
                     if (!d.dropped) d.items += l
                 }
@@ -140,7 +148,7 @@ object NarrativeCompiler {
         // Personajes declarados pero sin usar: se mantienen (no molestan); usados sin declarar ya se avisaron.
         val varied = varyRepeats(scenes, w)
         val project = NarrativeProject(
-            id = opt.id, title = title, genre = genre, seed = opt.seed, cast = cast, scenes = varied, voice = opt.voice,
+            id = opt.id, title = title, genre = genre, seed = opt.seed, cast = cast, scenes = varied, voice = opt.voice, story = story,
             meta = ProjectMeta(generator = opt.generator, notes = listOfNotNull(opt.idea.takeIf { it.isNotBlank() }?.let { "Idea: $it" }), warnings = w.distinct()),
         )
         val total = varied.sumOf { (it.duration ?: Narration.estimate(it.narration, opt.voice.rate).duration).toDouble() }
@@ -208,10 +216,22 @@ object NarrativeCompiler {
             focusWord != null && focusWord.startsWith("prop") -> focusWord.filter(Char::isDigit).toIntOrNull()?.takeIf { it in props.indices }?.let { "prop:$it" }
             else -> actors.firstOrNull { it.speaking }?.id ?: actors.firstOrNull()?.id
         }
+        val role = p["rol"]?.let { r -> Guion.norm(r).takeIf { it in com.viralstudio.ai.narrative.story.Roles.ALL } ?: null.also { w += "Escena ${index + 1}: papel «$r» no existe; se omitió." } }
+        val voice = d.items.lastOrNull { it.key == "VOZ" }?.let { v -> voiceCue(index, v.params(), w) }
         return NScene(
-            id = sid, narration = narration, duration = dur ?: if (narration.isBlank()) 2.5f else null, set = set, time = time, mood = mood,
+            id = sid, narration = narration, role = role, voice = voice, duration = dur ?: if (narration.isBlank()) 2.5f else null, set = set, time = time, mood = mood,
             actors = actors, props = props, camera = CameraSpec(shot = shot, focus = focus, move = move), fx = fx, caption = caption, transition = trans,
         )
+    }
+
+    /** `VOZ: intencion=…; intensidad=…; ritmo=…; antes=…; despues=…; enfasis=a,b` */
+    private fun voiceCue(index: Int, p: Map<String, String>, w: MutableList<String>): com.viralstudio.ai.narrative.VoiceCueSpec? {
+        val intent = p["intencion"]?.let { com.viralstudio.ai.narrative.story.VoiceIntent.of(Guion.norm(it)) }
+            ?: run { w += "Escena ${index + 1}: VOZ sin intención válida (${com.viralstudio.ai.narrative.story.VoiceIntent.IDS.joinToString()}); se deducirá."; return null }
+        fun f(k: String, d: Float, r: ClosedFloatingPointRange<Float>) = p[k]?.replace(',', '.')?.toFloatOrNull()?.coerceIn(r) ?: d
+        val pace = p["ritmo"]?.let { Guion.norm(it) }?.takeIf { it in NarrativeCatalog.PACES } ?: "normal"
+        val emph = (p["enfasis"] ?: "").split(',').map { it.trim() }.filter { it.isNotEmpty() }.take(3)
+        return com.viralstudio.ai.narrative.VoiceCueSpec(intent.id, f("intensidad", 0.5f, 0f..1f), pace, f("antes", 0f, 0f..3f), f("despues", 0.15f, 0f..3f), emph)
     }
 
     /** Acciones que sólo se entienden con un objeto en la mano. */

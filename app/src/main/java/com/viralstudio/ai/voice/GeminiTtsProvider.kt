@@ -54,7 +54,7 @@ class GeminiTtsProvider(private val context: Context) : VoiceProvider {
     override val title = "Gemini TTS (en línea)"
     override val capabilities = Capabilities(
         offline = false, sendsTextOnline = true, styleInstructions = true, rate = true, pitch = false,
-        expressiveness = true, wordTimings = false,
+        expressiveness = true, wordTimings = false, emphasis = true,
     )
     override val requirements = listOf(
         "Conexión a Internet mientras se narra.",
@@ -95,7 +95,7 @@ class GeminiTtsProvider(private val context: Context) : VoiceProvider {
             override val model = model
             override val loadSeconds = 0.0
             override suspend fun speak(request: SpeechRequest, workDir: File): SpokenScene {
-                val text = NarrationDirector.geminiText(request.text, request.direction.style)
+                val text = NarrationDirector.geminiText(request.text, request.direction.style, request.direction.emphasis)
                 val body = GeminiApi.requestBody(model, text, request.direction.shortStyle, request.voice ?: settings.voice)
                 val resp = call("POST", "/v1beta/interactions", body, 120_000)
                 settings.requests = settings.requests + 1

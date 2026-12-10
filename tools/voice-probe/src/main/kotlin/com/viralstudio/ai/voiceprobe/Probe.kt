@@ -14,6 +14,16 @@ fun main(args: Array<String>) {
     println("carga %.1f s".format(e.loadSeconds))
     // SEEDS=1,2,3 repite la frase con varias semillas (out-<semilla>.wav) para medir la variabilidad.
     val seeds = System.getenv("SEEDS")?.split(',')?.map { it.trim().toLong() } ?: listOf(1L)
+    // PARAMS=etiqueta:exag:cfg,… sintetiza la misma frase con varios ajustes de interpretación (out-<etiqueta>.wav).
+    val params = System.getenv("PARAMS")?.split(',')?.map { it.split(':') }?.map { Triple(it[0], it[1].toFloat(), it[2].toFloat()) }
+    if (params != null) {
+        for ((label, ex, cfg) in params) {
+            val r = e.synthesize(text, voice, ChatterboxEngine.Params(exaggeration = ex, cfgWeight = cfg, flowSteps = steps, seed = seeds.first())) { }
+            println("$label exag=$ex cfg=$cfg · voz ${r.speechTokens} tokens · audio %.2f s".format(r.samples.size.toDouble() / r.sampleRate))
+            writeWav(File(out.path.removeSuffix(".wav") + "-$label.wav"), r.samples, r.sampleRate)
+        }
+        e.close(); return
+    }
     for (seed in seeds) {
     val r = e.synthesize(text, voice, ChatterboxEngine.Params(flowSteps = steps, seed = seed)) { }
     val secs = r.samples.size.toDouble() / r.sampleRate

@@ -56,6 +56,9 @@ data class BatchItem(
     var projectPath: String? = null,
     var script: String = "",
     var warnings: List<String> = emptyList(),
+    /** Formato narrativo y tipo de gancho elegidos (para variar la estructura dentro del lote). */
+    var format: String = "",
+    var hook: String = "",
     var error: String? = null,
     /** Etapa en la que falló (para el diagnóstico y la recuperación). */
     var failedStage: String? = null,

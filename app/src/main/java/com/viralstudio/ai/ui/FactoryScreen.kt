@@ -398,6 +398,7 @@ private fun ModelCard(m: RecommendedModel, recommended: Boolean, open: () -> Uni
 @Composable
 private fun ScriptPreviewScreen(p: FactoryViewModel.ScriptPreview, vm: FactoryViewModel, modifier: Modifier) {
     var showAudit by rememberSaveable { mutableStateOf(false) }
+    val busy by vm.scriptBusy.collectAsState()
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Prueba del guion", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -406,23 +407,117 @@ private fun ScriptPreviewScreen(p: FactoryViewModel.ScriptPreview, vm: FactoryVi
         Text((if (p.ok) "✅ Guion válido: " else "❌ Sin guion válido: ") + p.title, fontWeight = FontWeight.Bold,
             color = if (p.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
         if (p.summary.isNotBlank()) Text(p.summary, style = MaterialTheme.typography.bodySmall)
-        Button(onClick = { vm.copyText("Auditoría del guion", p.audit) }, modifier = Modifier.fillMaxWidth()) { Text("Copiar auditoría completa") }
-        if (p.ok && p.projectPath != null) {
-            val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::importNarration) }
-            OutlinedButton(onClick = vm::renderPreview, modifier = Modifier.fillMaxWidth()) {
-                Text(if (p.importedSeconds != null) "Renderizar con la narración importada (%.1f s)".format(p.importedSeconds) else "Renderizar este guion como video")
+        busy?.let { Text(it, style = MaterialTheme.typography.bodySmall); LinearProgressIndicator(Modifier.fillMaxWidth()) }
+        if (p.plan.isNotEmpty()) Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(10.dp)) {
+                Text("Plan narrativo", fontWeight = FontWeight.Bold)
+                p.plan.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
             }
+        }
+        if (p.voiceInfo.isNotBlank()) Text("Voz — ${p.voiceInfo}", style = MaterialTheme.typography.bodySmall)
+        p.qcGlobal.forEach { Text("⚠ $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        if (p.ok && p.projectPath != null) {
+            Button(onClick = vm::renderPreview, enabled = busy == null, modifier = Modifier.fillMaxWidth()) {
+                Text(if (p.importedSeconds != null) "Aprobar y renderizar con la narración importada (%.1f s)".format(p.importedSeconds) else "Aprobar y renderizar")
+            }
+            if (p.details.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = vm::listenNarration, enabled = busy == null, modifier = Modifier.weight(1f)) { Text("Escuchar narración") }
+                OutlinedButton(onClick = vm::stopPlayback, modifier = Modifier.weight(0.6f)) { Text("Detener") }
+            }
+            val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(vm::importNarration) }
             OutlinedButton(onClick = { importer.launch(arrayOf("audio/*")) }, modifier = Modifier.fillMaxWidth()) { Text("Importar mi narración para este guion (WAV, MP3, M4A)") }
         }
+        p.compare?.let { c ->
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Comparar interpretaciones — escena ${c.scene + 1}", fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { vm.playFile(c.a) }, modifier = Modifier.weight(1f)) { Text(c.aLabel) }
+                        OutlinedButton(onClick = { vm.playFile(c.b) }, modifier = Modifier.weight(1f)) { Text(c.bLabel) }
+                    }
+                    Text("Escucha las dos: el selector de intención no garantiza por sí solo que el motor suene distinto.", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
         p.errors.forEach { Text("Error: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-        if (p.scenes.isNotEmpty()) Text("Escenas compiladas (${p.scenes.size})", fontWeight = FontWeight.Bold)
-        p.scenes.forEach { sc -> Card(Modifier.fillMaxWidth()) { Text(sc, Modifier.padding(10.dp), style = MaterialTheme.typography.bodySmall) } }
+        if (p.details.isNotEmpty()) {
+            Text("Guion escena por escena (${p.details.size})", fontWeight = FontWeight.Bold)
+            p.details.forEach { d -> SceneCard(d, vm, busy == null) }
+        } else {
+            if (p.scenes.isNotEmpty()) Text("Escenas compiladas (${p.scenes.size})", fontWeight = FontWeight.Bold)
+            p.scenes.forEach { sc -> Card(Modifier.fillMaxWidth()) { Text(sc, Modifier.padding(10.dp), style = MaterialTheme.typography.bodySmall) } }
+        }
         if (p.warnings.isNotEmpty()) {
             Text("Avisos y alternativas (${p.warnings.size})", fontWeight = FontWeight.Bold)
             p.warnings.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
         }
+        p.voiceReport?.let { r -> TextButton(onClick = { vm.copyText("Informe de voz", r) }) { Text("Copiar informe de la voz escuchada") } }
+        Button(onClick = { vm.copyText("Auditoría del guion", p.audit) }, modifier = Modifier.fillMaxWidth()) { Text("Copiar auditoría completa") }
         TextButton(onClick = { showAudit = !showAudit }) { Text(if (showAudit) "Ocultar auditoría" else "Ver auditoría (prompts y respuestas del modelo)") }
         if (showAudit) Text(p.audit, style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+/** Una escena del guion: texto, papel, intención de voz editable, plan visual y avisos. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SceneCard(d: FactoryViewModel.SceneView, vm: FactoryViewModel, enabled: Boolean) {
+    var editing by remember(d) { mutableStateOf(false) }
+    var text by remember(d) { mutableStateOf(d.narration) }
+    var intent by remember(d) { mutableStateOf(d.cue?.intent ?: "curiosidad") }
+    var intensity by remember(d) { mutableStateOf(d.cue?.intensity ?: 0.5f) }
+    var pace by remember(d) { mutableStateOf(d.cue?.pace ?: "normal") }
+    var before by remember(d) { mutableStateOf(d.cue?.pauseBefore ?: 0f) }
+    var after by remember(d) { mutableStateOf(d.cue?.pauseAfter ?: 0.15f) }
+    var alt by remember(d) { mutableStateOf(if (d.cue?.intent == "calma") "sorpresa" else "calma") }
+    Card(Modifier.fillMaxWidth(), colors = if (d.issues.isNotEmpty()) CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer) else CardDefaults.cardColors()) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Escena ${d.index + 1} · ${d.role ?: "—"}", fontWeight = FontWeight.Bold)
+            if (!editing) {
+                Text("🎙 ${d.narration}")
+                d.cue?.let { c ->
+                    Text("Voz: ${c.intent} · intensidad ${(c.intensity * 100).toInt()} % · ritmo ${c.pace} · pausa antes ${c.pauseBefore} s / después ${c.pauseAfter} s" +
+                        (if (c.emphasis.isNotEmpty()) " · énfasis: ${c.emphasis.joinToString()}" else ""), style = MaterialTheme.typography.bodySmall)
+                }
+                if (d.visual.isNotBlank()) Text("Imagen: ${d.visual}", style = MaterialTheme.typography.bodySmall)
+                d.issues.forEach { Text("⚠ $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TextButton(onClick = { editing = true }, enabled = enabled) { Text("Editar") }
+                    TextButton(onClick = { vm.regenerateScene(d.index) }, enabled = enabled) { Text("Regenerar esta escena") }
+                    TextButton(onClick = { vm.compareScene(d.index, alt) }, enabled = enabled) { Text("Comparar con «$alt»") }
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    com.viralstudio.ai.narrative.story.VoiceIntent.values().filter { it.id != d.cue?.intent }.forEach { v ->
+                        FilterChip(selected = alt == v.id, onClick = { alt = v.id }, label = { Text(v.label, style = MaterialTheme.typography.bodySmall) })
+                    }
+                }
+            } else {
+                OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text("Narración") })
+                Text("Intención", style = MaterialTheme.typography.bodySmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    com.viralstudio.ai.narrative.story.VoiceIntent.values().forEach { v ->
+                        FilterChip(selected = intent == v.id, onClick = { intent = v.id }, label = { Text(v.label, style = MaterialTheme.typography.bodySmall) })
+                    }
+                }
+                Text("Intensidad ${(intensity * 100).toInt()} %", style = MaterialTheme.typography.bodySmall)
+                Slider(intensity, { intensity = it }, valueRange = 0f..1f)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    NarrativeCatalog.PACES.forEach { v -> FilterChip(selected = pace == v, onClick = { pace = v }, label = { Text(v) }) }
+                }
+                Text("Pausa antes %.1f s".format(before), style = MaterialTheme.typography.bodySmall)
+                Slider(before, { before = it }, valueRange = 0f..1.5f)
+                Text("Pausa después %.1f s".format(after), style = MaterialTheme.typography.bodySmall)
+                Slider(after, { after = it }, valueRange = 0f..1.5f)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        editing = false
+                        vm.editScene(d.index, text, com.viralstudio.ai.narrative.VoiceCueSpec(intent, (intensity * 100).toInt() / 100f, pace,
+                            (before * 10).toInt() / 10f, (after * 10).toInt() / 10f, d.cue?.emphasis.orEmpty()))
+                    }) { Text("Guardar") }
+                    TextButton(onClick = { editing = false }) { Text("Cancelar") }
+                }
+            }
+        }
     }
 }

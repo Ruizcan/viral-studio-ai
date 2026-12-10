@@ -48,9 +48,10 @@ class Narrator(private val context: Context) {
      * [projectId] identifica la narración importada si el motor es «importado».
      */
     suspend fun narrate(narrations: List<String>, kind: String, genre: String?, spec: VoiceSpec, projectId: String,
-                        workDir: File, phase: (String) -> Unit): Result {
+                        workDir: File, phase: (String) -> Unit, cues: List<com.viralstudio.ai.narrative.VoiceCueSpec?>? = null): Result {
         val style = NarrationDirector.Style.of(spec.style) ?: NarrationDirector.styleFor(kind, genre)
-        val directions = NarrationDirector.direct(narrations, style, spec.expressiveness, spec.rate)
+        val directions = if (cues != null && cues.any { it != null }) NarrationDirector.fromCues(narrations, cues, style, spec.expressiveness, spec.rate)
+            else NarrationDirector.direct(narrations, style, spec.expressiveness, spec.rate)
         val notes = ArrayList<String>()
         if (spec.engine == "importado") return imported(narrations, directions, projectId, notes)
 
@@ -60,6 +61,11 @@ class Narrator(private val context: Context) {
             if (spec.engine == "gemini" && !GeminiSettings(context).consent) VoiceException.Kind.CONSENT else VoiceException.Kind.ERROR)
         val chosen = spec.name ?: prefs.defaultFor(style.id)?.takeIf { it.engine == spec.engine }?.voice
             ?: if (spec.engine == "gemini") registry.gemini.settings.voice else null
+        if (directions.any { it.intent != null }) {
+            notes += "Intenciones por fragmento: " + directions.mapIndexed { i, d -> "${i + 1}=${d.intent ?: "estilo"}" }.joinToString(" ")
+            notes += "Controles que ${provider.title} aplica de verdad: ${provider.capabilities.realControls().joinToString()}." +
+                provider.capabilities.missingControls().takeIf { it.isNotEmpty() }?.let { " No admite: ${it.joinToString()} (no se simulan)." }.orEmpty()
+        }
         val mem = MemoryPeak(context)
         var load = 0.0; var synth = 0.0; var cached = 0; var made = 0
         var model = provider.title
@@ -69,7 +75,7 @@ class Narrator(private val context: Context) {
             val keys = narrations.mapIndexed { i, t ->
                 val d = directions[i]
                 cache.key(spec.engine, when (spec.engine) { "gemini" -> registry.gemini.settings.model; "chatterbox" -> registry.chatterbox.cacheModel(); else -> "" }, chosen, spec.locale, t.trim(),
-                    d.shortStyle, d.rate, d.pitch, d.exaggeration, d.cfgWeight)
+                    d.shortStyle + d.emphasis.joinToString(",", "|"), d.rate, d.pitch, d.exaggeration, d.cfgWeight)
             }
             narrations.forEachIndexed { i, t -> if (t.isNotBlank()) cache.get(keys[i])?.let { out[i] = it; cached++ } }
             val missing = narrations.indices.filter { narrations[it].isNotBlank() && out[it] == null }
@@ -117,7 +123,7 @@ class Narrator(private val context: Context) {
             if (sp == null) null else {
                 val r = VoicePost.process(sp)
                 removed += r.removedSilence
-                SpokenScene(r.scene.pcm, r.scene.wordStarts, directions.getOrNull(i)?.pauseAfter ?: 0f)
+                SpokenScene(r.scene.pcm, r.scene.wordStarts, directions.getOrNull(i)?.pauseAfter ?: 0f, directions.getOrNull(i)?.pauseBefore ?: 0f)
             }
         }
         notes += "Audio: volumen igualado entre frases (%.0f dBFS), limitador de picos a -1 dBFS, fundidos de 10 ms.".format(VoicePost.DEFAULT_TARGET_DB) +

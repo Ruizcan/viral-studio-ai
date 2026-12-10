@@ -39,11 +39,20 @@ class ScriptAudit(val kind: String, val idea: String) {
     val fallbacks = ArrayList<String>()
     val validation = ArrayList<String>()
     var result: String = "sin terminar"
+    /** Decisiones del director narrativo. */
+    val plan = ArrayList<String>()
+    /** Control de calidad del guion (antes de la voz) y reparaciones. */
+    val quality = ArrayList<String>()
+    /** Decisiones visuales por escena. */
+    val visual = ArrayList<String>()
+    /** Dirección C+D recibida (para recompilar al editar una escena sin volver a llamar al modelo). */
+    var directions: Map<Int, Map<String, String>> = emptyMap()
 
     fun text(full: Boolean = true): String = buildString {
         appendLine("=== Auditoría del guion ($kind) ===")
         appendLine("Idea: $idea")
         appendLine("Resultado: $result")
+        if (plan.isNotEmpty()) { appendLine(); appendLine("Plan narrativo:"); plan.forEach { appendLine("- $it") } }
         calls.forEachIndexed { i, c ->
             appendLine()
             appendLine("--- Llamada ${i + 1}: ${c.stage} ---")
@@ -59,6 +68,8 @@ class ScriptAudit(val kind: String, val idea: String) {
             appendLine(if (c.response.isEmpty()) "(vacía)" else c.response)
         }
         fun list(title: String, l: List<String>) { if (l.isNotEmpty()) { appendLine(); appendLine("$title (${l.size}):"); l.forEach { appendLine("- $it") } } }
+        list("Control de calidad del guion", quality)
+        list("Dirección visual", visual)
         list("Analizador", parser)
         list("Escenas encontradas", found)
         list("Escenas rechazadas", rejected)

@@ -44,7 +44,7 @@ class ChatterboxProvider(private val context: Context) : VoiceProvider {
     )
     override val limitations = listOf(
         "Conversión propia (ONNX + int8) del modelo oficial LATAM: su velocidad y calidad en TU teléfono sólo se conocen tras la prueba de 15 s.",
-        "No admite instrucciones de estilo ni ritmo; sólo expresividad («exaggeration») y guía (CFG) por escena.",
+        "No admite instrucciones de estilo, ritmo ni énfasis; sólo expresividad («exaggeration») y guía (CFG) por escena. Medido en PC: su efecto es pequeño (del orden de cambiar la semilla); la interpretación se nota sobre todo en las pausas reales y en el propio texto.",
         "Sin tiempos por palabra: subtítulos repartidos dentro de la duración real de cada frase.",
         "Voces incluidas: las dos de referencia de la demo oficial. El audio NO lleva la marca de agua Perth del original.",
     )

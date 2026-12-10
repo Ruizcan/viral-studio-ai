@@ -73,9 +73,11 @@ object ScriptGenerator {
     }
 
     fun narrative(model: TextModel, idea: String, genre: String, seconds: Int, id: String, voice: VoiceSpec = VoiceSpec(), seed: Int = 1,
-                  avoid: List<String> = emptyList(), angle: String? = null): Narrative {
+                  avoid: List<String> = emptyList(), angle: String? = null,
+                  recent: List<com.viralstudio.ai.narrative.story.StoryFormat> = emptyList(),
+                  recentHooks: List<com.viralstudio.ai.narrative.story.HookType> = emptyList()): Narrative {
         val (r, audit) = StagedScript.narrative(model, idea, genre, seconds,
-            NarrativeCompiler.Options(id = id, idea = idea, targetSeconds = seconds, voice = voice, seed = seed, generator = model.label), avoid, angle, seed)
+            NarrativeCompiler.Options(id = id, idea = idea, targetSeconds = seconds, voice = voice, seed = seed, generator = model.label), avoid, angle, seed, recent, recentHooks)
         val script = audit.parser.lastOrNull { it.startsWith("Guion compacto") }?.substringAfter('\n').orEmpty()
         return if (r == null) Narrative(null, script, emptyList(), failure(audit), audit)
         else Narrative(r.project, script, r.warnings, r.errors, audit)
