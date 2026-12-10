@@ -7,10 +7,11 @@
 //   APP_TOKEN       una contraseña larga inventada por ti (la escribes también en la app)
 // Variable opcional (no secreta):
 //   TEXT_MODELS     modelos de texto permitidos, separados por comas
-//                   (por defecto: gemini-3.5-flash-lite,gemini-3.8-flash,gemini-2.5-flash-lite)
+//                   (por defecto: gemini-3.5-flash-lite,gemini-3.8-flash)
 //
 // Sólo reenvía lo imprescindible:
 //   POST /v1beta/interactions                      voz: modelos TTS permitidos, salida de audio, texto ≤ 4000 caracteres
+//                                                  (una frase o la narración completa con varias frases)
 //   GET  /v1beta/voices                            lista de voces
 //   POST /v1beta/models/<modelo>:generateContent   guiones: modelos de texto permitidos, texto ≤ 60000 caracteres,
 //                                                  sólo texto (sin archivos) y, como herramienta, sólo la búsqueda de Google
@@ -18,7 +19,7 @@
 // Cualquier otra ruta o modelo se rechaza. No guarda ni registra el texto.
 
 const TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"];
-const DEFAULT_TEXT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash-lite"];
+const DEFAULT_TEXT_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
 const UPSTREAM = "https://generativelanguage.googleapis.com";
 const MAX_TEXT = 4000;
 const MAX_PROMPT = 60000;

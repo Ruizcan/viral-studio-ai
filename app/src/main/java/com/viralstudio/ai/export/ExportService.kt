@@ -307,6 +307,8 @@ class ExportService : Service() {
                     coolDown(pm) { d -> stage = 0; detail = d; publish() }
                     checkStorage()
                     stage = 6; detail = "Narrando"; publish()
+                    com.viralstudio.ai.generator.UsageScope.video = it.projectPath?.let { p -> File(p).nameWithoutExtension } ?: "video ${it.index + 1}"
+                    com.viralstudio.ai.generator.UsageScope.stage = "Voz"
                     val prepared = Producer(this, File(cacheDir, "produce")).prepare(order, order.items[it.index], it.index) { ph -> detail = ph; publish() }
                     failedStage = "Sincronización de subtítulos"
                     stage = 7; detail = "Subtítulos sincronizados con la voz"; publish()
@@ -360,10 +362,12 @@ class ExportService : Service() {
                     save()
                 }
             }
-            batch.finished = voicePaused == null
+            val scriptPaused = batch.scriptPause?.takeIf { batch.items.any { b -> b.status == com.viralstudio.ai.factory.BatchItem.PENDING } }
+            batch.finished = voicePaused == null && scriptPaused == null
             save()
-            stage = 0; detail = if (voicePaused == null) "Terminado" else "En pausa"
-            val msg = if (voicePaused != null) "Lote en pausa: ${batch.done} video(s) listos. Voz: $voicePaused Los guiones, escenas y narraciones ya generadas se conservan: pulsa «Continuar el lote» más tarde o elige otro motor de voz."
+            stage = 0; detail = if (batch.finished) "Terminado" else "En pausa"
+            val msg = if (voicePaused != null) "Lote en pausa: ${batch.done} video(s) listos. Voz: $voicePaused Los guiones, escenas y narraciones ya generadas se conservan: pulsa «Continuar» más tarde o elige otro modelo de voz."
+            else if (scriptPaused != null) "Lote en pausa: ${batch.done} video(s) listos. Guion: $scriptPaused"
             else "Lote terminado: ${batch.done} video(s) listos" + if (batch.failed > 0) ", ${batch.failed} con error" else ""
             publish(running = false, finished = msg)
             notifyFinal(msg)

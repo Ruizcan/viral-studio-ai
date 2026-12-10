@@ -121,15 +121,7 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, openModel: () ->
             progress?.let { ProgressPanel(it, vm, openVideos) }
             if (!running && progress == null) last?.let { b ->
                 if (!b.finished && b.items.any { it.status != BatchItem.DONE && it.status != BatchItem.ERROR && it.status != BatchItem.REVIEW }) {
-                    Notice("Lote interrumpido · ${b.done} de ${b.items.size} terminados", Tone.Warn, body = "Los guiones escritos y los videos terminados se conservan.") {
-                        b.items.firstOrNull { it.status == BatchItem.SCRIPTED && it.error != null }?.let { p -> StatusLine("Pausa de voz: ${p.error}", Tone.Warn) }
-                        VsButton("Continuar con ${VOICE_ENGINES.firstOrNull { it.first == b.request.voice.engine }?.second ?: b.request.voice.engine}", vm::resume, modifier = Modifier.fillMaxWidth())
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            VOICE_ENGINES.filter { it.first != b.request.voice.engine }.forEach { (id, name) ->
-                                VsButton("Seguir con $name", { vm.resumeWithEngine(id) }, kind = ButtonKind.Secondary, modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
+                    PausedBatchCard(b, vm)
                 }
                 ReviewCard(b, vm)
             }
@@ -169,7 +161,9 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, openModel: () ->
             ScriptWriterSection(vm, enabled, openModel)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionLabel("Voz")
-                Segmented(VOICE_ENGINES, r.voice.engine, { id -> vm.update { it.copy(voice = it.voice.copy(engine = id, name = null)) } }, enabled)
+                Text("Modelo de voz (independiente del guion)", style = MaterialTheme.typography.bodyMedium)
+                ModelPicker(vm, com.viralstudio.ai.generator.AiModels.Task.VOICE, enabled)
+                VsChip("Voz del sistema Android (sin Internet)", r.voice.engine == "android", { vm.update { it.copy(voice = it.voice.copy(engine = "android", name = null)) } }, enabled)
                 val problem = vm.engineProblem(r.voice.engine)
                 StatusLine(problem ?: vm.voiceRegistry.get(r.voice.engine).availability().status, if (problem != null) Tone.Warn else Tone.Ok)
             }
@@ -200,6 +194,8 @@ fun FactoryScreen(vm: FactoryViewModel, openVideos: () -> Unit, openModel: () ->
                     Text("Siempre 1080×1920 a 30 FPS; la calidad cambia antialiasing, sombras y efectos del 3D.", style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
                     SwitchRow("Música y efectos de sonido", r.music, { v -> vm.update { it.copy(music = v) } }, enabled = enabled)
                 }
+                Hairline()
+                Expandable("Cuotas y registro de los modelos", subtitle = "Estado por modelo, límites diarios y solicitudes") { ModelQuotaDetails(vm, enabled) }
                 Hairline()
                 Expandable("Demostraciones", subtitle = "Renderiza los proyectos incluidos, sin IA") {
                     VsButton("Renderizar demostraciones", vm::generateDemos, kind = ButtonKind.Secondary, enabled = enabled, modifier = Modifier.fillMaxWidth())

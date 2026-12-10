@@ -208,6 +208,97 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setScriptProvider(id: String) = update { it.copy(scriptProvider = id, mode = "personalizado") }
 
+    // ---------------------------------------------------------------- modelos de IA (guion y voz, por separado)
+
+    private val aiHttp by lazy { com.viralstudio.ai.voice.GeminiHttp(ctx) }
+
+    /** Modelo de guion elegido: «qwen-local» o el modelo de Gemini. */
+    fun scriptModelId(r: FactoryRequest = _request.value): String =
+        if (r.scriptProvider == com.viralstudio.ai.generator.ScriptProvider.QWEN) com.viralstudio.ai.generator.AiModels.QWEN else geminiScript.model
+
+    /** Modelo de voz elegido: un TTS de Gemini, «chatterbox» u otro motor (android, importado). */
+    fun voiceModelId(r: FactoryRequest = _request.value): String = when (r.voice.engine) {
+        "gemini" -> voiceRegistry.gemini.settings.model
+        "chatterbox" -> com.viralstudio.ai.generator.AiModels.CHATTERBOX
+        else -> r.voice.engine
+    }
+
+    fun selectScriptModel(id: String) {
+        if (id == com.viralstudio.ai.generator.AiModels.QWEN) { setScriptProvider(com.viralstudio.ai.generator.ScriptProvider.QWEN); return }
+        geminiScript.model = id; bump()
+        setScriptProvider(com.viralstudio.ai.generator.ScriptProvider.GEMINI)
+    }
+
+    fun selectVoiceModel(id: String) {
+        if (id == com.viralstudio.ai.generator.AiModels.CHATTERBOX) { update { it.copy(voice = it.voice.copy(engine = "chatterbox", name = null), mode = "personalizado") }; return }
+        if (id in com.viralstudio.ai.generator.AiModels.GEMINI_VOICE) {
+            voiceRegistry.gemini.settings.model = id; bump()
+            update { it.copy(voice = it.voice.copy(engine = "gemini", name = if (it.voice.engine == "gemini") it.voice.name else null), mode = "personalizado") }
+        }
+    }
+
+    /** Estado de un modelo: disponibilidad (cuota, credencial, instalación) en una línea. */
+    data class ModelStatus(val id: String, val label: String, val task: com.viralstudio.ai.generator.AiModels.Task, val usable: Boolean, val status: String, val today: Int, val limit: Int?)
+
+    fun modelStatus(id: String): ModelStatus {
+        val m = com.viralstudio.ai.generator.AiModels.of(id)
+        val task = m?.task ?: com.viralstudio.ai.generator.AiModels.Task.VOICE
+        val st = aiHttp.ledger.status(id, aiHttp::localTime)
+        val setup: String? = when {
+            id == com.viralstudio.ai.generator.AiModels.QWEN -> if (store.selected() == null) "Falta instalar el modelo local." else null
+            id == com.viralstudio.ai.generator.AiModels.CHATTERBOX -> voiceRegistry.chatterbox.availability().takeIf { !it.ready }?.status
+            task == com.viralstudio.ai.generator.AiModels.Task.SCRIPT -> when {
+                !geminiScript.consent -> "Falta tu autorización para enviar la idea a Google."
+                else -> aiHttp.connectionProblem()
+            }
+            else -> when {
+                !voiceRegistry.gemini.settings.consent -> "Falta tu autorización para enviar el texto a Google."
+                else -> aiHttp.connectionProblem()
+            }
+        }
+        val usable = setup == null && st.usable
+        val label = setup ?: st.label
+        return ModelStatus(id, m?.label ?: id, task, usable, label, if (m?.remote == true) aiHttp.ledger.today(id) else 0, aiHttp.ledger.state(id).userDailyLimit)
+    }
+
+    /** Otros modelos gratuitos y autorizados de la misma tarea, utilizables ahora. */
+    fun alternatives(task: com.viralstudio.ai.generator.AiModels.Task, current: String): List<ModelStatus> =
+        (if (task == com.viralstudio.ai.generator.AiModels.Task.SCRIPT) com.viralstudio.ai.generator.AiModels.SCRIPT else com.viralstudio.ai.generator.AiModels.VOICE)
+            .map { modelStatus(it.id) }.filter { it.id != current && it.usable }
+
+    /** El usuario confirma que un modelo vuelve a estar disponible (p. ej. tras revisar AI Studio). */
+    fun resetModelStatus(id: String) { aiHttp.ledger.clear(id); bump() }
+
+    /** Límite diario que el usuario ve en AI Studio › Rate limit (0 = sin límite local). */
+    fun setModelLimit(id: String, n: Int) { aiHttp.ledger.setUserLimit(id, n.takeIf { it > 0 }); bump() }
+
+    /**
+     * Continúa un lote en pausa con OTRO modelo que el usuario eligió (guion o voz). No se pierde
+     * nada: los guiones escritos, los videos terminados y las narraciones en caché se conservan.
+     */
+    fun continueWithModel(task: com.viralstudio.ai.generator.AiModels.Task, id: String) {
+        if (running()) return
+        val st = modelStatus(id)
+        if (!st.usable) { _message.value = "${st.label}: ${st.status}"; return }
+        val b = FactoryBatch.load(batchFile) ?: return
+        val req = if (task == com.viralstudio.ai.generator.AiModels.Task.SCRIPT) {
+            if (id == com.viralstudio.ai.generator.AiModels.QWEN) b.request.copy(scriptProvider = com.viralstudio.ai.generator.ScriptProvider.QWEN)
+            else { geminiScript.model = id; b.request.copy(scriptProvider = com.viralstudio.ai.generator.ScriptProvider.GEMINI) }
+        } else {
+            if (id == com.viralstudio.ai.generator.AiModels.CHATTERBOX) b.request.copy(voice = b.request.voice.copy(engine = "chatterbox", name = null))
+            else { voiceRegistry.gemini.settings.model = id; b.request.copy(voice = b.request.voice.copy(engine = "gemini")) }
+        }
+        val nb = b.copy(request = req)
+        nb.finished = false; nb.scriptPause = null
+        nb.addLog("Continuación elegida por el usuario: ${task.label} con ${st.label}")
+        nb.save(batchFile)
+        _lastBatch.value = nb
+        _request.value = _request.value.copy(scriptProvider = req.scriptProvider, voice = _request.value.voice.copy(engine = req.voice.engine))
+        bump()
+        FactoryController.clear()
+        ExportService.startFactory(ctx, batchFile)
+    }
+
     fun setIdeas(text: String) { _ideasText.value = text }
     fun dismissMessage() { _message.value = null }
 
@@ -348,7 +439,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
 
     fun copyDiagnostics() {
         viewModelScope.launch(Dispatchers.Default) {
-            val extra = listOf("Voces: ${_voiceStatus.value}") + _voices.value.take(8).map { "  · ${it.label} (calidad ${it.quality})" } +
+            val extra = listOf(com.viralstudio.ai.voice.GeminiHttp(ctx).ledger.summary(), "Modelos elegidos: guion ${scriptModelId()} · voz ${voiceModelId()}", "Voces: ${_voiceStatus.value}") + _voices.value.take(8).map { "  · ${it.label} (calidad ${it.quality})" } +
                 listOfNotNull(progress.value?.let { "Progreso actual: video ${it.videoIndex}/${it.videoCount} · ${it.stageName} · ${it.detail} · ${it.renderFps} fps" }) +
                 listOf("prueba-guion" to "Última «Probar solo el guion»", "prueba-modelo" to "Última «Probar modelo»").mapNotNull { (f, t) ->
                     File(dir, "audit/$f.txt").takeIf { it.isFile }?.let { "\n##### $t #####\n" + it.readText().take(24_000) }

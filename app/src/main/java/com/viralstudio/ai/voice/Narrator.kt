@@ -83,7 +83,20 @@ class Narrator(private val context: Context) {
                 phase("Cargando ${provider.title}")
                 provider.open().use { s ->
                     load = s.loadSeconds; model = s.model
+                    // Si el motor lo admite (Gemini), todas las frases que faltan en UNA solicitud:
+                    // se conserva la actuación de cada frase y después se divide por sus pausas.
+                    if (missing.size >= 2) {
+                        phase("Narrando ${missing.size} frases en una sola solicitud (${provider.title})")
+                        val t0 = SystemClock.elapsedRealtime()
+                        val batch = s.speakAll(missing.map { SpeechRequest(narrations[it], chosen, spec.locale, directions[it]) }, workDir)
+                        if (batch != null) {
+                            synth += (SystemClock.elapsedRealtime() - t0) / 1000.0
+                            missing.forEachIndexed { k, i -> cache.put(keys[i], batch.scenes[k]); out[i] = batch.scenes[k]; made++ }
+                            notes += batch.notes
+                        }
+                    }
                     for (i in missing) {
+                        if (out[i] != null) continue
                         phase("Narrando escena ${i + 1}/${narrations.size} (${provider.title})")
                         val t0 = SystemClock.elapsedRealtime()
                         val sp = s.speak(SpeechRequest(narrations[i], chosen, spec.locale, directions[i]), workDir)

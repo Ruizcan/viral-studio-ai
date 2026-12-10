@@ -109,6 +109,21 @@ class VoicePipelineTest {
         assertEquals(3.25f, s.scenes[2].seconds, 0.15f)
     }
 
+    /** Narración completa de una sola solicitud: pausas de coma dentro de las frases y ritmo irregular. */
+    @Test fun splitterPrefersSentencePausesOverCommas() {
+        val rate = 24_000
+        // frase 1 (rápida, con coma) · frase 2 (lenta) · frase 3 (con dos comas) · frase 4 corta
+        val audio = cat(tone(1.1f, 0.2f), silence(0.16f), tone(0.9f, 0.2f), silence(0.42f),
+            tone(2.6f, 0.2f), silence(0.38f),
+            tone(0.8f, 0.2f), silence(0.14f), tone(0.7f, 0.2f), silence(0.15f), tone(0.9f, 0.2f), silence(0.5f),
+            tone(0.9f, 0.2f))
+        val texts = listOf("Al principio, todo parece normal.", "Pero tu cuerpo empieza a fallar.", "El cansancio, la niebla, el silencio.", "Y entonces despiertas.")
+        val s = NarrationSplitter.split(Pcm(rate, audio), texts, listOf(1.15f, 0.8f, 1f, 1f))
+        assertEquals(3, s.snapped)
+        val truth = listOf(1.1f + 0.16f + 0.9f + 0.21f, 1.1f + 0.16f + 0.9f + 0.42f + 2.6f + 0.19f, 1.1f + 0.16f + 0.9f + 0.42f + 2.6f + 0.38f + 0.8f + 0.14f + 0.7f + 0.15f + 0.9f + 0.25f)
+        s.cutsSeconds.zip(truth).forEach { (c, t) -> assertEquals(t, c, 0.06f) }
+    }
+
     @Test fun splitterKeepsBlankScenesEmpty() {
         val s = NarrationSplitter.split(Pcm(24_000, cat(tone(1f, 0.2f), silence(0.4f), tone(1f, 0.2f))), listOf("Uno dos tres.", "", "Cuatro cinco seis."))
         assertEquals(0, s.scenes[1].data.size)
@@ -141,7 +156,7 @@ class VoicePipelineTest {
 
         val q = GeminiApi.error(429, """{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"Quota exceeded"}}""")
         assertEquals(VoiceException.Kind.QUOTA, q.kind)
-        assertTrue(q.message!!.contains("No se activa ningún pago"))
+        assertTrue(q.message!!.contains("ningún pago"))
         assertEquals(VoiceException.Kind.AUTH, GeminiApi.error(400, """{"error":{"status":"INVALID_ARGUMENT","message":"API key not valid"}}""").kind)
         assertEquals(VoiceException.Kind.NETWORK, GeminiApi.error(503, "").kind)
         // Una clave que apareciera en un mensaje de error se oculta

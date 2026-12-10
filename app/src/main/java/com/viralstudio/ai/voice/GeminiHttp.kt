@@ -10,6 +10,14 @@ import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
 import java.security.MessageDigest
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import com.viralstudio.ai.generator.AiModels
+import com.viralstudio.ai.generator.QuotaError
+import com.viralstudio.ai.generator.QuotaInfo
+import com.viralstudio.ai.generator.UsageLedger
 
 /**
  * Conexión HTTP con Gemini compartida por la voz (Gemini TTS) y el guion (Gemini texto). Usa la
@@ -30,8 +38,67 @@ class GeminiHttp(private val context: Context) {
 
     fun describe(): String = if (settings.mode == "proxy") "servidor propio (${runCatching { URL(settings.proxyUrl).host }.getOrDefault("—")})" else "clave guardada en el teléfono"
 
-    /** Llamada bloqueante. Los errores se devuelven como [VoiceException] con su tipo. */
-    fun request(method: String, path: String, body: String?, timeoutMs: Int, onOpen: ((HttpURLConnection) -> Unit)? = null): String {
+    /** Registro de uso y estado de cuotas por modelo (compartido por guion y voz). */
+    val ledger = UsageLedger(File(context.filesDir, "ai-usage"))
+
+    /** Para qué tarea y con qué modelo es una solicitud (los errores lo nombran). */
+    data class CallTag(val task: AiModels.Task, val model: String)
+
+    private class Raw(val code: Int, val text: String, val retryAfter: String?)
+
+    fun localTime(ms: Long): String = SimpleDateFormat(if (ms - System.currentTimeMillis() > 20 * 3600_000L) "EEE HH:mm" else "HH:mm", Locale.getDefault()).format(Date(ms))
+
+    /**
+     * Llamada bloqueante. Con [tag]:
+     *  - si el modelo tiene una cuota alcanzada que aún no se reinició, NO se envía (no se gasta
+     *    una solicitud que fallaría) y se informa;
+     *  - cada solicitud queda registrada con modelo, tarea, etapa y video ([UsageScope]);
+     *  - un límite POR MINUTO con espera ≤ 65 s se espera una vez y se reintenta con el MISMO
+     *    modelo. Nunca se cambia de modelo ni se activa un pago.
+     * Los errores se devuelven como [VoiceException] con su tipo, la cuota y el modelo.
+     */
+    fun request(method: String, path: String, body: String?, timeoutMs: Int, tag: CallTag? = null, onOpen: ((HttpURLConnection) -> Unit)? = null): String {
+        if (tag != null) {
+            val st = ledger.status(tag.model, ::localTime)
+            if (!st.usable) {
+                ledger.record(tag.task, tag.model, "omitida", detail = st.label)
+                val kind = if (st is UsageLedger.Status.Blocked) VoiceException.Kind.AUTH else VoiceException.Kind.QUOTA
+                throw VoiceException("${tag.task.label} · ${tag.model}: ${st.label}. No se envió la solicitud para no gastar cuota. " +
+                    "Puedes elegir otro modelo gratuito o esperar; nada se cambia sin tu autorización.", kind, model = tag.model)
+            }
+        }
+        var waited = false
+        while (true) {
+            val t0 = System.currentTimeMillis()
+            val raw = try { once(method, path, body, timeoutMs, onOpen) } catch (e: VoiceException) {
+                tag?.let { ledger.record(it.task, it.model, "red", System.currentTimeMillis() - t0, e.message ?: "") }
+                throw e
+            }
+            val ms = System.currentTimeMillis() - t0
+            if (raw.code in 200..299) {
+                tag?.let { ledger.record(it.task, it.model, "ok", ms) }
+                return raw.text
+            }
+            val e = GeminiApi.error(raw.code, raw.text, tag?.task ?: AiModels.Task.VOICE, tag?.model ?: "Gemini", raw.retryAfter, localTime = ::localTime)
+            val q = e.quota
+            if (tag != null) {
+                ledger.record(tag.task, tag.model, when (e.kind) { VoiceException.Kind.QUOTA -> "cuota"; VoiceException.Kind.AUTH -> "credencial"; else -> "error" },
+                    ms, q?.detail() ?: ("${raw.code} " + QuotaError.redact(raw.text.take(160))))
+                if (q != null) {
+                    val wait = q.retryAfterSec ?: if (q.scope == QuotaInfo.Scope.UNKNOWN) null else 60.0
+                    if (!waited && q.transient && wait != null && wait <= 65.0) {
+                        waited = true
+                        Thread.sleep((wait * 1000).toLong() + 500)
+                        continue
+                    }
+                    ledger.markQuota(tag.model, q, e.message ?: "")
+                }
+            }
+            throw e
+        }
+    }
+
+    private fun once(method: String, path: String, body: String?, timeoutMs: Int, onOpen: ((HttpURLConnection) -> Unit)?): Raw {
         val base = if (settings.mode == "proxy") settings.proxyUrl else GeminiApi.OFFICIAL_BASE
         val conn = (URL(base + path).openConnection() as HttpURLConnection)
         onOpen?.invoke(conn)
@@ -48,14 +115,7 @@ class GeminiHttp(private val context: Context) {
             if (body != null) { conn.doOutput = true; conn.outputStream.use { it.write(body.toByteArray()) } }
             val code = conn.responseCode
             val text = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
-            if (code !in 200..299) {
-                val e = GeminiApi.error(code, text)
-                if (e.kind == VoiceException.Kind.QUOTA) settings.lastQuotaError = System.currentTimeMillis()
-                throw e
-            }
-            return text
-        } catch (e: VoiceException) {
-            throw e
+            return Raw(code, text, conn.getHeaderField("Retry-After"))
         } catch (e: UnknownHostException) {
             throw VoiceException("Sin conexión a Internet (no se encontró el servidor). El progreso se conserva; reintenta cuando haya conexión.", VoiceException.Kind.NETWORK, e)
         } catch (e: SocketTimeoutException) {
@@ -67,8 +127,13 @@ class GeminiHttp(private val context: Context) {
         }
     }
 
-    /** El mismo transporte para el guion (los errores pasan a [RemoteModelException]). */
+    /**
+     * El mismo transporte para el guion (los errores pasan a [RemoteModelException] con la cuota).
+     * El modelo se toma de la ruta (`/v1beta/models/{modelo}:generateContent`).
+     */
     fun textTransport(): GeminiTransport = object : GeminiTransport {
+        private fun tagOf(path: String) = path.substringAfter("/models/", "").substringBefore(':').takeIf { it.isNotBlank() && ':' in path }
+            ?.let { CallTag(AiModels.Task.SCRIPT, it) }
         private fun wrap(block: () -> String): String = try { block() } catch (e: VoiceException) {
             val kind = when (e.kind) {
                 VoiceException.Kind.QUOTA -> RemoteModelException.Kind.QUOTA
@@ -76,9 +141,9 @@ class GeminiHttp(private val context: Context) {
                 VoiceException.Kind.NETWORK -> RemoteModelException.Kind.NETWORK
                 else -> RemoteModelException.Kind.ERROR
             }
-            throw RemoteModelException(e.message ?: "Error de Gemini", kind, e)
+            throw RemoteModelException(e.message ?: "Error de Gemini", kind, e, e.quota, e.model)
         }
-        override fun post(path: String, body: String, timeoutMs: Int) = wrap { request("POST", path, body, timeoutMs) }
+        override fun post(path: String, body: String, timeoutMs: Int) = wrap { request("POST", path, body, timeoutMs, tagOf(path)) }
         override fun get(path: String, timeoutMs: Int) = wrap { request("GET", path, null, timeoutMs) }
     }
 

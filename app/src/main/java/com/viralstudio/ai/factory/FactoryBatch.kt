@@ -114,6 +114,8 @@ data class FactoryBatch(
     /** Memoria medida mientras la IA estaba cargada y generando. */
     var llmMemory: String? = null,
     var finished: Boolean = false,
+    /** Motivo por el que los guiones quedaron en pausa (cuota del modelo de guion, credencial…). */
+    var scriptPause: String? = null,
     var log: List<String> = emptyList(),
 ) {
     val done get() = items.count { it.status == BatchItem.DONE }

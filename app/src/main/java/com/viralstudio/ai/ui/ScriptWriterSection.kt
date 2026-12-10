@@ -50,13 +50,14 @@ fun ScriptWriterSection(vm: FactoryViewModel, enabled: Boolean, openModel: () ->
             "autonomo" -> "Qwen escribe y Chatterbox narra. Todo en el teléfono, sin Internet."
             else -> "Combina libremente guionista y voz."
         }, style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
-        Segmented(listOf(ScriptProvider.QWEN to "IA local (Qwen)", ScriptProvider.GEMINI to "Gemini"), r.scriptProvider, vm::setScriptProvider, enabled)
+        Text("Modelo de guion", style = MaterialTheme.typography.bodyMedium)
+        ModelPicker(vm, com.viralstudio.ai.generator.AiModels.Task.SCRIPT, enabled)
         val problem = vm.scriptProviderProblem(r.scriptProvider)
-        StatusLine(problem ?: ("Listo" + if (r.scriptProvider == ScriptProvider.GEMINI) " · ${vm.geminiScript.model} · ${vm.geminiScript.used()}/${vm.geminiScript.dailyLimit} hoy" else ""),
+        StatusLine(problem ?: ("Listo" + if (r.scriptProvider == ScriptProvider.GEMINI) " · ${vm.geminiScript.model} · límite local ${vm.geminiScript.used()}/${vm.geminiScript.dailyLimit} hoy" else ""),
             if (problem != null) Tone.Warn else Tone.Ok)
         if (r.scriptProvider == ScriptProvider.QWEN && problem != null) VsButton("Instalar modelo de IA", openModel, kind = ButtonKind.Secondary, modifier = Modifier.fillMaxWidth())
         if (r.scriptProvider == ScriptProvider.GEMINI) GeminiScriptSettings(vm, enabled)
-        Text("Si el guionista falla o se agota su cuota, el lote se detiene y avisa: nunca cambia de guionista sin tu autorización.",
+        Text("Si el modelo de guion agota su cuota, el lote se pausa y te ofrece otro modelo gratuito: nunca lo cambia sin tu autorización.",
             style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
     }
 }

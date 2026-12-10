@@ -14,6 +14,8 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import java.util.Base64
+import com.viralstudio.ai.generator.AiModels
+import com.viralstudio.ai.generator.QuotaError
 
 /**
  * Formato de la API oficial de Gemini TTS (modelos 3.8, Interactions API), según
@@ -34,7 +36,7 @@ import java.util.Base64
  */
 object GeminiApi {
     const val OFFICIAL_BASE = "https://generativelanguage.googleapis.com"
-    val MODELS = listOf("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts")
+    val MODELS get() = AiModels.GEMINI_VOICE
 
     /** Voces prediseñadas de la documentación (nombre → carácter). */
     val PREBUILT = listOf(
@@ -75,16 +77,53 @@ object GeminiApi {
         }
     }.toString()
 
+    /**
+     * Toda la narración en UNA solicitud: cada frase es un elemento de texto con su propio estilo
+     * (`speech_metadata.style`), la misma estructura que la documentación usa para anotar cada
+     * turno. El texto se lee literalmente; las instrucciones nunca se leen en voz alta.
+     */
+    fun requestBodyMulti(model: String, parts: List<Pair<String, String?>>, voice: String): String = buildJsonObject {
+        put("model", model)
+        putJsonArray("input") {
+            add(buildJsonObject {
+                put("type", "user_input")
+                putJsonArray("content") {
+                    parts.forEach { (text, style) ->
+                        add(buildJsonObject {
+                            put("type", "text")
+                            put("text", text)
+                            if (!style.isNullOrBlank()) putJsonArray("annotations") {
+                                add(buildJsonObject { put("type", "speech_metadata"); put("style", style) })
+                            }
+                        })
+                    }
+                }
+            })
+        }
+        putJsonObject("response_format") { put("type", "audio") }
+        putJsonObject("generation_config") {
+            put("speech_config", buildJsonArray { add(buildJsonObject { put("voice", voice) }) })
+        }
+    }.toString()
+
     /** Extrae el último bloque de audio (base64) de la respuesta. */
-    fun audioBytes(response: String): ByteArray? {
-        val root = runCatching { json.parseToJsonElement(response) }.getOrNull() ?: return null
-        var last: String? = null
+    fun audioBytes(response: String): ByteArray? = audioBlocks(response).lastOrNull()
+
+    /**
+     * Todos los bloques de audio de la respuesta, en orden: elementos `{"type": "audio", "data"}`
+     * de `steps[].content[]` y, si no hay ninguno, `output_audio.data` (forma del SDK).
+     */
+    fun audioBlocks(response: String): List<ByteArray> {
+        val root = runCatching { json.parseToJsonElement(response) }.getOrNull() ?: return emptyList()
+        val found = ArrayList<String>()
+        var outputAudio: String? = null
         fun walk(e: JsonElement) {
             when (e) {
                 is JsonObject -> {
                     val type = (e["type"] as? JsonPrimitive)?.contentOrNull
                     val data = (e["data"] as? JsonPrimitive)?.contentOrNull
-                    if (type == "audio" && data != null) last = data
+                    if (type == "audio" && data != null) found += data
+                    ((e["output_audio"] as? JsonObject)?.get("data") as? JsonPrimitive)?.contentOrNull?.let { outputAudio = it }
                     e.values.forEach(::walk)
                 }
                 is JsonArray -> e.forEach(::walk)
@@ -92,7 +131,8 @@ object GeminiApi {
             }
         }
         walk(root)
-        return last?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }
+        val list = found.ifEmpty { listOfNotNull(outputAudio) }
+        return list.mapNotNull { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }
     }
 
     /** Voces de `GET /v1beta/voices` (campos según la documentación; se toleran ausencias). */
@@ -113,19 +153,27 @@ object GeminiApi {
         json.parseToJsonElement(response).jsonObject["next_page_token"]?.jsonPrimitive?.contentOrNull
     }.getOrNull()?.takeIf { it.isNotBlank() }
 
-    /** Error HTTP → excepción con un mensaje claro y el tipo (cuota, clave, red…). */
-    fun error(code: Int, body: String): VoiceException {
+    /**
+     * Error HTTP → excepción con un mensaje claro: QUÉ tarea (guion o voz) y QUÉ modelo fallaron,
+     * y, si fue de cuota, cuál ([com.viralstudio.ai.generator.QuotaError]).
+     */
+    fun error(code: Int, body: String, task: AiModels.Task = AiModels.Task.VOICE, model: String = "Gemini",
+              retryAfter: String? = null, nowMs: Long = System.currentTimeMillis(),
+              localTime: (Long) -> String = { java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) }): VoiceException {
         val err = runCatching { json.parseToJsonElement(body).jsonObject["error"]?.jsonObject }.getOrNull()
-        val status = (err?.get("status") as? JsonPrimitive)?.contentOrNull ?: ""
-        val msg = ((err?.get("message") as? JsonPrimitive)?.contentOrNull ?: body.take(200)).replace(Regex("AIza[0-9A-Za-z_-]{10,}"), "[clave oculta]")
+        val status = (err?.get("status") as? JsonPrimitive)?.contentOrNull ?: (err?.get("code") as? JsonPrimitive)?.contentOrNull?.takeIf { it.toIntOrNull() == null } ?: ""
+        val msg = QuotaError.redact((err?.get("message") as? JsonPrimitive)?.contentOrNull ?: body.take(200))
+        val who = "${task.label} · $model"
+        QuotaError.parse(code, body, retryAfter)?.let { q ->
+            return VoiceException(QuotaError.describe(q, task, model, nowMs, localTime),
+                if (q.blocking) VoiceException.Kind.AUTH else VoiceException.Kind.QUOTA, quota = q, model = model, http = code)
+        }
         return when {
-            code == 429 || status == "RESOURCE_EXHAUSTED" -> VoiceException(
-                "Cuota gratuita de Gemini agotada por ahora (429). El guion y las escenas se conservan; puedes continuar más tarde (las cuotas diarias se reinician a medianoche, hora del Pacífico) o elegir otro motor. No se activa ningún pago. Detalle: $msg",
-                VoiceException.Kind.QUOTA)
             code == 401 || code == 403 || status == "PERMISSION_DENIED" || status == "UNAUTHENTICATED" || msg.contains("API key", true) ->
-                VoiceException("Gemini rechazó la credencial ($code $status). Revisa la clave o el token del servidor en la pestaña Voz. Detalle: $msg", VoiceException.Kind.AUTH)
-            code >= 500 -> VoiceException("El servicio de Gemini falló temporalmente ($code). Se puede reintentar. Detalle: $msg", VoiceException.Kind.NETWORK)
-            else -> VoiceException("Gemini rechazó la petición ($code $status): $msg")
+                VoiceException("$who: Gemini rechazó la credencial ($code $status). Revisa la clave o el token del servidor en Voz › Gemini. Detalle: $msg", VoiceException.Kind.AUTH, model = model, http = code)
+            code == 404 || status == "NOT_FOUND" -> VoiceException("$who: el modelo no existe o tu conexión no tiene acceso a él ($code). Elige otro modelo. Detalle: $msg", model = model, http = code)
+            code >= 500 -> VoiceException("$who: el servicio de Gemini falló temporalmente ($code). Se puede reintentar. Detalle: $msg", VoiceException.Kind.NETWORK, model = model, http = code)
+            else -> VoiceException("$who: Gemini rechazó la petición ($code $status): $msg", model = model, http = code)
         }
     }
 }

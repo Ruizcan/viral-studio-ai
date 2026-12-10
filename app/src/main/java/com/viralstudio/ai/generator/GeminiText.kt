@@ -34,7 +34,11 @@ interface QuotaBudget {
 }
 
 /** Error del proveedor en línea con su tipo (la fábrica decide si pausar o fallar). */
-class RemoteModelException(message: String, val kind: Kind = Kind.ERROR, cause: Throwable? = null) : Exception(message, cause) {
+class RemoteModelException(message: String, val kind: Kind = Kind.ERROR, cause: Throwable? = null,
+                           /** Cuota concreta alcanzada, si fue un error de cuota. */
+                           val quota: QuotaInfo? = null,
+                           /** Modelo de guion que falló. */
+                           val model: String? = null) : Exception(message, cause) {
     enum class Kind { ERROR, QUOTA, AUTH, NETWORK, CONSENT }
 }
 
@@ -60,7 +64,7 @@ object GeminiText {
     /** Modelo sugerido: Flash-Lite, el de mayor cuota gratuita diaria según la documentación. */
     const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
     /** Sugerencias si la lista del servicio no está disponible (se valida con la API al usarlas). */
-    val SUGGESTED = listOf("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash-lite")
+    val SUGGESTED get() = AiModels.GEMINI_SCRIPT
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
@@ -121,6 +125,7 @@ object GeminiText {
             val methods = (o["supportedGenerationMethods"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
             if ("generateContent" !in methods) return@mapNotNull null
             if (listOf("tts", "image", "embedding", "live", "audio", "veo", "imagen").any { it in id }) return@mapNotNull null
+            if (AiModels.isRetired(id)) return@mapNotNull null
             id to ((o["displayName"] as? JsonPrimitive)?.contentOrNull ?: id)
         }
     }

@@ -37,6 +37,7 @@ class FactoryScripts(
     private val library by lazy { ScriptEngines.library(context) }
 
     fun run() {
+        batch.scriptPause = null
         val pending = batch.items.filter { it.status == BatchItem.PENDING }
         if (pending.isEmpty()) return
         if (batch.request.scriptProvider == ScriptProvider.GEMINI) { runRemote(pending); return }
@@ -83,18 +84,20 @@ class FactoryScripts(
 
     /**
      * Guiones con Gemini (en línea). No se carga la IA local. Si falta la autorización, la
-     * conexión o se agota la cuota, se detiene y se informa: NUNCA se cambia a otro proveedor solo.
+     * conexión o se agota la cuota, el lote se PAUSA: los guiones ya escritos se conservan y los
+     * que faltan quedan pendientes para continuar más tarde o con otro modelo que elijas.
+     * NUNCA se cambia de modelo ni de proveedor solo.
      */
     private fun runRemote(pending: List<BatchItem>) {
         val provider = try { ScriptEngines.gemini(context) } catch (e: Exception) {
-            pending.forEach { fail(it, "Guion con Gemini", (e.message ?: "Gemini no está disponible") + " No se usa otro proveedor sin tu autorización.") }
+            pauseScripts(pending, e.message ?: "Gemini no está disponible")
             return
         }
         batch.model = provider.label
         batch.addLog("Guionista: ${provider.label} · cuota local usada hoy ${GeminiScriptSettings(context).used()}/${GeminiScriptSettings(context).dailyLimit}")
         save()
         try {
-            if (batch.request.autoIdeas) proposeIdeas(provider.model, pending)
+            if (batch.request.autoIdeas) com.viralstudio.ai.generator.UsageScope.with("lote ${batch.id}", "Ideas") { proposeIdeas(provider.model, pending) }
             for (item in pending) {
                 if (cancelled()) return
                 if (item.status != BatchItem.PENDING) continue
@@ -102,11 +105,18 @@ class FactoryScripts(
                 save()
             }
         } catch (e: RemoteModelException) {
-            // Cuota, credencial o autorización: se conserva lo hecho y se marca el resto.
-            pending.filter { it.status == BatchItem.PENDING }.forEach { fail(it, "Guion con Gemini", (e.message ?: "Error de Gemini") +
-                " Los guiones ya escritos se conservan; reintenta más tarde o elige la IA local (no se cambia de proveedor automáticamente).") }
-            save()
+            // Cuota, credencial o autorización: se conserva lo hecho y se pausa el resto.
+            pauseScripts(pending.filter { it.status == BatchItem.PENDING }, e.message ?: "Error de Gemini")
         }
+    }
+
+    /** Los guiones que faltan quedan PENDIENTES (no en error): el lote se puede continuar. */
+    private fun pauseScripts(items: List<BatchItem>, msg: String) {
+        val text = "$msg Los guiones ya escritos se conservan; continúa más tarde o elige otro modelo de guion (no se cambia solo)."
+        items.forEach { it.error = text; it.failedStage = "Generación del guion" }
+        batch.scriptPause = text
+        batch.addLog("Guiones en pausa (${items.size} pendientes): $msg")
+        save()
     }
 
     private fun proposeIdeas(model: TextModel, pending: List<BatchItem>) {
@@ -145,6 +155,9 @@ class FactoryScripts(
         progress(2, item.index, "Escribiendo el guion: ${item.idea.take(60)}")
         val t0 = SystemClock.elapsedRealtime()
         item.attempts++
+        com.viralstudio.ai.generator.UsageScope.video = id
+        com.viralstudio.ai.generator.UsageScope.stage = "Guion"
+        item.error = null; item.failedStage = null
         try {
             val outcome = if (r.kind == "narrativo") {
                 val others = batch.items.filter { it.index != item.index }
@@ -195,7 +208,9 @@ class FactoryScripts(
                     "La auditoría completa (prompts y respuestas del modelo) está en «Copiar diagnóstico completo».")
             }
         } catch (e: RemoteModelException) {
-            if (e.kind == RemoteModelException.Kind.ERROR || e.kind == RemoteModelException.Kind.NETWORK) fail(item, "Generación del guion", e.message ?: "Error de Gemini")
+            // Cuota, red, credencial o autorización → pausa del lote (se reanuda sin perder nada);
+            // un error del propio guion → este video falla y el lote sigue.
+            if (e.kind == RemoteModelException.Kind.ERROR) fail(item, "Generación del guion", e.message ?: "Error de Gemini")
             else throw e
         } catch (e: Throwable) {
             fail(item, "Generación del guion", e.message ?: e.javaClass.simpleName)

@@ -1,7 +1,21 @@
 # Resultados de pruebas
 
-Última actualización: 2026-12-10 (producción audiovisual por planos).
+Última actualización: 2026-12-10 (gestión de modelos de IA y cuotas).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
+
+## Gestión de modelos de IA y cuotas (2026-12-10)
+
+| Verificación | Dónde | Resultado |
+|---|---|---|
+| Disponibilidad de los 6 modelos en la documentación oficial (models, deprecations, rate-limits, api-errors) | web | ✅ los 4 de Gemini existen y son gratuitos; 2.5/3.1 TTS se cierran el 2026-12-18 y no se usan |
+| `ModelQuotaTest` (7 pruebas): catálogo exacto y sin retirados; migración de ajustes; 429 estándar (`QuotaFailure` diario/minuto/tokens + `RetryInfo`); códigos de la Interactions API; 402 y 403 bloquean; reinicio a medianoche del Pacífico (incluido cambio de horario); **error de voz nombrado como voz y de guion como guion, con su modelo**; registro por modelo/etapa/video; un 429 diario de la voz no afecta al guion; cuerpo de narración completa con estilo por frase | local | ✅ 7/7 |
+| `VoicePipelineTest`: división con pausas de coma y ritmo irregular → cortes en las pausas entre frases (±60 ms) | local | ✅ |
+| **Prueba física de la división** (`WholeNarrationSplitTest`): 4 narraciones reales de Chatterbox LATAM generadas de UNA vez (es_m1, es_mx_f1), verdad medida con Whisper | PC | ✅ 9/9 cortes dentro de la pausa real (`docs/referencia/division-narracion-completa.txt`) |
+| Captura de Crear con los selectores de guion y de voz (`UiShotsTest`) | local | ✅ `docs/ui-modelos.png` |
+| Regresión completa app + `narrative-jvm` (`--rerun-tasks`) | local | ✅ 178 pruebas, 0 fallos (4 omitidas: capturas y pruebas con voz real, sólo con su opción) |
+| `lintDebug` · `assembleRelease` · `verify-apk.sh` | local | ✅ release 70 232 133 bytes |
+| Gemini real: narración de varias frases en una solicitud y cuerpos 429 reales | — | ⏳ sin clave en este entorno (si rechaza el formato, la app narra frase a frase) |
+| Teléfono | — | ⏳ pendiente |
 
 ## Producción audiovisual por planos (2026-12-10)
 

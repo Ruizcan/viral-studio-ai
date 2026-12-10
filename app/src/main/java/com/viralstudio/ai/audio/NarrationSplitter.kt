@@ -7,64 +7,105 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * Divide UNA narración importada (todo el video en un solo archivo) en las frases de cada
- * escena. Puro (sin Android).
+ * Divide UNA narración (todo el video en un solo audio: importada o sintetizada en una sola
+ * solicitud) en las frases de cada escena. Puro (sin Android).
  *
- * Método (aproximado, se informa como tal): el punto esperado de cada corte se calcula por
- * sílabas de cada escena; después se ajusta a la pausa más larga cercana (±30 % de la escena),
- * que es donde un locutor separa naturalmente las frases. No inventa tiempos por palabra.
+ * Método (aproximado, se informa como tal):
+ *  1. Duración esperada de cada frase ∝ sílabas / velocidad de actuación.
+ *  2. Candidatos de corte: las pausas reales del audio (≥ 80 ms bajo el umbral de silencio).
+ *  3. Se eligen los N−1 cortes A LA VEZ (programación dinámica) minimizando la distancia al
+ *     punto esperado y premiando las pausas largas, que es donde un locutor separa las frases.
+ *     Si no hay pausas suficientes, el corte que falta se pone en el punto esperado.
+ * No inventa tiempos por palabra.
  */
 object NarrationSplitter {
-    class Split(val scenes: List<Pcm>, val snapped: Int, val notes: List<String>)
+    class Split(val scenes: List<Pcm>, val snapped: Int, val notes: List<String>, val cutsSeconds: List<Float> = emptyList())
 
-    fun split(audio: Pcm, narrations: List<String>): Split {
+    private class Gap(val mid: Int, val len: Int)
+
+    fun split(audio: Pcm, narrations: List<String>, rates: List<Float>? = null): Split {
         val idx = narrations.indices.filter { narrations[it].isNotBlank() }
         require(idx.isNotEmpty()) { "El guion no tiene frases que narrar." }
-        val w = idx.map { i -> Narration.words(narrations[i]).sumOf { (wd, _) -> Narration.syllables(wd).toDouble() }.coerceAtLeast(1.0) }
+        val w = idx.map { i ->
+            val syl = Narration.words(narrations[i]).sumOf { (wd, _) -> Narration.syllables(wd).toDouble() }.coerceAtLeast(1.0)
+            syl / (rates?.getOrNull(i)?.toDouble()?.coerceIn(0.5, 2.0) ?: 1.0)
+        }
         val total = w.sum()
         val n = audio.data.size
         val win = max(1, audio.rate / 100) // 10 ms
-        val frames = n / win
+        val frames = max(1, n / win)
         val rms = FloatArray(frames) { f ->
             var acc = 0.0
-            for (k in f * win until min(n, (f + 1) * win)) acc += audio.data[k] * audio.data[k]
-            sqrt(acc / win).toFloat()
+            val end = min(n, (f + 1) * win)
+            for (k in f * win until end) acc += audio.data[k] * audio.data[k]
+            sqrt(acc / max(1, end - f * win)).toFloat()
         }
         val peak = rms.maxOrNull() ?: 0f
         val gate = max(0.004f, peak * 0.06f)
-        val cuts = ArrayList<Int>()
-        var acc = 0.0
-        var snapped = 0
-        for (k in 0 until idx.size - 1) {
-            acc += w[k]
-            val expected = (acc / total * frames).toInt()
-            val radius = max(10, (w[k] / total * frames * 0.3).toInt())
-            // la pausa más larga dentro del radio
-            var best = -1; var bestLen = 0
-            var f = max(cuts.lastOrNull() ?: 0, expected - radius)
-            val end = min(frames - 1, expected + radius)
-            while (f <= end) {
-                if (rms[f] < gate) {
-                    // El tramo silencioso completo (también lo que empieza antes de la ventana)
-                    var a = f
-                    while (a > 0 && rms[a - 1] < gate) a--
-                    var g = f
-                    while (g < frames && rms[g] < gate) g++
-                    // Toda pausa ≥ 300 ms vale igual: entonces gana la más cercana al punto esperado
-                    val len = minOf(g - a, 30)
-                    val mid = (a + g) / 2
-                    if (len > bestLen || (len == bestLen && abs(mid - expected) < abs(best - expected))) { bestLen = len; best = mid }
-                    f = g
-                } else f++
-            }
-            val cut = if (best >= 0 && bestLen >= 8) { snapped++; best } else expected // ≥ 80 ms de pausa
-            cuts += cut.coerceIn((cuts.lastOrNull() ?: 0) + 1, frames - 1)
+        // voz real: del primer al último frame con sonido (los silencios de los extremos no cuentan)
+        val first = rms.indexOfFirst { it >= gate }.coerceAtLeast(0)
+        val last = rms.indexOfLast { it >= gate }.let { if (it < first) frames - 1 else it }
+        val span = (last - first + 1).coerceAtLeast(1)
+        val gaps = ArrayList<Gap>()
+        var f = first
+        while (f <= last) {
+            if (rms[f] < gate) {
+                var g = f
+                while (g <= last && rms[g] < gate) g++
+                if (g - f >= 8) gaps += Gap((f + g) / 2, g - f)
+                f = g
+            } else f++
         }
-        val bounds = listOf(0) + cuts + listOf(frames)
-        val parts = (0 until idx.size).map { k -> Pcm(audio.rate, audio.data.copyOfRange(bounds[k] * win, min(n, bounds[k + 1] * win))) }
-        val out = narrations.indices.map { i -> idx.indexOf(i).let { k -> if (k >= 0) parts[k] else Pcm(audio.rate, FloatArray(0)) } }
-        val notes = listOf("Narración importada dividida en ${idx.size} frases: $snapped de ${idx.size - 1} cortes ajustados a una pausa real; " +
-            "el resto, por proporción de sílabas (revisa el resultado).")
-        return Split(out, snapped, notes)
+        val k = idx.size - 1
+        val expected = (0 until k).map { j -> first + (w.take(j + 1).sum() / total * span).toInt() }
+        val avg = span.toDouble() / idx.size
+        val cuts = IntArray(k)
+        var snapped = 0
+        if (k > 0) {
+            // dp[j][c]: mejor coste con el corte j en el candidato c (los candidatos van en orden)
+            val c = gaps.size
+            val inf = Double.MAX_VALUE / 4
+            fun cost(j: Int, g: Gap): Double {
+                val d = (g.mid - expected[j]) / avg
+                val bonus = min(g.len, 60) / 60.0
+                return d * d * 4.0 - bonus
+            }
+            val miss = 1.6 // coste de no usar ninguna pausa para un corte (se usa el punto esperado)
+            // estado: (j, último candidato usado c o -1) — dp sobre candidatos con opción «sin pausa»
+            val dp = Array(k) { DoubleArray(c + 1) { inf } }   // índice c = «sin pausa»
+            val prev = Array(k) { IntArray(c + 1) { -2 } }
+            val lastUsed = Array(k) { IntArray(c + 1) { -1 } }
+            for (j in 0 until k) {
+                for (ci in 0..c) {
+                    val here = if (ci < c) cost(j, gaps[ci]) else miss
+                    if (j == 0) {
+                        dp[j][ci] = here; prev[j][ci] = -1; lastUsed[j][ci] = if (ci < c) ci else -1
+                        continue
+                    }
+                    for (pi in 0..c) {
+                        if (dp[j - 1][pi] >= inf) continue
+                        val lu = lastUsed[j - 1][pi]
+                        if (ci < c && ci <= lu) continue // los cortes van en orden
+                        val v = dp[j - 1][pi] + here
+                        if (v < dp[j][ci]) { dp[j][ci] = v; prev[j][ci] = pi; lastUsed[j][ci] = if (ci < c) ci else lu }
+                    }
+                }
+            }
+            var ci = (0..c).minByOrNull { dp[k - 1][it] } ?: c
+            for (j in k - 1 downTo 0) {
+                cuts[j] = if (ci < c) { snapped++; gaps[ci].mid } else expected[j]
+                ci = prev[j][ci].coerceAtLeast(0)
+            }
+            // orden estricto y dentro del audio
+            for (j in 0 until k) cuts[j] = cuts[j].coerceIn((if (j == 0) 0 else cuts[j - 1]) + 1, frames - 1)
+        }
+        val bounds = listOf(0) + cuts.toList() + listOf(frames)
+        val parts = (0 until idx.size).map { p -> Pcm(audio.rate, audio.data.copyOfRange(min(n, bounds[p] * win), if (p == idx.size - 1) n else min(n, bounds[p + 1] * win))) }
+        val out = narrations.indices.map { i -> idx.indexOf(i).let { p -> if (p >= 0) parts[p] else Pcm(audio.rate, FloatArray(0)) } }
+        val drift = if (k == 0) 0.0 else (0 until k).maxOf { abs(cuts[it] - expected[it]) / avg }
+        val notes = listOf("Narración dividida en ${idx.size} frases: $snapped de $k cortes en una pausa real" +
+            (if (snapped < k) "; el resto, por proporción de sílabas (revisa el resultado)" else "") +
+            ". Desvío máximo respecto a lo esperado: %.0f %% de una frase media.".format(drift * 100))
+        return Split(out, snapped, notes, cuts.map { it * win / audio.rate.toFloat() })
     }
 }

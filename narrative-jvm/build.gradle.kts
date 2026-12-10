@@ -29,6 +29,7 @@ tasks.test {
     providers.gradleProperty("referenciaVoz").orNull?.let { systemProperty("referencia.voz", it) }
     providers.gradleProperty("referenciaJson").orNull?.let { systemProperty("referencia.json", it) }
     providers.gradleProperty("produccionesDir").orNull?.let { systemProperty("producciones.dir", it) }
+    providers.gradleProperty("divisionVerdad").orNull?.let { systemProperty("division.verdad", it) }
     maxHeapSize = "1g"
     outputs.upToDateWhen { false }
 }

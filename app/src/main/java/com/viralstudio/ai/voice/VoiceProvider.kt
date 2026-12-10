@@ -35,7 +35,16 @@ interface VoiceSession : AutoCloseable {
     val loadSeconds: Double
     /** Sintetiza una frase. Lanza [VoiceException] con un mensaje claro si falla. */
     suspend fun speak(request: SpeechRequest, workDir: File): SpokenScene
+
+    /**
+     * Toda la narración en UNA solicitud, ya dividida en una escena por frase (mismo orden que
+     * [requests]). null = el motor no lo admite o no es viable (se narra frase a frase).
+     */
+    suspend fun speakAll(requests: List<SpeechRequest>, workDir: File): BatchSpeech? = null
 }
+
+/** Resultado de narrar todo de una vez: una escena por frase y cómo se dividió. */
+class BatchSpeech(val scenes: List<SpokenScene>, val notes: List<String>, val requests: Int = 1)
 
 data class Capabilities(
     val offline: Boolean,
@@ -93,7 +102,13 @@ data class SpeechRequest(
     val cacheTag: String = "",
 )
 
-class VoiceException(message: String, val kind: Kind = Kind.ERROR, cause: Throwable? = null) : Exception(message, cause) {
+class VoiceException(message: String, val kind: Kind = Kind.ERROR, cause: Throwable? = null,
+                     /** Cuota concreta alcanzada (si el error fue de cuota). */
+                     val quota: com.viralstudio.ai.generator.QuotaInfo? = null,
+                     /** Modelo que falló (p. ej. gemini-3.8-flash-tts). */
+                     val model: String? = null,
+                     /** Código HTTP de la respuesta, si la hubo. */
+                     val http: Int? = null) : Exception(message, cause) {
     enum class Kind {
         ERROR,
         /** Sin conexión o tiempo agotado: se puede reintentar más tarde. */

@@ -1,5 +1,35 @@
 # Progreso
 
+## Gestión de modelos de IA y cuotas (2026-12-10) — ver `docs/MODELOS.md`
+
+- [x] Modelo de guion y modelo de voz elegidos por separado en Crear:
+  - guion: gemini-3.8-flash, gemini-3.5-flash-lite o Qwen local;
+  - voz: gemini-3.8-flash-tts, gemini-3.8-flash-lite-tts o Chatterbox.
+  - Los seis se comprobaron en la documentación oficial.
+- [x] Modelos retirados o a punto de retirarse (2.5 TTS, 3.1 TTS preview, 2.5 Flash/Pro):
+  - no se ofrecen y los ajustes antiguos migran a su sustituto;
+  - el servidor propio ya no permite gemini-2.5-flash-lite.
+- [x] Interpretación del 429 en los dos formatos (`QuotaFailure`/`RetryInfo` y
+      `quota_exceeded`/`rate_limit_exceeded`):
+  - distingue cuota diaria, por minuto, de tokens, pago (402) y nivel gratuito bloqueado (403);
+  - la cuota diaria muestra la hora local del reinicio.
+- [x] Registro de solicitudes por modelo, etapa y video (`UsageLedger`), resumido en el
+      diagnóstico. Estado por modelo: un modelo agotado no recibe solicitudes que fallarían.
+- [x] Límite por minuto: una espera automática con el MISMO modelo. Nunca se cambia de modelo
+      ni se activa un pago sin acción del usuario.
+- [x] Pausa sin perder progreso:
+  - el lote se pausa si se agota el guion (antes marcaba error) o la voz;
+  - la tarjeta ofrece continuar con otro modelo gratuito y autorizado que elige el usuario;
+  - guiones, storyboards, narraciones en caché y videos se conservan.
+- [x] Narración completa de Gemini en una sola solicitud:
+  - cada frase lleva su estilo de actuación;
+  - la división en frases se elige con programación dinámica sobre las pausas reales;
+  - si el servicio lo rechaza, vuelve a narrar frase a frase.
+- [x] Error de voz frente a error de guion: se corrigieron tres confusiones (ver `docs/MODELOS.md`).
+- [ ] Probar con Gemini real: formato de varias frases y cuerpos 429 reales. No hay clave en
+      este entorno.
+- [ ] Probar en el teléfono.
+
 ## Producción audiovisual por planos (2026-12-10) — ver `docs/PRODUCCION.md`
 
 - [x] Actuación separada del texto (`[whispers]`, `[dramatic pause]`, `[deadpan]`…): nunca se leen.

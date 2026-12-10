@@ -1,0 +1,14 @@
+m1/00.wav: Narración dividida en 4 frases: 3 de 3 cortes en una pausa real. Desvío máximo respecto a lo esperado: 16 % de una frase media.
+  corte 1: 3.24 s · ventana real 2.98–3.42 s · DENTRO
+  corte 2: 5.44 s · ventana real 5.06–5.64 s · DENTRO
+  corte 3: 6.47 s · ventana real 6.28–6.66 s · DENTRO
+m1/01.wav: Narración dividida en 3 frases: 2 de 2 cortes en una pausa real. Desvío máximo respecto a lo esperado: 14 % de una frase media.
+  corte 1: 3.62 s · ventana real 3.08–4.06 s · DENTRO
+  corte 2: 7.39 s · ventana real 7.10–7.66 s · DENTRO
+f1/00.wav: Narración dividida en 3 frases: 2 de 2 cortes en una pausa real. Desvío máximo respecto a lo esperado: 4 % de una frase media.
+  corte 1: 3.23 s · ventana real 2.96–3.42 s · DENTRO
+  corte 2: 6.46 s · ventana real 6.30–6.54 s · DENTRO
+f1/01.wav: Narración dividida en 3 frases: 2 de 2 cortes en una pausa real. Desvío máximo respecto a lo esperado: 7 % de una frase media.
+  corte 1: 1.91 s · ventana real 1.92–2.16 s · DENTRO
+  corte 2: 6.42 s · ventana real 6.14–6.54 s · DENTRO
+Cortes dentro de la pausa real entre frases: 9 de 9 · error máximo fuera 0.00 s

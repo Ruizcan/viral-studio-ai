@@ -50,4 +50,18 @@ class UiShotsTest {
             File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
+
+    /** Crear completa (pantalla alta): selectores de modelo de guion y de voz, cuotas y registro. */
+    @Test @Config(sdk = [35], qualifiers = "w393dp-h2400dp-xxhdpi") fun createFull() {
+        assumeTrue(System.getProperty("ui.shots") == "true")
+        val vp = ViewModelProvider(rule.activity)
+        rule.setContent {
+            ViralStudioTheme { AppRoot(vp[StudioViewModel::class.java], vp[ProjectsViewModel::class.java], vp[FactoryViewModel::class.java], vp[VoiceViewModel::class.java], 1, null) }
+        }
+        rule.waitForIdle()
+        val v = rule.activity.window.decorView
+        val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        v.draw(android.graphics.Canvas(bmp))
+        File(File("build/ui-shots").apply { mkdirs() }, "2-crear-completa.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 }

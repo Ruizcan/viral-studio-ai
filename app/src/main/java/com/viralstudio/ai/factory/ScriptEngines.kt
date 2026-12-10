@@ -24,7 +24,10 @@ class GeminiScriptSettings(context: Context) : QuotaBudget {
     private val p = context.getSharedPreferences("script_gemini", Context.MODE_PRIVATE)
     /** Autorización explícita para enviar la idea, el contexto de la skill y el guion a Google. */
     var consent: Boolean get() = p.getBoolean("consent", false); set(v) = p.edit().putBoolean("consent", v).apply()
-    var model: String get() = p.getString("model", GeminiText.DEFAULT_MODEL)!!; set(v) = p.edit().putString("model", v.trim()).apply()
+    /** Modelo de GUION (independiente del de voz). Un modelo retirado pasa a su sustituto. */
+    var model: String
+        get() { val m = p.getString("model", GeminiText.DEFAULT_MODEL)!!; return com.viralstudio.ai.generator.AiModels.migrate(m, com.viralstudio.ai.generator.AiModels.Task.SCRIPT)?.also { model = it } ?: m }
+        set(v) = p.edit().putString("model", v.trim()).apply()
     /** Búsqueda de Google para respaldar datos (desactivada por defecto: su cuota gratuita es incierta). */
     var grounding: Boolean get() = p.getBoolean("grounding", false); set(v) = p.edit().putBoolean("grounding", v).apply()
     var dailyLimit: Int get() = p.getInt("limit", 20); set(v) = p.edit().putInt("limit", v.coerceIn(1, 1000)).apply()
@@ -58,17 +61,23 @@ object ScriptEngines {
         lib ?: SkillLibrary.load { path -> runCatching { context.assets.open(path).bufferedReader().use { it.readText() } }.getOrNull() }.also { lib = it }
     }
 
-    /** null = Gemini listo para guiones; si no, qué falta. */
-    fun geminiProblem(context: Context): String? {
+    /** null = Gemini listo para guiones; si no, qué falta (con su tipo, para no confundir una clave que falta con una cuota). */
+    fun geminiIssue(context: Context): Pair<String, RemoteModelException.Kind>? {
         val s = GeminiScriptSettings(context)
-        if (!s.consent) return "Falta tu autorización para enviar la idea y el guion a Google (Fábrica › Guionista › Gemini)."
-        GeminiHttp(context).connectionProblem()?.let { return it }
-        if (s.used() >= s.dailyLimit) return "Se alcanzó tu límite diario de ${s.dailyLimit} peticiones de guion a Gemini (se reinicia a medianoche, hora del Pacífico)."
+        if (!s.consent) return "Falta tu autorización para enviar la idea y el guion a Google (Crear › Guion › Gemini)." to RemoteModelException.Kind.CONSENT
+        val http = GeminiHttp(context)
+        http.connectionProblem()?.let { return it to RemoteModelException.Kind.AUTH }
+        if (s.used() >= s.dailyLimit) return "Se alcanzó tu límite diario de ${s.dailyLimit} peticiones de guion a Gemini (se reinicia a medianoche, hora del Pacífico)." to RemoteModelException.Kind.QUOTA
+        val st = http.ledger.status(s.model, http::localTime)
+        if (!st.usable) return "Guion · ${s.model}: ${st.label}. Elige otro modelo de guion gratuito o espera." to
+            (if (st is com.viralstudio.ai.generator.UsageLedger.Status.Blocked) RemoteModelException.Kind.AUTH else RemoteModelException.Kind.QUOTA)
         return null
     }
 
+    fun geminiProblem(context: Context): String? = geminiIssue(context)?.first
+
     fun gemini(context: Context): GeminiScriptProvider {
-        geminiProblem(context)?.let { throw RemoteModelException(it, if ("autorización" in it) RemoteModelException.Kind.CONSENT else RemoteModelException.Kind.QUOTA) }
+        geminiIssue(context)?.let { (m, k) -> throw RemoteModelException(m, k) }
         val s = GeminiScriptSettings(context)
         return GeminiScriptProvider(GeminiTextModel(GeminiHttp(context).textTransport(), s.model, s, s.grounding), library(context))
     }
