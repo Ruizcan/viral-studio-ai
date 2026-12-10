@@ -1,5 +1,27 @@
 # Progreso
 
+## Etapa A consolidada + Android + Etapa B (motion graphics) (2026-12-10) — ver `docs/ETAPA_B.md`
+
+- [x] Consolidar la etapa A:
+  - entradas de Gradle para las composiciones;
+  - el hueco de 4,5 s era la cola: ahora es de 1,5 s y hay avisos;
+  - tiempos WAV ↔ composición comprobados por prueba;
+  - alineador tolerante a cifras.
+- [x] Android: composiciones de demo en la APK, con
+  - importación de JSON y de planes de director;
+  - compilación y vista previa con narración y FPS medidos;
+  - pestaña Diagnóstico y exportación MP4 con audio;
+  - métricas separadas (vista previa, render, tiempo total, memoria pico, temperatura);
+  - QC del MP4 exportado.
+- [x] Optimización con instanciado `pila`: 1005 → 323 llamadas de dibujo (−68 %) y 7,86 → 3,28 ms por fotograma en la JVM.
+- [x] Motion graphics declarativos (17 tipos) y continuidad entre planos.
+- [x] Grupos secuenciales/simultáneos, easing y `apagar`.
+- [x] Subtítulos por palabra con Whisper, o marcados como estimados.
+- [x] QC de movimiento (acción real frente a sólo cámara/subtítulos, encuadre, texto) y QC de píxeles.
+- [x] Tres demos con los mismos componentes, renderizadas a MP4 con storyboard.
+- [x] Director mínimo experimental (plan compacto → compilador) con diagnóstico de recursos.
+- [ ] Medición física en el teléfono, director con Gemini/Qwen reales, videos de referencia (no recibidos), música/SFX, etapas C–I.
+
 ## Calidad audiovisual · Etapa A: auditoría + composición universal (2026-12-10)
 
 - [x] Auditoría del motor (`docs/AUDITORIA_MOTOR.md`): dos motores, estado por punto, 6 causas

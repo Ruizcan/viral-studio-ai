@@ -117,3 +117,16 @@ Sigue pendiente (no conseguido todavía):
 - Sin conexión con el director creativo ni la fábrica (Etapa H).
 - Sin medir en el Xiaomi.
 - Sin comparación con los videos de referencia, que no llegaron a esta sesión.
+
+## 6. Optimización medida (Etapa B, 2026-12-10)
+
+| Composición | Llamadas de dibujo | Evaluación (JVM) |
+|---|---|---|
+| trafico-mapa | 1005 → 433 → 323 | 7,86 → 3,28 ms/fotograma |
+| trafico-mapa-b | — | 2,94 → 2,51 ms/fotograma |
+| que-pasaria-ciudad | 374 → 133 | — |
+
+- Las filas de ventanas y las líneas de marcas viales pasan a ser un nodo instanciado cada una
+  (distribución `pila`). Se dibujan los mismos objetos y el storyboard confirma que se ven igual.
+- Falta medir en el teléfono: FPS de la vista previa, fotogramas/s de render, tiempo total, memoria
+  pico y temperatura. La app ya registra estas métricas en las notas de cada exportación.

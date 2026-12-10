@@ -74,3 +74,22 @@ node tools/render-preview/render-v2.js app/build/preview-data/v2/trafico-mapa.js
 - Los coches que siguen una trayectoria no se evitan entre sí (no hay simulación de tráfico).
 - No está conectada todavía al director creativo ni a la fábrica: las composiciones se escriben a mano o las generará la IA en la Etapa H.
 - Sin probar en el teléfono: el número de nodos de la demo (≈ 1300 por plano, sobre todo ventanas de edificios) debe medirse en el Xiaomi antes de darlo por válido.
+
+## Ampliaciones de la Etapa B
+
+- **`graphics`**: lista de `GraphicCue` con estos campos:
+  - `at` y `until`: anclajes de frase o palabra;
+  - `graphic`: cualquier `GraphicSpec` salvo subtítulos;
+  - `itemsAt`: anclajes de los elementos;
+  - `speedOf`: para el contador o el velocímetro, ligado a la velocidad de una entidad;
+  - `routes`: rutas del minimapa.
+- **`groups`**: `EventGroup` con `at`, `mode` (`secuencia`|`simultaneo`), `gap` y `steps` (objetivo,
+  operación, valor, duración, retardo, easing). Se expande a eventos normales antes de validar.
+- **Eventos**: `easing` por evento y nueva operación `apagar`, que baja el brillo emisivo y lo mantiene bajo.
+- **Subtítulos**: `captionStyle` (`palabras` por defecto, o `frase`), `keywords`, `captionY` y `captionSize`.
+  - Sin tiempos por palabra, el informe marca la sincronía como `estimada`.
+- **`narration`**: nombre del WAV. **`alignment`**: nota del alineador.
+- **Plan de director** (`DirectorPlan`, experimental): reparto y momentos anclados a frases.
+  `PlanExpander` lo convierte en una composición. Ver `docs/ETAPA_B.md` §8.
+- **Instanciado**: las ventanas y las marcas viales de los arquetipos usan `InstanceSpec`
+  con la distribución `pila`.
