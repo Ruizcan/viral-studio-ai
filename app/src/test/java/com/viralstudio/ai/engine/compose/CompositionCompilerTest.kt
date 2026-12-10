@@ -58,7 +58,8 @@ class CompositionCompilerTest {
         assertEquals(0f, out.report.shots.first().start, 1e-4f)
         out.report.shots.zipWithNext { a, b -> assertEquals(a.end, b.start, 1e-4f) }
         assertEquals(out.report.totalSeconds, out.report.shots.last().end, 1e-3f)
-        assertEquals(out.report.totalSeconds, out.project.scenes.sumOf { it.durationSeconds.toDouble() }.toFloat(), 1e-3f)
+        // La línea de tiempo real (con las transiciones superpuestas) dura lo mismo que la narración.
+        assertEquals(out.report.totalSeconds, com.viralstudio.ai.engine.project.ProjectTimeline(out.project).naturalDuration, 1e-3f)
         // Cada palabra medida cae dentro de su frase.
         c.wordTimes!!.forEachIndexed { i, w -> w.forEach { t -> assertTrue("palabra fuera de la frase $i", t >= lt[i][0] - 0.05f && t <= lt[i][1]) } }
         assertTrue("cierre demasiado largo: ${c.tail}", c.tail <= 2.5f)
@@ -182,7 +183,11 @@ class CompositionCompilerTest {
             val errs = res.errors + ProjectValidator.validate(res.project)
             assertTrue("$n: " + errs.joinToString("\n"), errs.isEmpty())
             assertTrue("$n: cierre ${c.tail}", c.tail <= 2.5f)
-            assertEquals(n, out.report.totalSeconds, out.project.scenes.sumOf { it.durationSeconds.toDouble() }.toFloat(), 1e-3f)
+            // Con transiciones superpuestas, cada plano sigue empezando con su frase y el video
+            // dura lo mismo que la narración (antes un fundido lo acortaba 0,4 s).
+            val tl = com.viralstudio.ai.engine.project.ProjectTimeline(out.project)
+            assertEquals(n, out.report.totalSeconds, tl.naturalDuration, 1e-3f)
+            out.report.shots.forEachIndexed { i, s -> assertEquals("$n plano $i", s.start, tl.sceneStarts[i], 1e-3f) }
         }
     }
 

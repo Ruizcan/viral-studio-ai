@@ -607,7 +607,7 @@ object CompositionCompiler {
         val (subWords, subEstimated) = if (c.captions && c.captionStyle == "palabras") captionWords(c, tm) else emptyList<WordTime>() to false
         if (subEstimated) warnings += "Subtítulos por palabra con sincronía ESTIMADA: faltan tiempos medidos por palabra en alguna frase."
 
-        val scenes = windows.mapIndexed { si, (shot, start, end) ->
+        val rawScenes = windows.mapIndexed { si, (shot, start, end) ->
             val dur = end - start
             val camera = camera(
                 shot, start, end, { id, t -> worldPose(id, t).let { (p, y) -> floatArrayOf(p[0], p[1] + focus(byId.getValue(id)), p[2]) to y } },
@@ -663,6 +663,14 @@ object CompositionCompiler {
                 post = post,
                 narration = lineWindows.indices.filter { lineWindows[it].first < end && lineWindows[it].second > start }.joinToString(" ") { c.lines[it] },
             )
+        }
+
+        // Una transición superpone el final del plano anterior con el inicio del siguiente. Para que
+        // cada plano empiece exactamente con su frase (y el video dure lo mismo que la narración),
+        // el plano anterior se alarga lo que dura la transición: su tiempo sigue siendo continuo.
+        val scenes = rawScenes.mapIndexed { i, sc ->
+            val next = rawScenes.getOrNull(i + 1)?.transition?.takeIf { it.type != "none" }
+            if (next == null) sc else sc.copy(durationSeconds = sc.durationSeconds + next.duration)
         }
 
         fun comp(nodes: List<NodeSpec>) = ComponentSpec(nodes = nodes.map { ProjectJson.encodeToJsonElement(NodeSpec.serializer(), it) })

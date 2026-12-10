@@ -178,6 +178,12 @@
                         "$ref": "#/$defs/TextSpec"
                     }
                 },
+                "graphics": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/GraphicSpec"
+                    }
+                },
                 "transition": {
                     "$ref": "#/$defs/TransitionSpec"
                 },
@@ -916,7 +922,8 @@
                         "box",
                         "grid",
                         "disk",
-                        "cluster"
+                        "cluster",
+                        "pila"
                     ]
                 },
                 "radius": {
@@ -1123,6 +1130,320 @@
             },
             "required": [
                 "text"
+            ]
+        },
+        "GraphicSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "titulo",
+                        "etiqueta",
+                        "contador",
+                        "porcentaje",
+                        "velocimetro",
+                        "cronometro",
+                        "fecha",
+                        "comparacion",
+                        "barras",
+                        "lineas",
+                        "flecha",
+                        "conexion",
+                        "proceso",
+                        "indicador",
+                        "regla",
+                        "minimapa",
+                        "tarjeta",
+                        "direccion",
+                        "franja",
+                        "cortina",
+                        "subtitulos"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "from": {
+                    "type": "number"
+                },
+                "to": {
+                    "type": "number"
+                },
+                "t0": {
+                    "type": "number"
+                },
+                "life": {
+                    "type": "number"
+                },
+                "x": {
+                    "type": "number"
+                },
+                "y": {
+                    "type": "number"
+                },
+                "w": {
+                    "type": "number"
+                },
+                "h": {
+                    "type": "number"
+                },
+                "follow": {
+                    "type": "string"
+                },
+                "followOffset": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "target": {
+                    "type": "string"
+                },
+                "targetOffset": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "layer": {
+                    "type": "integer"
+                },
+                "enter": {
+                    "type": "string",
+                    "enum": [
+                        "auto",
+                        "fade",
+                        "pop",
+                        "slide",
+                        "rise",
+                        "palabras",
+                        "mascara",
+                        "escala",
+                        "cinetica",
+                        "trazo",
+                        "none"
+                    ]
+                },
+                "exit": {
+                    "type": "string",
+                    "enum": [
+                        "auto",
+                        "fade",
+                        "slide",
+                        "none"
+                    ]
+                },
+                "animDuration": {
+                    "type": "number"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "subtitle": {
+                    "type": "string"
+                },
+                "highlight": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "color": {
+                    "type": "string"
+                },
+                "accent": {
+                    "type": "string"
+                },
+                "background": {
+                    "type": "string"
+                },
+                "size": {
+                    "type": "number"
+                },
+                "value": {
+                    "type": "number"
+                },
+                "valueFrom": {
+                    "type": "number"
+                },
+                "valueTo": {
+                    "type": "number"
+                },
+                "max": {
+                    "type": "number"
+                },
+                "decimals": {
+                    "type": "integer"
+                },
+                "prefix": {
+                    "type": "string"
+                },
+                "suffix": {
+                    "type": "string"
+                },
+                "countDuration": {
+                    "type": "number"
+                },
+                "countDelay": {
+                    "type": "number"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/GraphicItem"
+                    }
+                },
+                "points": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "number"
+                        }
+                    }
+                },
+                "bend": {
+                    "type": "number"
+                },
+                "dashed": {
+                    "type": "boolean"
+                },
+                "stroke": {
+                    "type": "number"
+                },
+                "bounds": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "streets": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            }
+                        }
+                    }
+                },
+                "routes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/MapRoute"
+                    }
+                },
+                "tracks": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "dateFrom": {
+                    "type": "string"
+                },
+                "dateTo": {
+                    "type": "string"
+                },
+                "words": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/WordTime"
+                    }
+                },
+                "outline": {
+                    "type": "string"
+                },
+                "outlineWidth": {
+                    "type": "number"
+                },
+                "shadow": {
+                    "type": "boolean"
+                },
+                "direction": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "type"
+            ]
+        },
+        "GraphicItem": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "label": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "number"
+                },
+                "color": {
+                    "type": "string"
+                },
+                "at": {
+                    "type": "number"
+                }
+            }
+        },
+        "MapRoute": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "points": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "number"
+                        }
+                    }
+                },
+                "color": {
+                    "type": "string"
+                },
+                "width": {
+                    "type": "number"
+                },
+                "from": {
+                    "type": "number"
+                },
+                "duration": {
+                    "type": "number"
+                }
+            },
+            "required": [
+                "points"
+            ]
+        },
+        "WordTime": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "w": {
+                    "type": "string"
+                },
+                "t": {
+                    "type": "number"
+                },
+                "e": {
+                    "type": "number"
+                },
+                "key": {
+                    "type": "boolean"
+                },
+                "g": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "w",
+                "t",
+                "e"
             ]
         },
         "TransitionSpec": {
