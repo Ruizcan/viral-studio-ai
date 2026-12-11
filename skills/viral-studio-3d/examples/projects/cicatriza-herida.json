@@ -1,0 +1,1450 @@
+{
+ "schemaVersion": 2,
+ "id": "cicatriza-herida",
+ "title": "¿Cómo cicatriza una herida?",
+ "description": "Las cuatro fases de la cicatrización: hemostasia, inflamación, proliferación y remodelación.",
+ "script": [
+  "Te haces un corte. En ese mismo instante, tu cuerpo empieza a *repararlo*.",
+  "Primero llega la *hemostasia*: las plaquetas se adhieren a la zona dañada y una red de *fibrina* forma un coágulo que frena la sangre.",
+  "Después viene la *inflamación*. Neutrófilos y macrófagos llegan para limpiar los restos y frenar a los microbios.",
+  "En la fase de *proliferación*, los fibroblastos fabrican colágeno nuevo y los bordes de la herida se van acercando.",
+  "Arriba, la *costra* protege la herida mientras por debajo se forma tejido nuevo.",
+  "Por último, la *remodelación*, que puede durar hasta un año: el colágeno se reorganiza y la cicatriz se hace más fuerte, pero recupera alrededor del *80 %* de la resistencia original.",
+  "Por eso una cicatriz nunca es igual que la piel original. Si una herida es profunda o se infecta, consulta a un profesional."
+ ],
+ "style": "medico",
+ "quality": "medio",
+ "seed": 21,
+ "meta": {
+  "autor": "Viral Studio AI (demo médica)",
+  "tipo": "educativo",
+  "fuentes": "StatPearls: Wound Healing Phases (NBK470443) y Physiology, Wound Healing (NBK535406), NCBI Bookshelf.",
+  "datos": "Fases solapadas hemostasia-inflamación-proliferación-remodelación; remodelación desde ~día 21 hasta ~1 año; cicatriz ≈ 80 % de la resistencia original (NBK470443).",
+  "hipotesis": "Ninguna: todo el contenido es descripción educativa general; los tiempos varían según la persona y la herida.",
+  "aviso": "Educativo, no es consejo médico ni instrucciones de tratamiento."
+ },
+ "scenes": [
+  {
+   "id": "corte",
+   "name": "La herida",
+   "durationSeconds": 5,
+   "narration": "Te haces un corte. En ese mismo instante, tu cuerpo empieza a *repararlo*.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       -2.16,
+       1.6,
+       4.262
+      ],
+      "target": [
+       0,
+       0.2,
+       0.2
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 5,
+      "position": [
+       0.473,
+       1.2,
+       3.567
+      ],
+      "target": [
+       0,
+       0.2,
+       0.2
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "borde_izq",
+     "position": [
+      -0.775,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_mitad",
+     "params": {
+      "inflamacion": 0.0
+     },
+     "animations": [
+      {
+       "property": "position.x",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": -0.775,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 1.2,
+         "v": -0.925,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "borde_der",
+     "position": [
+      0.775,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_mitad",
+     "params": {
+      "inflamacion": 0.0
+     },
+     "animations": [
+      {
+       "property": "position.x",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": 0.775,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 1.2,
+         "v": 0.925,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "sangre",
+     "position": [
+      0,
+      0.1,
+      0.1
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.45,
+     "component": "histologia.globulos_rojos",
+     "params": {
+      "cantidad": 26
+     },
+     "animations": [
+      {
+       "property": "position.y",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": -0.3,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 5,
+         "v": 0.55,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Anatomía en 3D",
+     "style": "kicker",
+     "y": 0.055,
+     "from": 0.2,
+     "enter": "fade",
+     "accent": "#0b5f6b"
+    },
+    {
+     "text": "¿Cómo cicatriza una herida?",
+     "style": "title",
+     "y": 0.17,
+     "from": 0.5,
+     "enter": "pop",
+     "color": "#ffffff",
+     "box": "#0b4f5ccc"
+    }
+   ],
+   "transition": {
+    "type": "fade",
+    "duration": 0.5
+   }
+  },
+  {
+   "id": "hemostasia",
+   "name": "Hemostasia",
+   "durationSeconds": 6,
+   "narration": "Primero llega la *hemostasia*: las plaquetas se adhieren a la zona dañada y una red de *fibrina* forma un coágulo que frena la sangre.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       0.889,
+       1.2,
+       2.743
+      ],
+      "target": [
+       0,
+       0.3,
+       0.3
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 6,
+      "position": [
+       -0.347,
+       0.8,
+       2.27
+      ],
+      "target": [
+       0,
+       0.3,
+       0.3
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "borde_izq",
+     "position": [
+      -0.925,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_mitad",
+     "params": {
+      "inflamacion": 0.0
+     },
+     "animations": [
+      {
+       "property": "position.x",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": -0.925,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 6,
+         "v": -0.925,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "borde_der",
+     "position": [
+      0.925,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_mitad",
+     "params": {
+      "inflamacion": 0.0
+     },
+     "animations": [
+      {
+       "property": "position.x",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": 0.925,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 6,
+         "v": 0.925,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "coagulo",
+     "position": [
+      0,
+      0.25,
+      0.3
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.32,
+     "component": "histologia.coagulo",
+     "params": {
+      "cantidad": 24
+     },
+     "animations": [
+      {
+       "property": "scale",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": [
+          0.05,
+          0.05,
+          0.05
+         ],
+         "easing": "inOutSine"
+        },
+        {
+         "t": 2.5,
+         "v": [
+          0.32,
+          0.32,
+          0.32
+         ],
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Fase 1",
+     "style": "kicker",
+     "y": 0.055,
+     "from": 0.2,
+     "enter": "fade",
+     "accent": "#0b5f6b"
+    },
+    {
+     "text": "Plaquetas + fibrina",
+     "style": "label",
+     "y": 0.24,
+     "from": 0.8,
+     "enter": "rise"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "inflamacion",
+   "name": "Inflamación",
+   "durationSeconds": 6,
+   "narration": "Después viene la *inflamación*. Neutrófilos y macrófagos llegan para limpiar los restos y frenar a los microbios.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       -0.621,
+       1.15,
+       2.718
+      ],
+      "target": [
+       0,
+       0.35,
+       0.4
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 6,
+      "position": [
+       0.374,
+       0.95,
+       2.161
+      ],
+      "target": [
+       0,
+       0.35,
+       0.4
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "borde_izq",
+     "position": [
+      -0.925,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_mitad",
+     "params": {
+      "inflamacion": 0.6
+     },
+     "animations": [
+      {
+       "property": "position.x",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": -0.925,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 6,
+         "v": -0.925,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "borde_der",
+     "position": [
+      0.925,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_mitad",
+     "params": {
+      "inflamacion": 0.6
+     },
+     "animations": [
+      {
+       "property": "position.x",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": 0.925,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 6,
+         "v": 0.925,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "neutrofilos",
+     "position": [
+      0,
+      0.2,
+      0.35
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.45,
+     "component": "histologia.neutrofilos",
+     "params": {
+      "cantidad": 16,
+      "radio": 0.5
+     }
+    },
+    {
+     "id": "macrofago",
+     "position": [
+      0.05,
+      0.5,
+      0.6
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.28,
+     "component": "histologia.macrofago",
+     "animations": [
+      {
+       "property": "position.y",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": 1.2,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 3,
+         "v": 0.5,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Fase 2",
+     "style": "kicker",
+     "y": 0.055,
+     "from": 0.2,
+     "enter": "fade",
+     "accent": "#0b5f6b"
+    },
+    {
+     "text": "Defensas en acción",
+     "style": "label",
+     "y": 0.24,
+     "from": 0.8,
+     "enter": "rise"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "proliferacion",
+   "name": "Proliferación",
+   "durationSeconds": 6.5,
+   "narration": "En la fase de *proliferación*, los fibroblastos fabrican colágeno nuevo y los bordes de la herida se van acercando.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       1.352,
+       1.5,
+       3.2
+      ],
+      "target": [
+       0,
+       0.3,
+       0.3
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 6.5,
+      "position": [
+       -0.227,
+       1.1,
+       2.89
+      ],
+      "target": [
+       0,
+       0.3,
+       0.3
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "borde_izq",
+     "position": [
+      -0.925,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_mitad",
+     "params": {
+      "inflamacion": 0.0
+     },
+     "animations": [
+      {
+       "property": "position.x",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": -0.925,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 6.5,
+         "v": -0.68,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "borde_der",
+     "position": [
+      0.925,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_mitad",
+     "params": {
+      "inflamacion": 0.0
+     },
+     "animations": [
+      {
+       "property": "position.x",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": 0.925,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 6.5,
+         "v": 0.68,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "fibroblasto",
+     "position": [
+      0,
+      0.3,
+      0.75
+     ],
+     "rotation": [
+      0,
+      0,
+      90
+     ],
+     "scale": 0.32,
+     "component": "histologia.fibroblasto"
+    },
+    {
+     "id": "colageno",
+     "position": [
+      0,
+      0.15,
+      0.4
+     ],
+     "rotation": [
+      0,
+      0,
+      90
+     ],
+     "scale": [
+      0.35,
+      0.35,
+      0.35
+     ],
+     "component": "histologia.colageno",
+     "animations": [
+      {
+       "property": "scale",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": [
+          0.05,
+          0.35,
+          0.35
+         ],
+         "easing": "inOutSine"
+        },
+        {
+         "t": 5,
+         "v": [
+          0.4,
+          0.35,
+          0.35
+         ],
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Fase 3",
+     "style": "kicker",
+     "y": 0.055,
+     "from": 0.2,
+     "enter": "fade",
+     "accent": "#0b5f6b"
+    },
+    {
+     "text": "Colágeno nuevo",
+     "style": "label",
+     "y": 0.24,
+     "from": 0.8,
+     "enter": "rise"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "costra",
+   "name": "La costra",
+   "durationSeconds": 5,
+   "narration": "Arriba, la *costra* protege la herida mientras por debajo se forma tejido nuevo.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       -2.1,
+       2.7,
+       3.637
+      ],
+      "target": [
+       0,
+       0.5,
+       0
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 5,
+      "position": [
+       -0.296,
+       1.9,
+       3.387
+      ],
+      "target": [
+       0,
+       0.5,
+       0
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "borde_izq",
+     "position": [
+      -0.68,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_mitad",
+     "params": {
+      "inflamacion": 0.0
+     },
+     "animations": [
+      {
+       "property": "position.x",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": -0.68,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 5,
+         "v": -0.65,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "borde_der",
+     "position": [
+      0.68,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_mitad",
+     "params": {
+      "inflamacion": 0.0
+     },
+     "animations": [
+      {
+       "property": "position.x",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": 0.68,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 5,
+         "v": 0.65,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "costra",
+     "position": [
+      0,
+      0.74,
+      0.1
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      0.55,
+      0.7,
+      0.9
+     ],
+     "component": "histologia.costra"
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Costra: protección temporal",
+     "style": "label",
+     "y": 0.13,
+     "from": 0.8,
+     "enter": "rise"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "remodelacion",
+   "name": "Remodelación",
+   "durationSeconds": 7,
+   "narration": "Por último, la *remodelación*, que puede durar hasta un año: el colágeno se reorganiza y la cicatriz se hace más fuerte, pero recupera alrededor del *80 %* de la resistencia original.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       1.948,
+       1.8,
+       5.021
+      ],
+      "target": [
+       0,
+       0.2,
+       0.2
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 7,
+      "position": [
+       -0.873,
+       1.2,
+       4.308
+      ],
+      "target": [
+       0,
+       0.2,
+       0.2
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "piel",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_corte"
+    },
+    {
+     "id": "cicatriz",
+     "position": [
+      0.0,
+      0.27,
+      0.62
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      0.25,
+      0.25,
+      0.08
+     ],
+     "component": "histologia.colageno",
+     "params": {
+      "color": "#f7ece4"
+     }
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Fase 4",
+     "style": "kicker",
+     "y": 0.055,
+     "from": 0.2,
+     "enter": "fade",
+     "accent": "#0b5f6b"
+    },
+    {
+     "text": "≈ 80 %",
+     "subtitle": "de la resistencia original",
+     "style": "number",
+     "y": 0.2,
+     "from": 3.2,
+     "enter": "pop",
+     "color": "#0b4f5c",
+     "accent": "#0b4f5c"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  },
+  {
+   "id": "cierre",
+   "name": "Cierre",
+   "durationSeconds": 5,
+   "narration": "Por eso una cicatriz nunca es igual que la piel original. Si una herida es profunda o se infecta, consulta a un profesional.",
+   "environment": {
+    "type": "gradient",
+    "top": "#8fd6de",
+    "bottom": "#1d7584",
+    "horizon": "#bdeef2"
+   },
+   "lights": [
+    {
+     "type": "directional",
+     "direction": [
+      -0.45,
+      -0.8,
+      -0.55
+     ],
+     "color": "#fffaf2",
+     "intensity": 1.5,
+     "castShadow": true
+    },
+    {
+     "type": "point",
+     "position": [
+      2.5,
+      1.5,
+      3.5
+     ],
+     "color": "#bdf3ff",
+     "intensity": 1.0,
+     "range": 12
+    },
+    {
+     "type": "hemisphere",
+     "skyColor": "#eafcff",
+     "groundColor": "#2d7f8a",
+     "intensity": 0.5
+    }
+   ],
+   "camera": {
+    "fov": 34,
+    "keyframes": [
+     {
+      "t": 0,
+      "position": [
+       -1.915,
+       3.0,
+       5.262
+      ],
+      "target": [
+       0,
+       0.4,
+       0
+      ],
+      "easing": "inOutSine"
+     },
+     {
+      "t": 5,
+      "position": [
+       1.605,
+       2.4,
+       5.989
+      ],
+      "target": [
+       0,
+       0.4,
+       0
+      ]
+     }
+    ]
+   },
+   "nodes": [
+    {
+     "id": "piel",
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": 1,
+     "component": "histologia.piel_corte"
+    },
+    {
+     "id": "aposito",
+     "position": [
+      0.6,
+      0.9,
+      0.2
+     ],
+     "rotation": [
+      0,
+      25,
+      0
+     ],
+     "scale": 0.6,
+     "component": "instrumental.aposito",
+     "animations": [
+      {
+       "property": "position.y",
+       "keyframes": [
+        {
+         "t": 0,
+         "v": 2.2,
+         "easing": "inOutSine"
+        },
+        {
+         "t": 2,
+         "v": 0.9,
+         "easing": "inOutSine"
+        }
+       ],
+       "loop": false
+      }
+     ]
+    },
+    {
+     "id": "motas",
+     "particles": {
+      "count": 70,
+      "emitter": "box",
+      "radius": 3.2,
+      "size": 0.018,
+      "color": "#ffffff",
+      "opacity": 0.45,
+      "speed": 0.06,
+      "lifetime": 7,
+      "seed": 3
+     }
+    }
+   ],
+   "texts": [
+    {
+     "text": "Contenido educativo · no sustituye una consulta",
+     "style": "caption",
+     "y": 0.12,
+     "from": 0.6,
+     "enter": "fade"
+    }
+   ],
+   "transition": {
+    "type": "crossfade",
+    "duration": 0.6
+   }
+  }
+ ]
+}

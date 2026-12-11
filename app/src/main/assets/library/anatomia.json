@@ -1,0 +1,2738 @@
+{
+ "category": "anatomia",
+ "label": "Anatomía humana",
+ "items": [
+  {
+   "id": "anatomia.cerebro",
+   "name": "Cerebro",
+   "tags": [
+    "cerebro",
+    "mente",
+    "sueño",
+    "neuronas",
+    "pensar"
+   ],
+   "description": "Cerebro con dos hemisferios, cerebelo y tronco encefálico. Parámetros: color, glow (brillo emisivo 0..3).",
+   "params": {
+    "color": "#e9a3ad",
+    "glow": 0
+   },
+   "previewDistance": 3.2,
+   "nodes": [
+    {
+     "id": "hemisferio_izq",
+     "position": [
+      0.26,
+      0.05,
+      0
+     ],
+     "scale": [
+      0.82,
+      0.78,
+      1.12
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.5,
+      "amplitude": 0.07,
+      "frequency": 6,
+      "seed": 3
+     },
+     "material": {
+      "color": "$color",
+      "texture": "brain",
+      "textureScale": 2,
+      "roughness": 0.5,
+      "emissive": "#ff6f91",
+      "emissiveIntensity": "$glow",
+      "rim": 0.25,
+      "rimColor": "#ffd0dc"
+     }
+    },
+    {
+     "id": "hemisferio_der",
+     "position": [
+      -0.26,
+      0.05,
+      0
+     ],
+     "scale": [
+      0.82,
+      0.78,
+      1.12
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.5,
+      "amplitude": 0.07,
+      "frequency": 6,
+      "seed": 4
+     },
+     "material": {
+      "color": "$color",
+      "texture": "brain",
+      "textureScale": 2,
+      "roughness": 0.5,
+      "emissive": "#ff6f91",
+      "emissiveIntensity": "$glow",
+      "rim": 0.25,
+      "rimColor": "#ffd0dc"
+     }
+    },
+    {
+     "id": "cerebelo",
+     "position": [
+      0,
+      -0.3,
+      -0.38
+     ],
+     "scale": [
+      1.1,
+      0.6,
+      0.8
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.25,
+      "amplitude": 0.05,
+      "frequency": 9,
+      "seed": 5
+     },
+     "material": {
+      "color": "#d88a96",
+      "texture": "brain",
+      "textureScale": 4,
+      "roughness": 0.55
+     }
+    },
+    {
+     "id": "tronco",
+     "position": [
+      0,
+      -0.52,
+      -0.15
+     ],
+     "rotation": [
+      15,
+      0,
+      0
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radiusTop": 0.1,
+      "radiusBottom": 0.07,
+      "height": 0.45,
+      "segments": 20
+     },
+     "material": {
+      "color": "#d9949c",
+      "roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.corazon",
+   "name": "Corazón",
+   "tags": [
+    "corazón",
+    "latido",
+    "sangre",
+    "pulso"
+   ],
+   "description": "Corazón anatómico con aorta y venas que late. Parámetros: period (s por latido), color.",
+   "params": {
+    "period": 0.85,
+    "color": "#b02a33"
+   },
+   "previewDistance": 3.4,
+   "nodes": [
+    {
+     "id": "miocardio",
+     "rotation": [
+      0,
+      0,
+      -18
+     ],
+     "scale": [
+      0.9,
+      1.1,
+      0.85
+     ],
+     "pulse": {
+      "amplitude": 0.07,
+      "period": "$period"
+     },
+     "geometry": {
+      "type": "blob",
+      "radius": 0.55,
+      "amplitude": 0.16,
+      "frequency": 1.6,
+      "seed": 11
+     },
+     "material": {
+      "color": "$color",
+      "texture": "skin",
+      "textureScale": 3,
+      "roughness": 0.38,
+      "rim": 0.3,
+      "rimColor": "#ff8a8a"
+     }
+    },
+    {
+     "id": "aorta",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.1,
+      "path": [
+       [
+        0.05,
+        0.35,
+        0.05
+       ],
+       [
+        0.12,
+        0.8,
+        0.05
+       ],
+       [
+        -0.12,
+        0.95,
+        0
+       ],
+       [
+        -0.32,
+        0.72,
+        -0.05
+       ],
+       [
+        -0.36,
+        0.4,
+        -0.1
+       ]
+      ],
+      "segments": 18
+     },
+     "material": {
+      "color": "#c8323a",
+      "roughness": 0.35
+     }
+    },
+    {
+     "id": "pulmonar",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.08,
+      "path": [
+       [
+        -0.12,
+        0.3,
+        0.25
+       ],
+       [
+        -0.2,
+        0.7,
+        0.2
+       ],
+       [
+        0.25,
+        0.85,
+        0.1
+       ]
+      ],
+      "segments": 16
+     },
+     "material": {
+      "color": "#3e5fc2",
+      "roughness": 0.4
+     }
+    },
+    {
+     "id": "cava",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.08,
+      "path": [
+       [
+        0.35,
+        0.25,
+        -0.1
+       ],
+       [
+        0.42,
+        0.7,
+        -0.12
+       ],
+       [
+        0.42,
+        1.05,
+        -0.12
+       ]
+      ],
+      "segments": 16
+     },
+     "material": {
+      "color": "#3550a8",
+      "roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.pulmones",
+   "name": "Pulmones",
+   "tags": [
+    "pulmones",
+    "respirar",
+    "aire",
+    "oxígeno"
+   ],
+   "description": "Pulmones que respiran con tráquea y bronquios. Parámetro: breath (s por respiración).",
+   "params": {
+    "breath": 4
+   },
+   "previewDistance": 4,
+   "nodes": [
+    {
+     "id": "pulmones",
+     "animations": [
+      {
+       "property": "scale",
+       "loop": true,
+       "keyframes": [
+        {
+         "t": 0,
+         "v": [
+          1,
+          1,
+          1
+         ],
+         "easing": "inOutSine"
+        },
+        {
+         "t": 2,
+         "v": [
+          1.06,
+          1.08,
+          1.06
+         ],
+         "easing": "inOutSine"
+        },
+        {
+         "t": 4,
+         "v": [
+          1,
+          1,
+          1
+         ]
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "position": [
+        0.4,
+        0,
+        0
+       ],
+       "scale": [
+        0.62,
+        1.05,
+        0.62
+       ],
+       "geometry": {
+        "type": "blob",
+        "radius": 0.6,
+        "amplitude": 0.1,
+        "frequency": 2.2,
+        "seed": 21
+       },
+       "material": {
+        "color": "#e8909b",
+        "texture": "skin",
+        "textureScale": 4,
+        "roughness": 0.55,
+        "rim": 0.3
+       }
+      },
+      {
+       "position": [
+        -0.4,
+        0,
+        0
+       ],
+       "scale": [
+        0.6,
+        1.0,
+        0.6
+       ],
+       "geometry": {
+        "type": "blob",
+        "radius": 0.6,
+        "amplitude": 0.1,
+        "frequency": 2.2,
+        "seed": 22
+       },
+       "material": {
+        "color": "#e8909b",
+        "texture": "skin",
+        "textureScale": 4,
+        "roughness": 0.55,
+        "rim": 0.3
+       }
+      }
+     ]
+    },
+    {
+     "id": "traquea",
+     "position": [
+      0,
+      0.75,
+      0
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.07,
+      "height": 0.6,
+      "segments": 18
+     },
+     "material": {
+      "color": "#f0d5d0",
+      "texture": "stripes",
+      "textureScale": 6,
+      "roughness": 0.5
+     }
+    },
+    {
+     "id": "bronquios",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.05,
+      "path": [
+       [
+        0.35,
+        0.15,
+        0
+       ],
+       [
+        0.15,
+        0.4,
+        0
+       ],
+       [
+        0,
+        0.48,
+        0
+       ],
+       [
+        -0.15,
+        0.4,
+        0
+       ],
+       [
+        -0.35,
+        0.15,
+        0
+       ]
+      ],
+      "segments": 14
+     },
+     "material": {
+      "color": "#f0d5d0",
+      "roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.ojo",
+   "name": "Ojo",
+   "tags": [
+    "ojo",
+    "vista",
+    "mirada"
+   ],
+   "description": "Globo ocular con iris y pupila. Parámetro: iris (color).",
+   "params": {
+    "iris": "#3b7dd8"
+   },
+   "previewDistance": 2.6,
+   "nodes": [
+    {
+     "id": "esclerotica",
+     "geometry": {
+      "type": "sphere",
+      "radius": 0.5,
+      "segments": 48,
+      "rings": 32
+     },
+     "material": {
+      "color": "#f4f1ec",
+      "roughness": 0.25,
+      "texture": "marble",
+      "textureScale": 1
+     }
+    },
+    {
+     "id": "iris",
+     "position": [
+      0,
+      0,
+      0.47
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ],
+     "geometry": {
+      "type": "disk",
+      "radius": 0.2,
+      "segments": 40
+     },
+     "material": {
+      "color": "$iris",
+      "texture": "noise",
+      "textureScale": 6,
+      "roughness": 0.3
+     }
+    },
+    {
+     "id": "pupila",
+     "position": [
+      0,
+      0,
+      0.485
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ],
+     "geometry": {
+      "type": "disk",
+      "radius": 0.085,
+      "segments": 32
+     },
+     "material": {
+      "color": "#050505",
+      "roughness": 0.1
+     }
+    },
+    {
+     "id": "cornea",
+     "position": [
+      0,
+      0,
+      0.12
+     ],
+     "geometry": {
+      "type": "sphere",
+      "radius": 0.42,
+      "segments": 40,
+      "rings": 24
+     },
+     "material": {
+      "color": "#ffffff",
+      "opacity": 0.12,
+      "roughness": 0.02
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.neurona",
+   "name": "Neurona",
+   "tags": [
+    "neurona",
+    "cerebro",
+    "señal",
+    "sinapsis"
+   ],
+   "description": "Neurona brillante con dendritas y axón. Parámetro: color (brillo).",
+   "params": {
+    "color": "#62d0ff"
+   },
+   "previewDistance": 4,
+   "nodes": [
+    {
+     "id": "soma",
+     "geometry": {
+      "type": "blob",
+      "radius": 0.28,
+      "amplitude": 0.2,
+      "frequency": 2,
+      "seed": 31
+     },
+     "material": {
+      "color": "$color",
+      "emissive": "$color",
+      "emissiveIntensity": 1.2,
+      "roughness": 0.4
+     }
+    },
+    {
+     "geometry": {
+      "type": "tube",
+      "radius": 0.035,
+      "radiusTop": 0.008,
+      "path": [
+       [
+        0,
+        0.2,
+        0
+       ],
+       [
+        0.2,
+        0.6,
+        0.1
+       ],
+       [
+        0.1,
+        1.0,
+        0.2
+       ]
+      ],
+      "segments": 10
+     },
+     "material": {
+      "color": "$color",
+      "emissive": "$color",
+      "emissiveIntensity": 0.8
+     }
+    },
+    {
+     "geometry": {
+      "type": "tube",
+      "radius": 0.035,
+      "radiusTop": 0.008,
+      "path": [
+       [
+        0.15,
+        0.1,
+        0
+       ],
+       [
+        0.6,
+        0.35,
+        -0.1
+       ],
+       [
+        0.95,
+        0.3,
+        -0.3
+       ]
+      ],
+      "segments": 10
+     },
+     "material": {
+      "color": "$color",
+      "emissive": "$color",
+      "emissiveIntensity": 0.8
+     }
+    },
+    {
+     "geometry": {
+      "type": "tube",
+      "radius": 0.035,
+      "radiusTop": 0.008,
+      "path": [
+       [
+        -0.15,
+        0.1,
+        0
+       ],
+       [
+        -0.55,
+        0.45,
+        0.1
+       ],
+       [
+        -0.9,
+        0.5,
+        0.3
+       ]
+      ],
+      "segments": 10
+     },
+     "material": {
+      "color": "$color",
+      "emissive": "$color",
+      "emissiveIntensity": 0.8
+     }
+    },
+    {
+     "geometry": {
+      "type": "tube",
+      "radius": 0.03,
+      "radiusTop": 0.008,
+      "path": [
+       [
+        0,
+        0.1,
+        0.15
+       ],
+       [
+        0.1,
+        0.3,
+        0.6
+       ],
+       [
+        -0.1,
+        0.5,
+        0.9
+       ]
+      ],
+      "segments": 10
+     },
+     "material": {
+      "color": "$color",
+      "emissive": "$color",
+      "emissiveIntensity": 0.8
+     }
+    },
+    {
+     "id": "axon",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.04,
+      "radiusTop": 0.02,
+      "path": [
+       [
+        0,
+        -0.2,
+        0
+       ],
+       [
+        0.1,
+        -0.9,
+        0.1
+       ],
+       [
+        -0.1,
+        -1.6,
+        0
+       ],
+       [
+        0.05,
+        -2.3,
+        -0.1
+       ]
+      ],
+      "segments": 12
+     },
+     "material": {
+      "color": "$color",
+      "emissive": "$color",
+      "emissiveIntensity": 0.6
+     }
+    },
+    {
+     "id": "impulso",
+     "particles": {
+      "count": 60,
+      "emitter": "point",
+      "size": 0.05,
+      "color": "#ffffff",
+      "color2": "$color",
+      "lifetime": 1.2,
+      "speed": 1.8,
+      "direction": [
+       0,
+       -1,
+       0
+      ],
+      "spread": 8,
+      "seed": 32
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.cuerpo",
+   "name": "Cuerpo humano",
+   "tags": [
+    "cuerpo",
+    "persona",
+    "humano",
+    "dormir"
+   ],
+   "description": "Figura humana con esqueleto animado (clips: idle, walk, wave, talk, celebrate).",
+   "params": {
+    "clip": "idle",
+    "tint": "#ffffff"
+   },
+   "clips": [
+    "idle",
+    "walk",
+    "wave",
+    "talk",
+    "celebrate"
+   ],
+   "previewDistance": 3.6,
+   "previewHeight": 0.9,
+   "nodes": [
+    {
+     "model": {
+      "asset": "library:persona",
+      "clip": "$clip",
+      "tint": "$tint"
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.celula",
+   "name": "Célula",
+   "tags": [
+    "célula",
+    "biología",
+    "adn",
+    "microscopio"
+   ],
+   "description": "Célula translúcida con núcleo y orgánulos.",
+   "params": {
+    "color": "#7fe0c8"
+   },
+   "previewDistance": 3.2,
+   "nodes": [
+    {
+     "id": "membrana",
+     "geometry": {
+      "type": "blob",
+      "radius": 0.9,
+      "amplitude": 0.06,
+      "frequency": 1.5,
+      "seed": 41
+     },
+     "material": {
+      "color": "$color",
+      "opacity": 0.35,
+      "roughness": 0.2,
+      "rim": 0.8,
+      "rimColor": "$color"
+     }
+    },
+    {
+     "id": "nucleo",
+     "position": [
+      0.1,
+      0.05,
+      0
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.32,
+      "amplitude": 0.08,
+      "frequency": 2.5,
+      "seed": 42
+     },
+     "material": {
+      "color": "#8a5cd6",
+      "texture": "noise",
+      "textureScale": 3,
+      "roughness": 0.4,
+      "emissive": "#5a2fa0",
+      "emissiveIntensity": 0.4
+     }
+    },
+    {
+     "id": "organulos",
+     "spin": [
+      0,
+      8,
+      0
+     ],
+     "geometry": {
+      "type": "capsule",
+      "radius": 0.04,
+      "height": 0.08,
+      "segments": 10,
+      "rings": 8
+     },
+     "instances": {
+      "count": 40,
+      "distribution": "sphere",
+      "radius": 0.7,
+      "innerRadius": 0.4,
+      "scaleMin": 0.6,
+      "scaleMax": 1.4,
+      "spin": 30,
+      "seed": 43
+     },
+     "material": {
+      "color": "#ffb347",
+      "roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.diente",
+   "name": "Diente (molar)",
+   "tags": [
+    "diente",
+    "muela",
+    "molar",
+    "dentista",
+    "esmalte",
+    "caries"
+   ],
+   "description": "Molar con corona de cúspides y dos raíces. Parámetro: color.",
+   "params": {
+    "color": "#f6f1e4"
+   },
+   "previewDistance": 2.6,
+   "previewHeight": 0.1,
+   "nodes": [
+    {
+     "id": "corona",
+     "position": [
+      0,
+      0.35,
+      0
+     ],
+     "scale": [
+      1,
+      0.62,
+      0.9
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.45,
+      "amplitude": 0.1,
+      "frequency": 2.6,
+      "seed": 71
+     },
+     "material": {
+      "color": "$color",
+      "roughness": 0.18,
+      "rim": 0.25
+     }
+    },
+    {
+     "id": "cuello",
+     "position": [
+      0,
+      0.08,
+      0
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radiusTop": 0.38,
+      "radiusBottom": 0.3,
+      "height": 0.25,
+      "segments": 28
+     },
+     "material": {
+      "color": "#efe3c8",
+      "roughness": 0.35
+     }
+    },
+    {
+     "id": "raiz_a",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.15,
+      "radiusTop": 0.04,
+      "path": [
+       [
+        -0.15,
+        0.0,
+        0
+       ],
+       [
+        -0.2,
+        -0.45,
+        0
+       ],
+       [
+        -0.17,
+        -0.9,
+        0.02
+       ]
+      ],
+      "segments": 18
+     },
+     "material": {
+      "color": "#ecdcb8",
+      "roughness": 0.4
+     }
+    },
+    {
+     "id": "raiz_b",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.15,
+      "radiusTop": 0.04,
+      "path": [
+       [
+        0.15,
+        0.0,
+        0
+       ],
+       [
+        0.22,
+        -0.45,
+        0
+       ],
+       [
+        0.2,
+        -0.88,
+        -0.02
+       ]
+      ],
+      "segments": 18
+     },
+     "material": {
+      "color": "#ecdcb8",
+      "roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.diente_corte",
+   "name": "Diente en corte",
+   "tags": [
+    "diente",
+    "esmalte",
+    "dentina",
+    "pulpa",
+    "nervio",
+    "corte",
+    "caries"
+   ],
+   "description": "Diente abierto por la mitad: esmalte, dentina y pulpa con vasos y nervio.",
+   "params": {},
+   "previewDistance": 3.8,
+   "nodes": [
+    {
+     "id": "esmalte",
+     "geometry": {
+      "type": "lathe",
+      "cut": true,
+      "segments": 36,
+      "profile": [
+       [
+        0.0,
+        0.82
+       ],
+       [
+        0.25,
+        0.8
+       ],
+       [
+        0.42,
+        0.62
+       ],
+       [
+        0.45,
+        0.35
+       ],
+       [
+        0.38,
+        0.12
+       ]
+      ]
+     },
+     "material": {
+      "color": "#f6f1e4",
+      "roughness": 0.18,
+      "rim": 0.25
+     }
+    },
+    {
+     "id": "dentina",
+     "position": [
+      0,
+      0,
+      0.003
+     ],
+     "geometry": {
+      "type": "lathe",
+      "cut": true,
+      "segments": 36,
+      "profile": [
+       [
+        0.0,
+        0.7
+       ],
+       [
+        0.3,
+        0.66
+       ],
+       [
+        0.38,
+        0.4
+       ],
+       [
+        0.36,
+        0.1
+       ],
+       [
+        0.3,
+        -0.4
+       ],
+       [
+        0.18,
+        -1.0
+       ],
+       [
+        0.0,
+        -1.08
+       ]
+      ]
+     },
+     "material": {
+      "color": "#f1d9a2",
+      "roughness": 0.45,
+      "texture": "noise",
+      "textureScale": 4
+     }
+    },
+    {
+     "id": "pulpa",
+     "position": [
+      0,
+      0,
+      0.006
+     ],
+     "geometry": {
+      "type": "lathe",
+      "cut": true,
+      "segments": 28,
+      "profile": [
+       [
+        0.0,
+        0.42
+       ],
+       [
+        0.16,
+        0.38
+       ],
+       [
+        0.18,
+        0.1
+       ],
+       [
+        0.1,
+        -0.4
+       ],
+       [
+        0.04,
+        -0.98
+       ],
+       [
+        0.0,
+        -1.02
+       ]
+      ]
+     },
+     "material": {
+      "color": "#d8636d",
+      "roughness": 0.4,
+      "emissive": "#ff5a6a",
+      "emissiveIntensity": 0.1
+     }
+    },
+    {
+     "id": "nervio_pulpar",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.012,
+      "path": [
+       [
+        0.02,
+        -1.0,
+        0.01
+       ],
+       [
+        0.03,
+        -0.3,
+        0.01
+       ],
+       [
+        0.05,
+        0.3,
+        0.01
+       ]
+      ],
+      "segments": 10
+     },
+     "material": {
+      "color": "#f2d15c",
+      "emissive": "#ffd84a",
+      "emissiveIntensity": 0.4
+     }
+    },
+    {
+     "id": "encia",
+     "position": [
+      0,
+      -0.12,
+      -0.25
+     ],
+     "geometry": {
+      "type": "tissue",
+      "width": 1.6,
+      "height": 0.4,
+      "depth": 0.5,
+      "amplitude": 0.03,
+      "amplitudeBottom": 0.0,
+      "frequency": 2,
+      "seed": 3,
+      "segments": 40
+     },
+     "material": {
+      "color": "#e58b95",
+      "roughness": 0.4,
+      "texture": "skin",
+      "textureScale": 3
+     }
+    },
+    {
+     "id": "hueso_maxilar",
+     "position": [
+      0,
+      -0.7,
+      -0.25
+     ],
+     "geometry": {
+      "type": "tissue",
+      "width": 1.6,
+      "height": 0.8,
+      "depth": 0.5,
+      "amplitude": 0.0,
+      "amplitudeBottom": 0.0,
+      "frequency": 2,
+      "seed": 4,
+      "segments": 24
+     },
+     "material": {
+      "color": "#efe6d2",
+      "texture": "bone",
+      "textureScale": 2,
+      "roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.lengua",
+   "name": "Lengua",
+   "tags": [
+    "lengua",
+    "gusto",
+    "boca",
+    "papilas"
+   ],
+   "description": "Lengua con superficie de papilas. Parámetro: color.",
+   "params": {
+    "color": "#d9707a"
+   },
+   "previewDistance": 3,
+   "nodes": [
+    {
+     "id": "lengua",
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": [
+      0.75,
+      1.3,
+      0.32
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.6,
+      "amplitude": 0.04,
+      "frequency": 4,
+      "seed": 81
+     },
+     "material": {
+      "color": "$color",
+      "texture": "epithelium",
+      "textureScale": 8,
+      "roughness": 0.42,
+      "rim": 0.25
+     }
+    },
+    {
+     "id": "surco",
+     "position": [
+      0,
+      0.17,
+      0.1
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ],
+     "scale": [
+      0.02,
+      1,
+      0.02
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radius": 1,
+      "height": 1.0,
+      "segments": 8
+     },
+     "material": {
+      "color": "#a94a56",
+      "roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.oreja",
+   "name": "Oreja (oído externo)",
+   "tags": [
+    "oreja",
+    "oído",
+    "audición",
+    "pabellón",
+    "cartílago"
+   ],
+   "description": "Pabellón auricular: hélix, concha, antihélix y lóbulo. Parámetro: piel.",
+   "params": {
+    "piel": "#e8b896"
+   },
+   "previewDistance": 2.8,
+   "nodes": [
+    {
+     "id": "pabellon",
+     "position": [
+      0.15,
+      0.05,
+      -0.06
+     ],
+     "scale": [
+      0.85,
+      1.2,
+      0.25
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.45,
+      "amplitude": 0.06,
+      "seed": 91
+     },
+     "material": {
+      "color": "$piel",
+      "texture": "skin",
+      "textureScale": 3,
+      "roughness": 0.5
+     }
+    },
+    {
+     "id": "helix",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.07,
+      "path": [
+       [
+        0.0,
+        0.55,
+        0
+       ],
+       [
+        0.32,
+        0.52,
+        0.02
+       ],
+       [
+        0.45,
+        0.2,
+        0.04
+       ],
+       [
+        0.38,
+        -0.2,
+        0.04
+       ],
+       [
+        0.18,
+        -0.42,
+        0.02
+       ]
+      ],
+      "segments": 20
+     },
+     "material": {
+      "color": "$piel",
+      "texture": "skin",
+      "textureScale": 3,
+      "roughness": 0.5
+     }
+    },
+    {
+     "id": "antihelix",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.04,
+      "path": [
+       [
+        0.12,
+        0.35,
+        0.06
+       ],
+       [
+        0.28,
+        0.15,
+        0.07
+       ],
+       [
+        0.22,
+        -0.12,
+        0.06
+       ]
+      ],
+      "segments": 14
+     },
+     "material": {
+      "color": "$piel",
+      "roughness": 0.5
+     }
+    },
+    {
+     "id": "concha",
+     "position": [
+      0.12,
+      0.0,
+      0.03
+     ],
+     "rotation": [
+      90,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1.3
+     ],
+     "geometry": {
+      "type": "disk",
+      "radius": 0.13,
+      "segments": 24
+     },
+     "material": {
+      "color": "#b9786a",
+      "roughness": 0.6
+     }
+    },
+    {
+     "id": "lobulo",
+     "position": [
+      0.12,
+      -0.45,
+      0.0
+     ],
+     "scale": [
+      1,
+      1.1,
+      0.5
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.14,
+      "amplitude": 0.05,
+      "seed": 92
+     },
+     "material": {
+      "color": "$piel",
+      "texture": "skin",
+      "textureScale": 3,
+      "roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.cabeza",
+   "name": "Cabeza y rostro",
+   "tags": [
+    "cabeza",
+    "rostro",
+    "cara",
+    "piel",
+    "facial"
+   ],
+   "description": "Cabeza estilizada con ojos, nariz, boca y orejas. Parámetros: piel, ojos (color del iris).",
+   "params": {
+    "piel": "#e8b896",
+    "ojos": "#5a3b22"
+   },
+   "previewDistance": 3.4,
+   "previewHeight": 0.1,
+   "nodes": [
+    {
+     "id": "craneo",
+     "scale": [
+      0.86,
+      1.08,
+      0.95
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.62,
+      "amplitude": 0.03,
+      "frequency": 1.5,
+      "seed": 101
+     },
+     "material": {
+      "color": "$piel",
+      "texture": "skin",
+      "textureScale": 3,
+      "roughness": 0.5,
+      "rim": 0.2
+     }
+    },
+    {
+     "id": "mandibula",
+     "position": [
+      0,
+      -0.38,
+      0.12
+     ],
+     "scale": [
+      0.72,
+      0.5,
+      0.78
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.5,
+      "amplitude": 0.03,
+      "seed": 102
+     },
+     "material": {
+      "color": "$piel",
+      "texture": "skin",
+      "textureScale": 3,
+      "roughness": 0.5
+     }
+    },
+    {
+     "id": "cuello",
+     "position": [
+      0,
+      -0.85,
+      -0.05
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radiusTop": 0.26,
+      "radiusBottom": 0.3,
+      "height": 0.5,
+      "segments": 28
+     },
+     "material": {
+      "color": "$piel",
+      "texture": "skin",
+      "textureScale": 3,
+      "roughness": 0.5
+     }
+    },
+    {
+     "id": "nariz",
+     "position": [
+      0,
+      -0.05,
+      0.6
+     ],
+     "rotation": [
+      -20,
+      0,
+      0
+     ],
+     "scale": [
+      0.8,
+      1.4,
+      0.9
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.1,
+      "amplitude": 0.05,
+      "seed": 103
+     },
+     "material": {
+      "color": "$piel",
+      "roughness": 0.45
+     }
+    },
+    {
+     "id": "ojo_izq",
+     "position": [
+      -0.2,
+      0.12,
+      0.5
+     ],
+     "scale": 0.17,
+     "component": "anatomia.ojo",
+     "params": {
+      "iris": "$ojos"
+     }
+    },
+    {
+     "id": "ojo_der",
+     "position": [
+      0.2,
+      0.12,
+      0.5
+     ],
+     "scale": 0.17,
+     "component": "anatomia.ojo",
+     "params": {
+      "iris": "$ojos"
+     }
+    },
+    {
+     "id": "ceja_izq",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.02,
+      "path": [
+       [
+        -0.3,
+        0.27,
+        0.5
+       ],
+       [
+        -0.2,
+        0.3,
+        0.55
+       ],
+       [
+        -0.1,
+        0.27,
+        0.57
+       ]
+      ],
+      "segments": 8
+     },
+     "material": {
+      "color": "#3b2a20",
+      "roughness": 0.8
+     }
+    },
+    {
+     "id": "ceja_der",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.02,
+      "path": [
+       [
+        0.1,
+        0.27,
+        0.57
+       ],
+       [
+        0.2,
+        0.3,
+        0.55
+       ],
+       [
+        0.3,
+        0.27,
+        0.5
+       ]
+      ],
+      "segments": 8
+     },
+     "material": {
+      "color": "#3b2a20",
+      "roughness": 0.8
+     }
+    },
+    {
+     "id": "labios",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.03,
+      "path": [
+       [
+        -0.14,
+        -0.32,
+        0.5
+       ],
+       [
+        0,
+        -0.35,
+        0.56
+       ],
+       [
+        0.14,
+        -0.32,
+        0.5
+       ]
+      ],
+      "segments": 10
+     },
+     "material": {
+      "color": "#c86d6d",
+      "roughness": 0.4
+     }
+    },
+    {
+     "id": "oreja_izq",
+     "position": [
+      -0.55,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0,
+      -80,
+      0
+     ],
+     "scale": 0.45,
+     "component": "anatomia.oreja",
+     "params": {
+      "piel": "$piel"
+     }
+    },
+    {
+     "id": "oreja_der",
+     "position": [
+      0.55,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0,
+      80,
+      0
+     ],
+     "scale": 0.45,
+     "component": "anatomia.oreja",
+     "params": {
+      "piel": "$piel"
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.estomago",
+   "name": "Estómago",
+   "tags": [
+    "estómago",
+    "digestión",
+    "ácido",
+    "comida",
+    "gastritis"
+   ],
+   "description": "Estómago en forma de J con esófago y duodeno. Parámetro: color.",
+   "params": {
+    "color": "#e08a7a"
+   },
+   "previewDistance": 3.6,
+   "nodes": [
+    {
+     "id": "cuerpo",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.42,
+      "radiusTop": 0.17,
+      "path": [
+       [
+        -0.3,
+        0.6,
+        0
+       ],
+       [
+        -0.45,
+        0.05,
+        0.02
+       ],
+       [
+        -0.1,
+        -0.5,
+        0.05
+       ],
+       [
+        0.4,
+        -0.45,
+        0.02
+       ],
+       [
+        0.7,
+        -0.1,
+        0
+       ]
+      ],
+      "segments": 32,
+      "rings": 20
+     },
+     "material": {
+      "color": "$color",
+      "texture": "skin",
+      "textureScale": 4,
+      "roughness": 0.42,
+      "rim": 0.3
+     }
+    },
+    {
+     "id": "fundus",
+     "position": [
+      -0.25,
+      0.55,
+      0
+     ],
+     "geometry": {
+      "type": "sphere",
+      "radius": 0.4,
+      "segments": 28,
+      "rings": 18
+     },
+     "material": {
+      "color": "$color",
+      "texture": "skin",
+      "textureScale": 4,
+      "roughness": 0.42,
+      "rim": 0.3
+     }
+    },
+    {
+     "id": "esofago",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.1,
+      "path": [
+       [
+        0.05,
+        1.5,
+        -0.05
+       ],
+       [
+        0.0,
+        1.05,
+        0
+       ],
+       [
+        -0.08,
+        0.78,
+        0
+       ]
+      ],
+      "segments": 16
+     },
+     "material": {
+      "color": "#e6a594",
+      "texture": "stripes",
+      "textureScale": 8,
+      "roughness": 0.5
+     }
+    },
+    {
+     "id": "duodeno",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.11,
+      "path": [
+       [
+        0.68,
+        -0.1,
+        0
+       ],
+       [
+        0.95,
+        0.1,
+        0
+       ],
+       [
+        1.05,
+        -0.3,
+        0
+       ],
+       [
+        0.85,
+        -0.6,
+        0
+       ]
+      ],
+      "segments": 16
+     },
+     "material": {
+      "color": "#e9b07c",
+      "roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.rinon",
+   "name": "Riñón",
+   "tags": [
+    "riñón",
+    "orina",
+    "filtrar",
+    "sangre",
+    "uréter"
+   ],
+   "description": "Riñón en forma de judía con arteria, vena y uréter. Parámetro: color.",
+   "params": {
+    "color": "#9e3b3b"
+   },
+   "previewDistance": 3,
+   "nodes": [
+    {
+     "id": "rinon",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.36,
+      "radiusTop": 0.34,
+      "path": [
+       [
+        0.05,
+        0.6,
+        0
+       ],
+       [
+        -0.3,
+        0.3,
+        0
+       ],
+       [
+        -0.36,
+        -0.1,
+        0
+       ],
+       [
+        -0.2,
+        -0.5,
+        0
+       ],
+       [
+        0.08,
+        -0.62,
+        0
+       ]
+      ],
+      "segments": 32,
+      "rings": 16
+     },
+     "material": {
+      "color": "$color",
+      "texture": "skin",
+      "textureScale": 3,
+      "roughness": 0.35,
+      "rim": 0.3
+     }
+    },
+    {
+     "id": "polo_sup",
+     "position": [
+      0.05,
+      0.6,
+      0
+     ],
+     "geometry": {
+      "type": "sphere",
+      "radius": 0.34,
+      "segments": 24,
+      "rings": 14
+     },
+     "material": {
+      "color": "$color",
+      "texture": "skin",
+      "textureScale": 3,
+      "roughness": 0.35
+     }
+    },
+    {
+     "id": "polo_inf",
+     "position": [
+      0.08,
+      -0.62,
+      0
+     ],
+     "geometry": {
+      "type": "sphere",
+      "radius": 0.34,
+      "segments": 24,
+      "rings": 14
+     },
+     "material": {
+      "color": "$color",
+      "texture": "skin",
+      "textureScale": 3,
+      "roughness": 0.35
+     }
+    },
+    {
+     "id": "arteria",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.06,
+      "path": [
+       [
+        0.1,
+        0.12,
+        0.05
+       ],
+       [
+        0.5,
+        0.15,
+        0.05
+       ],
+       [
+        0.9,
+        0.2,
+        0
+       ]
+      ],
+      "segments": 12
+     },
+     "material": {
+      "color": "#c8323a"
+     }
+    },
+    {
+     "id": "vena",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.07,
+      "path": [
+       [
+        0.1,
+        -0.02,
+        0.0
+       ],
+       [
+        0.5,
+        -0.02,
+        0.0
+       ],
+       [
+        0.9,
+        0.02,
+        -0.05
+       ]
+      ],
+      "segments": 12
+     },
+     "material": {
+      "color": "#3550a8"
+     }
+    },
+    {
+     "id": "ureter",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.04,
+      "path": [
+       [
+        0.1,
+        -0.15,
+        -0.02
+       ],
+       [
+        0.35,
+        -0.4,
+        0
+       ],
+       [
+        0.4,
+        -1.2,
+        0
+       ]
+      ],
+      "segments": 12
+     },
+     "material": {
+      "color": "#f0d690"
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.higado",
+   "name": "Hígado",
+   "tags": [
+    "hígado",
+    "digestión",
+    "toxinas",
+    "bilis",
+    "alcohol"
+   ],
+   "description": "Hígado con lóbulo derecho e izquierdo y vesícula biliar. Parámetro: color.",
+   "params": {
+    "color": "#8a3324"
+   },
+   "previewDistance": 3.6,
+   "nodes": [
+    {
+     "id": "lobulo_der",
+     "position": [
+      -0.35,
+      0,
+      0
+     ],
+     "scale": [
+      1.05,
+      0.62,
+      0.75
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.62,
+      "amplitude": 0.06,
+      "seed": 111
+     },
+     "material": {
+      "color": "$color",
+      "texture": "skin",
+      "textureScale": 3,
+      "roughness": 0.32,
+      "rim": 0.3
+     }
+    },
+    {
+     "id": "lobulo_izq",
+     "position": [
+      0.45,
+      0.08,
+      0.05
+     ],
+     "rotation": [
+      0,
+      0,
+      -12
+     ],
+     "scale": [
+      1.0,
+      0.38,
+      0.6
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.5,
+      "amplitude": 0.06,
+      "seed": 112
+     },
+     "material": {
+      "color": "$color",
+      "texture": "skin",
+      "textureScale": 3,
+      "roughness": 0.32,
+      "rim": 0.3
+     }
+    },
+    {
+     "id": "vesicula",
+     "position": [
+      -0.25,
+      -0.35,
+      0.35
+     ],
+     "rotation": [
+      0,
+      0,
+      20
+     ],
+     "scale": [
+      0.6,
+      1,
+      0.6
+     ],
+     "geometry": {
+      "type": "capsule",
+      "radius": 0.12,
+      "height": 0.2,
+      "segments": 18
+     },
+     "material": {
+      "color": "#4f8a3c",
+      "roughness": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.musculo",
+   "name": "Músculo (bíceps)",
+   "tags": [
+    "músculo",
+    "bíceps",
+    "fuerza",
+    "tendón",
+    "contracción"
+   ],
+   "description": "Músculo fusiforme con fibras estriadas y tendones. Parámetro: contraccion (0..1, se ensancha y acorta).",
+   "params": {
+    "contraccion": 0
+   },
+   "previewDistance": 4.8,
+   "nodes": [
+    {
+     "id": "vientre",
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "geometry": {
+      "type": "lathe",
+      "segments": 36,
+      "profile": [
+       [
+        0.0,
+        1.0
+       ],
+       [
+        0.12,
+        0.85
+       ],
+       [
+        0.3,
+        0.5
+       ],
+       [
+        0.36,
+        0.1
+       ],
+       [
+        0.32,
+        -0.3
+       ],
+       [
+        0.18,
+        -0.72
+       ],
+       [
+        0.0,
+        -0.9
+       ]
+      ]
+     },
+     "material": {
+      "color": "#b8434a",
+      "texture": "muscle",
+      "textureScale": 3,
+      "roughness": 0.42,
+      "rim": 0.3
+     }
+    },
+    {
+     "id": "tendon_sup",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.07,
+      "radiusTop": 0.05,
+      "path": [
+       [
+        0,
+        0.95,
+        0
+       ],
+       [
+        0.02,
+        1.35,
+        0
+       ],
+       [
+        0.0,
+        1.6,
+        0
+       ]
+      ],
+      "segments": 12
+     },
+     "material": {
+      "color": "#f1ecdf",
+      "roughness": 0.35,
+      "texture": "collagen",
+      "textureScale": 4
+     }
+    },
+    {
+     "id": "tendon_inf",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.07,
+      "radiusTop": 0.05,
+      "path": [
+       [
+        0,
+        -0.85,
+        0
+       ],
+       [
+        0.02,
+        -1.2,
+        0
+       ],
+       [
+        0.0,
+        -1.45,
+        0
+       ]
+      ],
+      "segments": 12
+     },
+     "material": {
+      "color": "#f1ecdf",
+      "roughness": 0.35,
+      "texture": "collagen",
+      "textureScale": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.rodilla",
+   "name": "Articulación de la rodilla",
+   "tags": [
+    "rodilla",
+    "articulación",
+    "cartílago",
+    "menisco",
+    "ligamento",
+    "hueso"
+   ],
+   "description": "Rodilla: extremos del fémur y la tibia con cartílago, meniscos, rótula y ligamentos.",
+   "params": {},
+   "previewDistance": 4.6,
+   "nodes": [
+    {
+     "id": "femur",
+     "position": [
+      0,
+      0.55,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      180
+     ],
+     "geometry": {
+      "type": "lathe",
+      "segments": 32,
+      "profile": [
+       [
+        0.0,
+        0.35
+       ],
+       [
+        0.33,
+        0.32
+       ],
+       [
+        0.42,
+        0.18
+       ],
+       [
+        0.36,
+        0.02
+       ],
+       [
+        0.2,
+        -0.2
+       ],
+       [
+        0.16,
+        -0.9
+       ],
+       [
+        0.0,
+        -0.92
+       ]
+      ]
+     },
+     "material": {
+      "color": "#efe6d2",
+      "texture": "bone",
+      "textureScale": 2,
+      "roughness": 0.55
+     }
+    },
+    {
+     "id": "tibia",
+     "position": [
+      0,
+      -0.55,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "geometry": {
+      "type": "lathe",
+      "segments": 32,
+      "profile": [
+       [
+        0.0,
+        0.35
+       ],
+       [
+        0.33,
+        0.32
+       ],
+       [
+        0.42,
+        0.18
+       ],
+       [
+        0.36,
+        0.02
+       ],
+       [
+        0.2,
+        -0.2
+       ],
+       [
+        0.16,
+        -0.9
+       ],
+       [
+        0.0,
+        -0.92
+       ]
+      ]
+     },
+     "material": {
+      "color": "#efe6d2",
+      "texture": "bone",
+      "textureScale": 2,
+      "roughness": 0.55
+     }
+    },
+    {
+     "id": "cartilago_sup",
+     "position": [
+      0,
+      0.19,
+      0
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.38,
+      "height": 0.04,
+      "segments": 32
+     },
+     "material": {
+      "color": "#cfe6f0",
+      "roughness": 0.25,
+      "opacity": 0.9
+     }
+    },
+    {
+     "id": "cartilago_inf",
+     "position": [
+      0,
+      -0.19,
+      0
+     ],
+     "geometry": {
+      "type": "cylinder",
+      "radius": 0.38,
+      "height": 0.04,
+      "segments": 32
+     },
+     "material": {
+      "color": "#cfe6f0",
+      "roughness": 0.25,
+      "opacity": 0.9
+     }
+    },
+    {
+     "id": "meniscos",
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      0.5,
+      1
+     ],
+     "geometry": {
+      "type": "torus",
+      "radius": 0.3,
+      "tube": 0.07,
+      "segments": 36,
+      "rings": 10
+     },
+     "material": {
+      "color": "#f3f0e2",
+      "roughness": 0.4
+     }
+    },
+    {
+     "id": "rotula",
+     "position": [
+      0,
+      0.25,
+      0.42
+     ],
+     "scale": [
+      1,
+      1.2,
+      0.5
+     ],
+     "geometry": {
+      "type": "blob",
+      "radius": 0.17,
+      "amplitude": 0.05,
+      "seed": 121
+     },
+     "material": {
+      "color": "#efe6d2",
+      "texture": "bone",
+      "textureScale": 2,
+      "roughness": 0.55
+     }
+    },
+    {
+     "id": "lig_lateral",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.035,
+      "path": [
+       [
+        0.4,
+        0.45,
+        0
+       ],
+       [
+        0.43,
+        0.0,
+        0
+       ],
+       [
+        0.38,
+        -0.45,
+        0
+       ]
+      ],
+      "segments": 12
+     },
+     "material": {
+      "color": "#f1ecdf",
+      "texture": "collagen",
+      "textureScale": 4
+     }
+    },
+    {
+     "id": "lig_medial",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.035,
+      "path": [
+       [
+        -0.4,
+        0.45,
+        0
+       ],
+       [
+        -0.43,
+        0.0,
+        0
+       ],
+       [
+        -0.38,
+        -0.45,
+        0
+       ]
+      ],
+      "segments": 12
+     },
+     "material": {
+      "color": "#f1ecdf",
+      "texture": "collagen",
+      "textureScale": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "anatomia.intestino",
+   "name": "Intestino delgado",
+   "tags": [
+    "intestino",
+    "digestión",
+    "tripas",
+    "absorción"
+   ],
+   "description": "Asas del intestino delgado. Parámetro: color.",
+   "params": {
+    "color": "#e7a08f"
+   },
+   "previewDistance": 3.6,
+   "nodes": [
+    {
+     "id": "asas",
+     "geometry": {
+      "type": "tube",
+      "radius": 0.11,
+      "path": [
+       [
+        0.25,
+        0.75,
+        0.0
+       ],
+       [
+        -0.305,
+        0.753,
+        0.275
+       ],
+       [
+        -0.473,
+        0.671,
+        0.225
+       ],
+       [
+        0.354,
+        0.544,
+        -0.249
+       ],
+       [
+        0.206,
+        0.477,
+        0.138
+       ],
+       [
+        0.024,
+        0.488,
+        0.356
+       ],
+       [
+        -0.022,
+        0.48,
+        -0.439
+       ],
+       [
+        0.273,
+        0.384,
+        -0.32
+       ],
+       [
+        0.222,
+        0.26,
+        0.145
+       ],
+       [
+        -0.403,
+        0.209,
+        -0.122
+       ],
+       [
+        -0.446,
+        0.225,
+        -0.252
+       ],
+       [
+        0.495,
+        0.204,
+        -0.006
+       ],
+       [
+        -0.141,
+        0.096,
+        0.217
+       ],
+       [
+        -0.321,
+        -0.021,
+        0.212
+       ],
+       [
+        0.391,
+        -0.056,
+        -0.302
+       ],
+       [
+        0.463,
+        -0.039,
+        0.162
+       ],
+       [
+        0.042,
+        -0.074,
+        0.256
+       ],
+       [
+        -0.062,
+        -0.192,
+        -0.316
+       ],
+       [
+        0.175,
+        -0.299,
+        -0.408
+       ],
+       [
+        0.406,
+        -0.32,
+        0.253
+       ],
+       [
+        -0.336,
+        -0.304,
+        -0.045
+       ],
+       [
+        -0.353,
+        -0.355,
+        -0.121
+       ],
+       [
+        0.533,
+        -0.479,
+        -0.016
+       ],
+       [
+        -0.113,
+        -0.575,
+        0.408
+       ],
+       [
+        -0.244,
+        -0.583,
+        0.21
+       ],
+       [
+        0.247,
+        -0.572,
+        -0.217
+       ],
+       [
+        0.522,
+        -0.639,
+        0.055
+       ],
+       [
+        0.099,
+        -0.766,
+        0.416
+       ]
+      ],
+      "segments": 18,
+      "rings": 60
+     },
+     "material": {
+      "color": "$color",
+      "texture": "skin",
+      "textureScale": 6,
+      "roughness": 0.4,
+      "rim": 0.3
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+  "category": "animales",
+  "label": "Animales",
+  "items": [
+    {
+      "id": "animales.pez", "name": "Pez", "tags": ["pez", "mar", "océano", "agua"],
+      "description": "Pez tropical que nada (cola animada). Parámetros: color, stripes.",
+      "params": {"color": "#ff8a1f", "stripes": "#ffffff"}, "previewDistance": 3,
+      "nodes": [
+        {"id": "pez", "bob": {"amplitude": 0.05, "period": 1.6}, "children": [
+          {"scale": [0.32, 0.55, 1], "geometry": {"type": "sphere", "radius": 0.5, "segments": 40, "rings": 24}, "material": {"color": "$color", "texture": "stripes", "textureScale": 3, "roughness": 0.35, "rim": 0.3, "rimColor": "$stripes"}},
+          {"id": "cola", "position": [0, 0, -0.45], "animations": [{"property": "rotation.y", "loop": true, "keyframes": [{"t": 0, "v": -25, "easing": "inOutSine"}, {"t": 0.3, "v": 25, "easing": "inOutSine"}, {"t": 0.6, "v": -25}]}],
+           "children": [{"position": [0, 0, -0.18], "rotation": [-90, 0, 0], "scale": [0.12, 1, 1], "geometry": {"type": "cone", "radius": 0.28, "height": 0.36, "segments": 24}, "material": {"color": "$color", "roughness": 0.4}}]},
+          {"position": [0, 0.3, -0.05], "rotation": [-20, 0, 0], "scale": [0.08, 1, 1], "geometry": {"type": "cone", "radius": 0.18, "height": 0.25, "segments": 16}, "material": {"color": "$color", "roughness": 0.4}},
+          {"position": [0.12, 0.08, 0.3], "geometry": {"type": "sphere", "radius": 0.05, "segments": 16, "rings": 10}, "material": {"color": "#0a0a0a", "roughness": 0.1}},
+          {"position": [-0.12, 0.08, 0.3], "geometry": {"type": "sphere", "radius": 0.05, "segments": 16, "rings": 10}, "material": {"color": "#0a0a0a", "roughness": 0.1}}
+        ]}
+      ]
+    },
+    {
+      "id": "animales.pajaro", "name": "Pájaro", "tags": ["pájaro", "ave", "volar", "cielo"],
+      "description": "Pájaro que aletea. Parámetros: color, flap (s por aleteo).",
+      "params": {"color": "#3fa7ff", "belly": "#fff3d6", "flap": 0.45}, "previewDistance": 3,
+      "nodes": [
+        {"id": "pajaro", "children": [
+          {"scale": [0.36, 0.36, 0.62], "geometry": {"type": "sphere", "radius": 0.5, "segments": 32, "rings": 20}, "material": {"color": "$color", "roughness": 0.6}},
+          {"position": [0, -0.06, 0.05], "scale": [0.3, 0.28, 0.5], "geometry": {"type": "sphere", "radius": 0.5, "segments": 24, "rings": 16}, "material": {"color": "$belly", "roughness": 0.7}},
+          {"id": "cabeza", "position": [0, 0.15, 0.3], "geometry": {"type": "sphere", "radius": 0.14, "segments": 24, "rings": 16}, "material": {"color": "$color", "roughness": 0.6}},
+          {"position": [0, 0.13, 0.48], "rotation": [90, 0, 0], "geometry": {"type": "cone", "radius": 0.045, "height": 0.14, "segments": 12}, "material": {"color": "#ffb020", "roughness": 0.4}},
+          {"position": [0.08, 0.2, 0.4], "geometry": {"type": "sphere", "radius": 0.025, "segments": 10, "rings": 8}, "material": {"color": "#050505"}},
+          {"position": [-0.08, 0.2, 0.4], "geometry": {"type": "sphere", "radius": 0.025, "segments": 10, "rings": 8}, "material": {"color": "#050505"}},
+          {"id": "ala_izq", "position": [0.15, 0.08, 0], "animations": [{"property": "rotation.z", "loop": true, "keyframes": [{"t": 0, "v": 35, "easing": "inOutSine"}, {"t": 0.225, "v": -30, "easing": "inOutSine"}, {"t": 0.45, "v": 35}]}],
+           "children": [{"position": [0.3, 0, 0], "scale": [1, 0.15, 1], "geometry": {"type": "roundedBox", "width": 0.6, "height": 0.1, "depth": 0.32, "cornerRadius": 0.04}, "material": {"color": "$color", "roughness": 0.6}}]},
+          {"id": "ala_der", "position": [-0.15, 0.08, 0], "animations": [{"property": "rotation.z", "loop": true, "keyframes": [{"t": 0, "v": -35, "easing": "inOutSine"}, {"t": 0.225, "v": 30, "easing": "inOutSine"}, {"t": 0.45, "v": -35}]}],
+           "children": [{"position": [-0.3, 0, 0], "scale": [1, 0.15, 1], "geometry": {"type": "roundedBox", "width": 0.6, "height": 0.1, "depth": 0.32, "cornerRadius": 0.04}, "material": {"color": "$color", "roughness": 0.6}}]},
+          {"position": [0, 0.02, -0.38], "rotation": [-100, 0, 0], "scale": [1, 1, 0.2], "geometry": {"type": "cone", "radius": 0.14, "height": 0.3, "segments": 16}, "material": {"color": "$color", "roughness": 0.6}}
+        ]}
+      ]
+    },
+    {
+      "id": "animales.mariposa", "name": "Mariposa", "tags": ["mariposa", "insecto", "primavera"],
+      "params": {"color": "#ff5fa2", "color2": "#ffd166"}, "previewDistance": 2.4,
+      "nodes": [
+        {"id": "mariposa", "bob": {"amplitude": 0.08, "period": 1.2}, "children": [
+          {"rotation": [90, 0, 0], "geometry": {"type": "capsule", "radius": 0.035, "height": 0.4, "segments": 12, "rings": 6}, "material": {"color": "#1d1b22", "roughness": 0.5}},
+          {"animations": [{"property": "rotation.z", "loop": true, "keyframes": [{"t": 0, "v": 70, "easing": "inOutSine"}, {"t": 0.15, "v": 5, "easing": "inOutSine"}, {"t": 0.3, "v": 70}]}],
+           "children": [
+             {"position": [0.32, 0, 0.08], "rotation": [0, 20, 0], "scale": [1, 1, 1], "geometry": {"type": "disk", "radius": 0.3, "segments": 32}, "material": {"color": "$color", "texture": "leaves", "doubleSided": true, "roughness": 0.5, "rim": 0.4, "rimColor": "$color2"}},
+             {"position": [0.24, 0, -0.18], "geometry": {"type": "disk", "radius": 0.2, "segments": 32}, "material": {"color": "$color2", "doubleSided": true, "roughness": 0.5}}
+           ]},
+          {"animations": [{"property": "rotation.z", "loop": true, "keyframes": [{"t": 0, "v": -70, "easing": "inOutSine"}, {"t": 0.15, "v": -5, "easing": "inOutSine"}, {"t": 0.3, "v": -70}]}],
+           "children": [
+             {"position": [-0.32, 0, 0.08], "rotation": [0, -20, 0], "geometry": {"type": "disk", "radius": 0.3, "segments": 32}, "material": {"color": "$color", "texture": "leaves", "doubleSided": true, "roughness": 0.5, "rim": 0.4, "rimColor": "$color2"}},
+             {"position": [-0.24, 0, -0.18], "geometry": {"type": "disk", "radius": 0.2, "segments": 32}, "material": {"color": "$color2", "doubleSided": true, "roughness": 0.5}}
+           ]}
+        ]}
+      ]
+    },
+    {
+      "id": "animales.medusa", "name": "Medusa", "tags": ["medusa", "mar", "profundidades", "brillo"],
+      "description": "Medusa bioluminiscente que palpita.",
+      "params": {"color": "#c77dff"}, "previewDistance": 3.4, "previewHeight": -0.3,
+      "nodes": [
+        {"id": "medusa", "bob": {"amplitude": 0.15, "period": 3}, "children": [
+          {"id": "campana", "pulse": {"amplitude": 0.12, "period": 1.5}, "geometry": {"type": "lathe", "segments": 40, "profile": [[0.0, 0.5], [0.3, 0.42], [0.5, 0.2], [0.58, 0.0], [0.52, -0.05]]},
+           "material": {"color": "$color", "opacity": 0.55, "emissive": "$color", "emissiveIntensity": 0.8, "rim": 1, "rimColor": "#ffffff", "doubleSided": true}},
+          {"geometry": {"type": "tube", "radius": 0.02, "radiusTop": 0.005, "path": [[0.2, 0, 0], [0.25, -0.5, 0.05], [0.15, -1.0, 0], [0.25, -1.4, 0.05]], "segments": 8}, "material": {"color": "$color", "emissive": "$color", "emissiveIntensity": 0.6, "opacity": 0.7}},
+          {"geometry": {"type": "tube", "radius": 0.02, "radiusTop": 0.005, "path": [[-0.2, 0, 0], [-0.15, -0.6, 0.1], [-0.25, -1.1, 0], [-0.15, -1.5, 0.05]], "segments": 8}, "material": {"color": "$color", "emissive": "$color", "emissiveIntensity": 0.6, "opacity": 0.7}},
+          {"geometry": {"type": "tube", "radius": 0.02, "radiusTop": 0.005, "path": [[0, 0, 0.2], [0.05, -0.55, 0.25], [-0.05, -1.05, 0.15], [0.05, -1.45, 0.2]], "segments": 8}, "material": {"color": "$color", "emissive": "$color", "emissiveIntensity": 0.6, "opacity": 0.7}},
+          {"geometry": {"type": "tube", "radius": 0.02, "radiusTop": 0.005, "path": [[0, 0, -0.2], [-0.05, -0.5, -0.25], [0.05, -1.0, -0.15], [-0.05, -1.35, -0.2]], "segments": 8}, "material": {"color": "$color", "emissive": "$color", "emissiveIntensity": 0.6, "opacity": 0.7}}
+        ]}
+      ]
+    }
+  ]
+}

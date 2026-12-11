@@ -1,0 +1,79 @@
+sueno-01 | sueño | sueño,dormir,memoria,recuerdos,cerebro | Mientras dormimos, el cerebro consolida recuerdos: refuerza parte de lo aprendido durante el día. | NINDS (NIH): Brain Basics, Understanding Sleep
+sueno-02 | sueño | sueño,dormir,horas,adulto,noche | Los adultos necesitan, en general, siete horas o más de sueño por noche. | CDC / American Academy of Sleep Medicine
+sueno-03 | sueño | sueño,dormir,privación,insomnio,atención,reacción,cansancio | Dormir poco empeora la atención, la memoria y el tiempo de reacción. | NINDS (NIH): Brain Basics, Understanding Sleep
+sueno-04 | sueño | melatonina,oscuridad,noche,luz,sueño | La melatonina, una hormona que favorece el sueño, aumenta cuando oscurece. | MedlinePlus: Melatonin
+sueno-05 | sueño | sueños,rem,ojos,soñar | Los sueños más vívidos suelen ocurrir en la fase REM, cuando los ojos se mueven rápido bajo los párpados. | NINDS (NIH): Brain Basics, Understanding Sleep
+estornudo-01 | estornudo | estornudo,estornudar,nariz,reflejo,irritante | El estornudo es un reflejo que expulsa aire con fuerza por la nariz y la boca para sacar lo que irrita la nariz. | MedlinePlus: Sneezing
+estornudo-02 | estornudo | estornudo,estornudar,luz,sol,reflejo,fótico | Algunas personas estornudan al mirar una luz brillante: es el reflejo fótico del estornudo, que se hereda. | MedlinePlus Genetics: Photic sneeze reflex
+estornudo-03 | estornudo | estornudo,alergia,polen,fiebre,heno | En la alergia al polen, el cuerpo reacciona a algo inofensivo como si fuera dañino, y eso provoca estornudos. | MedlinePlus: Allergic rhinitis
+bostezo-01 | bostezo | bostezo,bostezar,contagioso | Ver bostezar a otra persona aumenta las ganas de bostezar: el bostezo es contagioso. | Provine RR. Yawning. American Scientist, 2005
+hipo-01 | hipo | hipo,diafragma,cuerdas,vocales | El hipo es una contracción involuntaria del diafragma seguida del cierre brusco de las cuerdas vocales, que produce el sonido. | MedlinePlus: Hiccups
+corazon-01 | corazón | corazón,latido,latir,pulso,minuto | En reposo, el corazón de un adulto suele latir entre 60 y 100 veces por minuto. | American Heart Association
+corazon-02 | corazón | corazón,cavidades,aurículas,ventrículos | El corazón tiene cuatro cavidades: dos aurículas y dos ventrículos. | NHLBI (NIH): How the Heart Works
+sangre-01 | sangre | sangre,glóbulos,rojos,oxígeno,hemoglobina,hierro | Los glóbulos rojos llevan el oxígeno gracias a la hemoglobina, una proteína que contiene hierro. | NHLBI (NIH)
+sangre-02 | sangre | glóbulos,rojos,vida,días | Un glóbulo rojo vive unos 120 días. | NHLBI (NIH) / MedlinePlus
+sangre-03 | sangre | plaquetas,coágulo,herida,sangrado | Cuando te cortas, las plaquetas se pegan a la herida y ayudan a formar un coágulo que frena el sangrado. | NHLBI (NIH): Platelets / StatPearls Wound Healing
+huesos-01 | huesos | huesos,esqueleto,adulto | El esqueleto de un adulto tiene 206 huesos. | MedlinePlus / Encyclopaedia Britannica
+huesos-02 | huesos | bebé,huesos,fusionan,crecer | Un bebé nace con más huesos que un adulto: varios se van fusionando al crecer. | Nemours KidsHealth / Britannica
+huesos-03 | huesos | estribo,oído,hueso,pequeño | El hueso más pequeño del cuerpo es el estribo, en el oído medio. | Encyclopaedia Britannica
+piel-01 | piel | piel,órgano,grande | La piel es el órgano más grande del cuerpo humano. | MedlinePlus
+piel-02 | piel | dedos,arrugan,agua,arrugados,nervios,vasos | Los dedos se arrugan en el agua porque el sistema nervioso estrecha los vasos de las yemas; si los nervios del dedo están dañados, no se arrugan. | Wilder-Smith & Chow, Clin Auton Res 2003
+piel-03 | piel | piel,gallina,vellos,frío,músculos | La piel de gallina aparece porque unos músculos diminutos levantan los vellos. | Encyclopaedia Britannica: goose bumps
+cerebro-01 | cerebro | cerebro,energía,consumo,peso | El cerebro pesa cerca del 2 % del cuerpo, pero gasta alrededor del 20 % de su energía en reposo. | Raichle & Gusnard, PNAS 2002
+cerebro-02 | cerebro | cerebro,dolor,operación,despierto | El tejido del cerebro no tiene receptores de dolor; por eso algunas operaciones se hacen con el paciente despierto. | StatPearls: Awake Craniotomy
+ojo-01 | ojos | ojo,punto,ciego,retina,nervio,óptico | Cada ojo tiene un punto ciego donde el nervio óptico sale de la retina, y el cerebro rellena ese hueco. | American Academy of Ophthalmology
+ojo-02 | ojos | pupila,oscuridad,luz,ojo | La pupila se agranda en la oscuridad para dejar entrar más luz. | American Academy of Ophthalmology
+cafeina-01 | cafeína | cafeína,café,adenosina,sueño,cansancio | La cafeína bloquea los receptores de adenosina, una sustancia que se acumula en el cerebro y favorece la sensación de sueño. | NIH / StatPearls: Caffeine
+azucar-01 | azúcar | azúcar,azúcares,oms,dieta,dulce | La OMS recomienda que los azúcares libres sean menos del 10 % de la energía diaria, e idealmente menos del 5 %. | OMS, Guideline: Sugars intake, 2015
+agua-01 | cuerpo | agua,cuerpo,porcentaje | Alrededor del 60 % del cuerpo de un adulto es agua. | USGS: The Water in You
+cielo-01 | cielo | cielo,azul,luz,atmósfera,rayleigh | El cielo es azul porque la atmósfera dispersa más la luz azul que la roja, en todas direcciones: es la dispersión de Rayleigh. | NASA Space Place: Why is the sky blue?
+cielo-02 | cielo | atardecer,rojo,naranja,sol,luz | Los atardeceres se ven rojizos porque la luz cruza más atmósfera y gran parte del azul se dispersa antes de llegar a nosotros. | NOAA SciJinks: Why is the sunset red?
+rayo-01 | rayo | rayo,trueno,luz,sonido,tormenta | Vemos el rayo antes de oír el trueno porque la luz viaja muchísimo más rápido que el sonido. | NOAA National Weather Service
+rayo-02 | rayo | sonido,kilómetro,segundos,trueno,distancia | En el aire, el sonido recorre aproximadamente un kilómetro cada tres segundos. | NOAA National Weather Service
+rayo-03 | rayo | rayo,temperatura,calor,sol | Un rayo puede calentar el aire a unos 27 000 °C, unas cinco veces la temperatura de la superficie del Sol. | NOAA National Weather Service
+arcoiris-01 | arcoíris | arcoíris,gotas,lluvia,luz,colores | El arcoíris aparece cuando la luz del Sol se refracta y se refleja dentro de las gotas de lluvia, que separan sus colores. | NOAA SciJinks: What causes a rainbow?
+arcoiris-02 | arcoíris | arcoíris,sol,espalda | Para ver un arcoíris, el Sol tiene que estar a tu espalda. | NOAA SciJinks
+luna-01 | luna | luna,aleja,centímetros,año,distancia | La Luna se aleja de la Tierra unos 3,8 centímetros cada año. | NASA
+luna-02 | luna | luna,mareas,mar,gravedad,océano | Las mareas se deben sobre todo a la gravedad de la Luna, y en menor medida a la del Sol. | NOAA Ocean Service: Tides
+luna-03 | luna | luna,cara,misma,gira | Siempre vemos la misma cara de la Luna porque tarda lo mismo en girar sobre sí misma que en dar la vuelta a la Tierra. | NASA Moon Facts
+luna-04 | luna | luna,eje,inclinación,clima,estabiliza | La Luna ayuda a estabilizar la inclinación del eje de la Tierra, lo que hace el clima más estable a largo plazo. | NASA Science: Earth's Moon
+sol-01 | sol | sol,luz,minutos,tarda,llegar | La luz del Sol tarda unos 8 minutos y 20 segundos en llegar a la Tierra. | NASA
+sol-02 | sol | sol,masa,sistema,solar | El Sol contiene más del 99 % de la masa del sistema solar. | NASA Science: Sun Facts
+tierra-01 | tierra | estaciones,inclinación,eje,invierno,verano | Las estaciones se deben a la inclinación del eje de la Tierra, no a su distancia al Sol. | NASA Space Place: What causes the seasons?
+tierra-02 | tierra | tierra,gira,día,noche,horas | La Tierra da una vuelta sobre su eje aproximadamente cada 24 horas, y eso produce el día y la noche. | NASA
+espacio-01 | espacio | espacio,sonido,vacío,aire | En el espacio no hay aire, así que el sonido no se puede propagar. | NASA
+espacio-02 | espacio | estación,espacial,astronautas,amaneceres | En la Estación Espacial Internacional los astronautas ven unos 16 amaneceres cada día. | NASA
+luz-01 | luz | luz,velocidad,kilómetros,segundo | La luz viaja a casi 300 000 kilómetros por segundo en el vacío. | NIST
+estrellas-01 | estrellas | estrella,luz,años,pasado | Cuando miras una estrella, ves luz que salió de ella hace años, a veces cientos o miles. | NASA Space Place
+venus-01 | planetas | venus,día,año | En Venus, un día dura más que un año: gira sobre sí mismo más despacio de lo que tarda en rodear el Sol. | NASA Science: Venus Facts
+marte-01 | planetas | marte,rojo,óxido,hierro | Marte es rojo por el óxido de hierro de su superficie. | NASA Science: Mars Facts
+hielo-01 | agua | hielo,flota,densidad,agua | El hielo flota porque es menos denso que el agua líquida. | USGS Water Science School
+agua-02 | agua | agua,hierve,altura,montaña,presión | En la montaña el agua hierve a menos de 100 °C porque la presión del aire es menor. | USGS Water Science School
+pulpo-01 | animales | pulpo,corazones,sangre,azul,cobre | El pulpo tiene tres corazones y sangre azul, por una proteína con cobre llamada hemocianina. | Smithsonian Ocean / NOAA
+pulpo-02 | animales | pulpo,neuronas,brazos | Gran parte de las neuronas de un pulpo está en sus brazos. | Smithsonian Ocean
+miel-01 | animales | miel,abejas,conserva,bacterias | La miel bien cerrada puede conservarse muchísimo tiempo: tiene muy poca agua y es ácida, y eso frena a las bacterias. | Smithsonian Magazine: The science behind honey's eternal shelf life
+abejas-01 | animales | abejas,danza,flores,comunican | Las abejas indican a la colmena dónde están las flores con una danza. | Encyclopaedia Britannica: waggle dance
+gato-01 | animales | gato,ronronea,ronroneo | Los gatos ronronean cuando están tranquilos, pero a veces también cuando están estresados o heridos. | Encyclopaedia Britannica: purring
+perro-01 | animales | perro,olfato,nariz,olor | El olfato de un perro es muchísimo más sensible que el humano: tiene cientos de millones de receptores olfativos. | PBS NOVA / American Kennel Club
+delfin-01 | animales | delfín,duermen,cerebro,mitad | Los delfines duermen con la mitad del cerebro mientras la otra mitad sigue alerta. | NOAA Fisheries / Rattenborg et al. 2000
+tiburon-01 | animales | tiburón,árboles,antiguos,millones | Los tiburones existen desde antes que los árboles: aparecieron hace más de 400 millones de años. | Smithsonian Ocean / Natural History Museum
+ballena-01 | animales | ballena,azul,grande,dinosaurios | La ballena azul es el animal más grande que se conoce, incluidos los dinosaurios. | NOAA Fisheries
+colibri-01 | animales | colibrí,volar,atrás | Los colibríes pueden volar hacia atrás. | Smithsonian National Zoo
+plantas-01 | plantas | plantas,fotosíntesis,oxígeno,luz,hojas | Las plantas fabrican su alimento con la luz del Sol, agua y dióxido de carbono, y liberan oxígeno: es la fotosíntesis. | Encyclopaedia Britannica: photosynthesis
+oceano-01 | océano | océano,oxígeno,fitoplancton | Al menos la mitad del oxígeno de la Tierra lo produce el fitoplancton: algas y otros organismos diminutos que flotan en el océano. | NOAA Ocean Service
+oceano-02 | océano | océano,fondo,explorado,profundo | La mayor parte del fondo del océano nunca se ha explorado directamente. | NOAA Ocean Service
+volcan-01 | volcanes | lava,volcán,temperatura | La lava puede superar los 1000 °C. | USGS Volcano Hazards Program
+terremoto-01 | terremotos | terremoto,placas,tectónicas,sismo | La mayoría de los terremotos ocurre en los bordes de las placas tectónicas. | USGS Earthquake Hazards Program
+risa-01 | risa | risa,reír,compañía,personas | Nos reímos mucho más a menudo con otras personas que a solas. | Provine RR. Laughter. American Scientist, 1996
+sudor-01 | cuerpo | sudor,sudar,calor,enfría | El sudor enfría el cuerpo cuando se evapora de la piel. | MedlinePlus: Sweating
+escalofrio-01 | cuerpo | tiritar,escalofrío,frío,calor,músculos | Tiritar es una forma de producir calor: los músculos se contraen rápido y sin control. | MedlinePlus / Britannica
+lengua-01 | gusto | lengua,mapa,sabores,mito | El mapa de la lengua con una zona para cada sabor es un mito: toda la lengua detecta los sabores básicos. | NIH: Taste receptors (Chandrashekar et al., Nature 2006)
+picante-01 | gusto | picante,capsaicina,chile,calor,dolor | El picante no es un sabor: la capsaicina activa los receptores de calor y dolor de la boca. | Nobel Prize in Physiology or Medicine 2021 (Julius)
+unas-01 | cuerpo | uñas,crecen,manos,pies | Las uñas de las manos crecen más rápido que las de los pies. | American Academy of Dermatology
+pelo-01 | cuerpo | pelo,cabello,crece,centímetro | El pelo de la cabeza crece algo más de un centímetro al mes. | American Academy of Dermatology
+huellas-01 | cuerpo | huellas,dactilares,gemelos | Incluso los gemelos idénticos tienen huellas dactilares distintas. | FBI / NIST
+respirar-01 | cuerpo | respirar,respiración,minuto | En reposo, un adulto respira entre 12 y 20 veces por minuto. | MedlinePlus: Vital signs
+olfato-01 | sentidos | olor,olfato,memoria,recuerdos | Los olores despiertan recuerdos con facilidad porque el olfato llega muy directo a zonas del cerebro ligadas a la memoria y la emoción. | Harvard Gazette / Herz RS, 2016
+musculo-01 | cuerpo | músculo,ejercicio,fibras,crecen | Con el entrenamiento de fuerza, las fibras musculares crecen al repararse tras el esfuerzo. | StatPearls: Physiology, Skeletal Muscle
+cielo-03 | cielo | luz,blanca,colores,sol,atmósfera,moléculas | La luz blanca del Sol es una mezcla de todos los colores; al cruzar la atmósfera, choca con las moléculas del aire. | NASA Space Place: Why is the sky blue?
+corazon-03 | corazón | aurículas,ventrículos,sangre,bombean | Las dos aurículas reciben la sangre que llega al corazón y los dos ventrículos la bombean hacia fuera. | NHLBI (NIH): How the Heart Works

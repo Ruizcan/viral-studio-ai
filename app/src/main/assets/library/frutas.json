@@ -1,0 +1,57 @@
+{
+  "category": "frutas",
+  "label": "Frutas",
+  "items": [
+    {
+      "id": "frutas.manzana", "name": "Manzana", "tags": ["manzana", "fruta", "comida", "salud"],
+      "params": {"color": "#c8202b"}, "previewDistance": 2.4,
+      "nodes": [
+        {"id": "manzana", "geometry": {"type": "lathe", "segments": 48, "profile": [[0.0, 0.38], [0.12, 0.42], [0.32, 0.38], [0.45, 0.2], [0.48, 0.0], [0.42, -0.25], [0.28, -0.4], [0.12, -0.42], [0.0, -0.38]]},
+         "material": {"color": "$color", "roughness": 0.3, "texture": "noise", "textureScale": 2, "rim": 0.15, "rimColor": "#ffd0a0"}},
+        {"position": [0, 0.48, 0], "rotation": [0, 0, 10], "geometry": {"type": "cylinder", "radius": 0.02, "height": 0.2, "segments": 8}, "material": {"color": "#5a3a1a", "roughness": 0.8}},
+        {"position": [0.1, 0.52, 0], "rotation": [0, 0, -40], "scale": [1, 0.25, 0.5], "geometry": {"type": "sphere", "radius": 0.12, "segments": 16, "rings": 10}, "material": {"color": "#3d9a35", "roughness": 0.5}}
+      ]
+    },
+    {
+      "id": "frutas.naranja", "name": "Naranja", "tags": ["naranja", "cítrico", "vitamina c"],
+      "params": {}, "previewDistance": 2.4,
+      "nodes": [
+        {"id": "naranja", "scale": [1, 0.94, 1], "geometry": {"type": "blob", "radius": 0.45, "amplitude": 0.012, "frequency": 18, "seed": 71}, "material": {"color": "#ff8c1a", "roughness": 0.55, "texture": "noise", "textureScale": 8}},
+        {"position": [0, 0.43, 0], "geometry": {"type": "cylinder", "radius": 0.025, "height": 0.04, "segments": 8}, "material": {"color": "#4b6b2a"}}
+      ]
+    },
+    {
+      "id": "frutas.platano", "name": "Plátano", "tags": ["plátano", "banana", "potasio"],
+      "params": {}, "previewDistance": 2.6,
+      "nodes": [
+        {"id": "platano", "geometry": {"type": "tube", "radius": 0.12, "radiusTop": 0.05, "path": [[-0.55, 0.35, 0], [-0.3, 0.0, 0], [0.1, -0.15, 0], [0.5, 0.05, 0], [0.62, 0.3, 0]], "segments": 14, "rings": 16},
+         "material": {"color": "#f5d33b", "roughness": 0.5, "texture": "stripes", "textureScale": 1}},
+        {"position": [-0.6, 0.42, 0], "rotation": [0, 0, 30], "geometry": {"type": "cylinder", "radius": 0.04, "height": 0.14, "segments": 8}, "material": {"color": "#4e3b1d"}}
+      ]
+    },
+    {
+      "id": "frutas.fresa", "name": "Fresa", "tags": ["fresa", "fruta roja"],
+      "params": {}, "previewDistance": 2,
+      "nodes": [
+        {"id": "fresa", "geometry": {"type": "lathe", "segments": 40, "profile": [[0.0, 0.3], [0.2, 0.3], [0.32, 0.18], [0.3, -0.05], [0.18, -0.3], [0.0, -0.42]]},
+         "material": {"color": "#e3242b", "roughness": 0.35, "texture": "noise", "textureScale": 10}},
+        {"position": [0, 0.3, 0], "scale": [1, 0.25, 1], "geometry": {"type": "cone", "radius": 0.28, "height": 0.2, "segments": 8, "flat": true}, "material": {"color": "#2f8f2f", "roughness": 0.6}}
+      ]
+    },
+    {
+      "id": "frutas.uvas", "name": "Racimo de uvas", "tags": ["uvas", "racimo", "vino"],
+      "params": {"color": "#6b2a7a"}, "previewDistance": 2.6,
+      "nodes": [
+        {"id": "uvas", "position": [0, 0.35, 0], "geometry": {"type": "sphere", "radius": 0.1, "segments": 20, "rings": 14},
+         "instances": {"count": 34, "distribution": "cluster", "radius": 0.35, "scaleMin": 0.9, "scaleMax": 1.15, "seed": 72},
+         "material": {"color": "$color", "roughness": 0.25, "rim": 0.3, "rimColor": "#d9a6ff"}},
+        {"position": [0, 0.52, 0], "geometry": {"type": "cylinder", "radius": 0.02, "height": 0.2, "segments": 8}, "material": {"color": "#5a4020"}}
+      ]
+    },
+    {
+      "id": "frutas.sandia", "name": "Sandía", "tags": ["sandía", "verano"],
+      "params": {}, "previewDistance": 3.4,
+      "nodes": [{"id": "sandia", "scale": [1.15, 0.9, 0.9], "geometry": {"type": "sphere", "radius": 0.6, "segments": 48, "rings": 28}, "material": {"color": "#2f7d32", "texture": "stripes", "textureScale": 8, "roughness": 0.45}}]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- viralstudio. : una «v» de trazo grueso y el punto final de la identidad tipográfica -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M33,38h9.2l8.3,24.6l8.3,-24.6h9.2l-12.9,34h-9.2z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M70,64.5h7.5v7.5h-7.5z" />
+</vector>

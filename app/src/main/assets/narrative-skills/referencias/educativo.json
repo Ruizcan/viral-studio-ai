@@ -1,0 +1,583 @@
+[
+ {
+  "id": "edu-01",
+  "skill": "educativo",
+  "structure": "concepto",
+  "hook": "contradiccion",
+  "title": "Las estaciones no dependen de la distancia al Sol",
+  "tags": [
+   "estaciones",
+   "tierra",
+   "sol"
+  ],
+  "lines": [
+   {
+    "t": "El verano no llega porque la Tierra esté más cerca del Sol.",
+    "c": "hecho",
+    "f": "tierra-01"
+   },
+   {
+    "t": "Las estaciones se deben a la inclinación del eje de la Tierra.",
+    "c": "hecho",
+    "f": "tierra-01"
+   },
+   {
+    "t": "Imagina una linterna: si apunta de frente, el círculo de luz es pequeño e intenso.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Si la inclinas, la misma luz se reparte en más superficie y calienta menos.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Por eso, mientras en un hemisferio es verano, en el otro es invierno.",
+    "c": "hecho",
+    "f": "tierra-01"
+   }
+  ],
+  "why": "Contradicción de un error muy extendido, analogía de la linterna y consecuencia comprobable."
+ },
+ {
+  "id": "edu-02",
+  "skill": "educativo",
+  "structure": "pasos",
+  "hook": "pregunta",
+  "title": "Cómo nace un arcoíris",
+  "tags": [
+   "arcoiris",
+   "luz",
+   "lluvia"
+  ],
+  "lines": [
+   {
+    "t": "¿Alguna vez has visto un arcoíris con el sol de frente?",
+    "c": "ninguna"
+   },
+   {
+    "t": "No puedes: para verlo, el Sol tiene que estar a tu espalda.",
+    "c": "hecho",
+    "f": "arcoiris-02"
+   },
+   {
+    "t": "La luz entra en cada gota de lluvia, se refracta y se refleja dentro de ella.",
+    "c": "hecho",
+    "f": "arcoiris-01"
+   },
+   {
+    "t": "Así, las gotas de lluvia separan los colores de la luz del Sol.",
+    "c": "hecho",
+    "f": "arcoiris-01"
+   },
+   {
+    "t": "La próxima vez que llueva con sol, ponte de espaldas a él y busca el arco.",
+    "c": "ninguna"
+   }
+  ],
+  "why": "Pregunta trampa, pasos del proceso y un cierre práctico para comprobarlo."
+ },
+ {
+  "id": "edu-03",
+  "skill": "educativo",
+  "structure": "historia",
+  "hook": "situacion",
+  "title": "El campista y el trueno",
+  "tags": [
+   "rayo",
+   "tormenta",
+   "seguridad"
+  ],
+  "lines": [
+   {
+    "t": "Lucía acampaba en el monte cuando vio el primer relámpago en el horizonte.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Su abuelo le había enseñado a contar los segundos hasta oír el trueno.",
+    "c": "ficcion"
+   },
+   {
+    "t": "El sonido recorre en el aire aproximadamente un kilómetro cada tres segundos.",
+    "c": "hecho",
+    "f": "rayo-02"
+   },
+   {
+    "t": "Contó nueve segundos: la tormenta estaba a unos tres kilómetros, y se acercaba.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Recogió la tienda a tiempo, antes de que llegara la lluvia.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "Historia que enseña: el concepto resuelve el problema del personaje; la deducción se marca como estimación."
+ },
+ {
+  "id": "edu-04",
+  "skill": "educativo",
+  "structure": "comparacion",
+  "hook": "contradiccion",
+  "title": "Por qué en el espacio no hay sonido",
+  "tags": [
+   "espacio",
+   "sonido",
+   "vacio"
+  ],
+  "lines": [
+   {
+    "t": "En las películas, las naves explotan con un estruendo enorme.",
+    "c": "ninguna"
+   },
+   {
+    "t": "En la realidad, en el espacio no hay aire, y el sonido no se puede propagar.",
+    "c": "hecho",
+    "f": "espacio-01"
+   },
+   {
+    "t": "El sonido es una vibración que necesita algo que vibrar, como el aire.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "En el espacio no hay aire, así que el sonido no se puede propagar.",
+    "c": "hecho",
+    "f": "espacio-01"
+   },
+   {
+    "t": "Regla fácil: donde no hay aire ni otro material, no hay sonido.",
+    "c": "hipotesis"
+   }
+  ],
+  "why": "Comparación ficción contra realidad, concepto y una regla para recordarlo."
+ },
+ {
+  "id": "edu-05",
+  "skill": "educativo",
+  "structure": "concepto",
+  "hook": "afirmacion",
+  "title": "Dieciséis amaneceres al día",
+  "tags": [
+   "estacion espacial",
+   "astronautas",
+   "orbita"
+  ],
+  "lines": [
+   {
+    "t": "Los astronautas de la Estación Espacial Internacional ven unos 16 amaneceres cada día.",
+    "c": "hecho",
+    "f": "espacio-02"
+   },
+   {
+    "t": "No es que el Sol salga más veces, es que ellos dan muchas vueltas a la Tierra.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Imagina correr alrededor de una lámpara: cada vuelta, la luz aparece y desaparece.",
+    "c": "ninguna"
+   },
+   {
+    "t": "En la Tierra, en cambio, damos una vuelta sobre nuestro eje cada 24 horas aproximadamente.",
+    "c": "hecho",
+    "f": "tierra-02"
+   }
+  ],
+  "why": "Afirmación sorprendente, explicación con analogía y comparación con nuestra experiencia."
+ },
+ {
+  "id": "edu-06",
+  "skill": "educativo",
+  "structure": "pasos",
+  "hook": "consecuencia",
+  "title": "Cómo fabrican su comida las plantas",
+  "tags": [
+   "plantas",
+   "fotosintesis",
+   "oxigeno"
+  ],
+  "lines": [
+   {
+    "t": "Cada hoja verde es una pequeña fábrica que funciona con luz.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Las plantas toman la luz del Sol, el agua y el dióxido de carbono del aire.",
+    "c": "hecho",
+    "f": "plantas-01"
+   },
+   {
+    "t": "Con eso fabrican su alimento, en un proceso llamado fotosíntesis.",
+    "c": "hecho",
+    "f": "plantas-01"
+   },
+   {
+    "t": "Y como resultado, liberan oxígeno.",
+    "c": "hecho",
+    "f": "plantas-01"
+   },
+   {
+    "t": "En el mar, el fitoplancton produce al menos la mitad del oxígeno de la Tierra.",
+    "c": "hecho",
+    "f": "oceano-01"
+   }
+  ],
+  "why": "Metáfora de la fábrica, pasos del proceso y una escala final sorprendente."
+ },
+ {
+  "id": "edu-07",
+  "skill": "educativo",
+  "structure": "concepto",
+  "hook": "pregunta",
+  "title": "Por qué dormir te hace aprender",
+  "tags": [
+   "sueño",
+   "memoria",
+   "estudio"
+  ],
+  "lines": [
+   {
+    "t": "¿Estudiar toda la noche antes del examen funciona?",
+    "c": "ninguna"
+   },
+   {
+    "t": "Mientras duermes, el cerebro consolida recuerdos: refuerza parte de lo aprendido durante el día.",
+    "c": "hecho",
+    "f": "sueno-01"
+   },
+   {
+    "t": "Y dormir poco empeora la atención, la memoria y el tiempo de reacción.",
+    "c": "hecho",
+    "f": "sueno-03"
+   },
+   {
+    "t": "Los adultos necesitan, en general, siete horas o más de sueño por noche.",
+    "c": "hecho",
+    "f": "sueno-02"
+   },
+   {
+    "t": "Así que dormir también es estudiar.",
+    "c": "opinion"
+   }
+  ],
+  "why": "Pregunta práctica, concepto con respaldo y un cierre memorable como opinión."
+ },
+ {
+  "id": "edu-08",
+  "skill": "educativo",
+  "structure": "comparacion",
+  "hook": "contradiccion",
+  "title": "Tienes un punto ciego y no lo notas",
+  "tags": [
+   "ojo",
+   "vision",
+   "cerebro"
+  ],
+  "lines": [
+   {
+    "t": "Crees que ves todo lo que tienes delante.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Pero cada ojo tiene un punto ciego, donde el nervio óptico sale de la retina.",
+    "c": "hecho",
+    "f": "ojo-01"
+   },
+   {
+    "t": "No lo notas porque el cerebro rellena ese hueco con lo que hay alrededor.",
+    "c": "hecho",
+    "f": "ojo-01"
+   },
+   {
+    "t": "Y en la oscuridad, la pupila se agranda para dejar entrar más luz.",
+    "c": "hecho",
+    "f": "ojo-02"
+   },
+   {
+    "t": "Compruébalo: mira tus pupilas en el espejo al encender la luz de un baño oscuro.",
+    "c": "ninguna"
+   }
+  ],
+  "why": "Contradicción de una certeza, mecanismo y un experimento casero seguro."
+ },
+ {
+  "id": "edu-09",
+  "skill": "educativo",
+  "structure": "historia",
+  "hook": "situacion",
+  "title": "El bebé con más huesos que su papá",
+  "tags": [
+   "huesos",
+   "bebe",
+   "crecimiento"
+  ],
+  "lines": [
+   {
+    "t": "Mateo, de ocho años, le dijo a su papá que él tenía más huesos que él.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Su papá se rio, hasta que lo buscaron juntos.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Un bebé nace con más huesos que un adulto: varios se van fusionando al crecer.",
+    "c": "hecho",
+    "f": "huesos-02"
+   },
+   {
+    "t": "El esqueleto de un adulto tiene 206 huesos.",
+    "c": "hecho",
+    "f": "huesos-01"
+   },
+   {
+    "t": "Y el más pequeño de todos, el estribo, está escondido dentro del oído.",
+    "c": "hecho",
+    "f": "huesos-03"
+   }
+  ],
+  "why": "Historia breve con un personaje que descubre el concepto; los datos verificados cierran la discusión."
+ },
+ {
+  "id": "edu-10",
+  "skill": "educativo",
+  "structure": "pasos",
+  "hook": "pregunta",
+  "title": "Por qué tiembla la tierra",
+  "tags": [
+   "terremotos",
+   "placas",
+   "volcanes"
+  ],
+  "lines": [
+   {
+    "t": "¿Por qué hay países donde tiembla tanto?",
+    "c": "ninguna"
+   },
+   {
+    "t": "La superficie de la Tierra está dividida en placas tectónicas.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "La mayoría de los terremotos ocurre en los bordes de esas placas.",
+    "c": "hecho",
+    "f": "terremoto-01"
+   },
+   {
+    "t": "En muchos de esos bordes también hay volcanes, y su lava puede superar los 1000 grados.",
+    "c": "hecho",
+    "f": "volcan-01"
+   },
+   {
+    "t": "Por eso, los mapas de sismos y de volcanes se parecen tanto.",
+    "c": "hipotesis"
+   }
+  ],
+  "why": "Pregunta geográfica, concepto, dato respaldado y una conclusión marcada como deducción."
+ },
+ {
+  "id": "edu-11",
+  "skill": "educativo",
+  "structure": "concepto",
+  "hook": "afirmacion",
+  "title": "La miel que no caduca",
+  "tags": [
+   "miel",
+   "abejas",
+   "conservacion"
+  ],
+  "lines": [
+   {
+    "t": "La miel bien cerrada puede conservarse muchísimo tiempo.",
+    "c": "hecho",
+    "f": "miel-01"
+   },
+   {
+    "t": "El secreto: tiene muy poca agua y es ácida.",
+    "c": "hecho",
+    "f": "miel-01"
+   },
+   {
+    "t": "Por eso la miel frena a las bacterias.",
+    "c": "hecho",
+    "f": "miel-01"
+   },
+   {
+    "t": "Y las abejas que la producen se avisan de dónde están las flores con una danza.",
+    "c": "hecho",
+    "f": "abejas-01"
+   }
+  ],
+  "why": "Afirmación curiosa, explicación del mecanismo y un dato extra del mismo tema."
+ },
+ {
+  "id": "edu-12",
+  "skill": "educativo",
+  "structure": "comparacion",
+  "hook": "contradiccion",
+  "title": "El azúcar que no ves",
+  "tags": [
+   "azucar",
+   "salud",
+   "alimentacion"
+  ],
+  "lines": [
+   {
+    "t": "Mucha gente cree que solo come azúcar cuando come postres.",
+    "c": "ninguna"
+   },
+   {
+    "t": "La Organización Mundial de la Salud recomienda que los azúcares libres sean menos del 10 % de la energía diaria.",
+    "c": "hecho",
+    "f": "azucar-01"
+   },
+   {
+    "t": "E idealmente, menos del 5 %.",
+    "c": "hecho",
+    "f": "azucar-01"
+   },
+   {
+    "t": "Los azúcares libres incluyen los añadidos a bebidas y alimentos, no solo los dulces evidentes.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Regla fácil: lee la etiqueta antes de decidir si algo es dulce.",
+    "c": "opinion"
+   }
+  ],
+  "why": "Contradicción de una creencia, recomendación oficial verificada y una regla práctica."
+ },
+ {
+  "id": "edu-13",
+  "skill": "educativo",
+  "structure": "concepto",
+  "hook": "afirmacion",
+  "title": "El órgano más grande que tienes",
+  "tags": [
+   "piel",
+   "cuerpo",
+   "organos"
+  ],
+  "lines": [
+   {
+    "t": "El órgano más grande de tu cuerpo no está dentro: es la piel.",
+    "c": "hecho",
+    "f": "piel-01"
+   },
+   {
+    "t": "Te protege, te ayuda a regular la temperatura y te permite sentir.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Por ejemplo, cuando hace calor, el sudor enfría el cuerpo al evaporarse de la piel.",
+    "c": "hecho",
+    "f": "sudor-01"
+   },
+   {
+    "t": "Y cuando hace frío, unos músculos diminutos levantan los vellos: es la piel de gallina.",
+    "c": "hecho",
+    "f": "piel-03"
+   }
+  ],
+  "why": "Afirmación sorprendente, funciones y dos ejemplos verificados que se pueden ver."
+ },
+ {
+  "id": "edu-14",
+  "skill": "educativo",
+  "structure": "historia",
+  "hook": "in_medias_res",
+  "title": "La noche más corta de Marta",
+  "tags": [
+   "sueño",
+   "melatonina",
+   "pantallas"
+  ],
+  "lines": [
+   {
+    "t": "Marta lleva una hora mirando el teléfono en la cama, y no tiene nada de sueño.",
+    "c": "ficcion"
+   },
+   {
+    "t": "Su hermana, que estudia biología, le explica algo sobre la luz.",
+    "c": "ficcion"
+   },
+   {
+    "t": "La melatonina, una hormona que favorece el sueño, aumenta cuando oscurece.",
+    "c": "hecho",
+    "f": "sueno-04"
+   },
+   {
+    "t": "Las pantallas brillantes de noche podrían retrasar esa señal, según varios estudios.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Marta deja el teléfono lejos de la cama y, por primera vez en semanas, se duerme antes de medianoche.",
+    "c": "ficcion"
+   }
+  ],
+  "why": "In medias res con un personaje; el concepto llega en diálogo y lo no concluyente se marca como hipótesis."
+ },
+ {
+  "id": "edu-15",
+  "skill": "educativo",
+  "structure": "pasos",
+  "hook": "consecuencia",
+  "title": "Por qué el cuerpo necesita agua",
+  "tags": [
+   "agua",
+   "cuerpo",
+   "sudor"
+  ],
+  "lines": [
+   {
+    "t": "Alrededor del 60 % del cuerpo de un adulto es agua.",
+    "c": "hecho",
+    "f": "agua-01"
+   },
+   {
+    "t": "Parte de esa agua se va cada día con el sudor, que enfría el cuerpo al evaporarse.",
+    "c": "hecho",
+    "f": "sudor-01"
+   },
+   {
+    "t": "Otra parte se va al respirar: un adulto respira entre 12 y 20 veces por minuto en reposo.",
+    "c": "hecho",
+    "f": "respirar-01"
+   },
+   {
+    "t": "Por eso hay que reponer agua cada día.",
+    "c": "hipotesis"
+   }
+  ],
+  "why": "Dato de partida verificado, pasos del gasto y una conclusión práctica marcada como deducción."
+ },
+ {
+  "id": "edu-16",
+  "skill": "educativo",
+  "structure": "concepto",
+  "hook": "afirmacion",
+  "title": "Reír es contagioso",
+  "tags": [
+   "risa",
+   "social",
+   "cerebro"
+  ],
+  "lines": [
+   {
+    "t": "Nos reímos mucho más a menudo con otras personas que a solas.",
+    "c": "hecho",
+    "f": "risa-01"
+   },
+   {
+    "t": "La risa funciona, en buena parte, como una señal social.",
+    "c": "hipotesis"
+   },
+   {
+    "t": "Algo parecido pasa con el bostezo: ver bostezar a otra persona aumenta las ganas de bostezar.",
+    "c": "hecho",
+    "f": "bostezo-01"
+   },
+   {
+    "t": "Así que, si quieres reír más, la ciencia sugiere algo sencillo: buena compañía.",
+    "c": "opinion"
+   }
+  ],
+  "why": "Afirmación respaldada, interpretación como hipótesis y un cierre práctico como opinión."
+ }
+]

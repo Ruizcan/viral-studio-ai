@@ -1,0 +1,1528 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://github.com/ruizcan/viral-studio-ai/skills/viral-studio-3d/schema/video-project.schema.json",
+    "title": "Viral Studio AI — proyecto de video 3D (schemaVersion 2)",
+    "description": "Generado desde el modelo Kotlin (SchemaExportTest). La app aplica además ProjectValidator: referencias, rangos y colores.",
+    "$ref": "#/$defs/VideoProject",
+    "$defs": {
+        "VideoProject": {
+            "type": "object",
+            "description": "Proyecto de video v2: escenas 3D declarativas evaluadas por frame.",
+            "additionalProperties": false,
+            "properties": {
+                "schemaVersion": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "script": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "style": {
+                    "type": "string",
+                    "enum": [
+                        "cinematico",
+                        "documental",
+                        "neon",
+                        "pastel",
+                        "medico"
+                    ]
+                },
+                "quality": {
+                    "type": "string",
+                    "enum": [
+                        "bajo",
+                        "medio",
+                        "alto"
+                    ]
+                },
+                "width": {
+                    "type": "integer"
+                },
+                "height": {
+                    "type": "integer"
+                },
+                "fps": {
+                    "type": "integer"
+                },
+                "targetDurationSeconds": {
+                    "type": "number"
+                },
+                "seed": {
+                    "type": "integer"
+                },
+                "assets": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/AssetRef"
+                    }
+                },
+                "components": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "$ref": "#/$defs/ComponentSpec"
+                    }
+                },
+                "scenes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/SceneSpec"
+                    }
+                },
+                "meta": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "id",
+                "title",
+                "scenes"
+            ]
+        },
+        "AssetRef": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                },
+                "path": {
+                    "type": "string"
+                },
+                "license": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "type",
+                "path"
+            ]
+        },
+        "ComponentSpec": {
+            "type": "object",
+            "description": "Componente reutilizable: nodos con parámetros \"$nombre\".",
+            "additionalProperties": false,
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "params": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "description": "Cualquier valor JSON."
+                    }
+                },
+                "nodes": {
+                    "type": "array",
+                    "items": {
+                        "description": "Cualquier valor JSON."
+                    }
+                }
+            },
+            "required": [
+                "nodes"
+            ]
+        },
+        "SceneSpec": {
+            "type": "object",
+            "description": "Escena con duración propia; su transición es la de ENTRADA y se superpone con la escena anterior.",
+            "additionalProperties": false,
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "durationSeconds": {
+                    "type": "number"
+                },
+                "environment": {
+                    "$ref": "#/$defs/EnvironmentSpec"
+                },
+                "camera": {
+                    "$ref": "#/$defs/CameraSpec"
+                },
+                "lights": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/LightSpec"
+                    }
+                },
+                "nodes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/NodeSpec"
+                    }
+                },
+                "texts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/TextSpec"
+                    }
+                },
+                "graphics": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/GraphicSpec"
+                    }
+                },
+                "transition": {
+                    "$ref": "#/$defs/TransitionSpec"
+                },
+                "post": {
+                    "$ref": "#/$defs/PostSpec"
+                },
+                "narration": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "durationSeconds"
+            ]
+        },
+        "EnvironmentSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "space",
+                        "gradient",
+                        "sky",
+                        "studio",
+                        "image"
+                    ]
+                },
+                "top": {
+                    "type": "string"
+                },
+                "bottom": {
+                    "type": "string"
+                },
+                "horizon": {
+                    "type": "string"
+                },
+                "stars": {
+                    "type": "number"
+                },
+                "nebula": {
+                    "type": "number"
+                },
+                "nebulaColor": {
+                    "type": "string"
+                },
+                "fogColor": {
+                    "type": "string"
+                },
+                "fogDensity": {
+                    "type": "number"
+                },
+                "ground": {
+                    "$ref": "#/$defs/GroundSpec"
+                },
+                "image": {
+                    "type": "string"
+                }
+            }
+        },
+        "GroundSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "color": {
+                    "type": "string"
+                },
+                "y": {
+                    "type": "number"
+                },
+                "size": {
+                    "type": "number"
+                },
+                "roughness": {
+                    "type": "number"
+                },
+                "texture": {
+                    "type": "string",
+                    "enum": [
+                        "earth",
+                        "moon",
+                        "mars",
+                        "mercury",
+                        "venus",
+                        "jupiter",
+                        "saturn",
+                        "uranus",
+                        "neptune",
+                        "sun",
+                        "brain",
+                        "skin",
+                        "wood",
+                        "marble",
+                        "rock",
+                        "sand",
+                        "grass",
+                        "water",
+                        "leaves",
+                        "metal",
+                        "checker",
+                        "stripes",
+                        "noise",
+                        "nebula",
+                        "clouds",
+                        "rings",
+                        "lava",
+                        "fabric",
+                        "bark",
+                        "snow",
+                        "fat",
+                        "collagen",
+                        "muscle",
+                        "epithelium",
+                        "bone",
+                        "sombra"
+                    ]
+                },
+                "textureScale": {
+                    "type": "number"
+                }
+            }
+        },
+        "CameraSpec": {
+            "type": "object",
+            "description": "Cámara animada por keyframes (Catmull-Rom), con temblor y profundidad de campo.",
+            "additionalProperties": false,
+            "properties": {
+                "fov": {
+                    "type": "number"
+                },
+                "keyframes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/CameraKey"
+                    }
+                },
+                "shake": {
+                    "type": "number"
+                },
+                "dof": {
+                    "$ref": "#/$defs/DofSpec"
+                },
+                "smooth": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "CameraKey": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "t": {
+                    "type": "number"
+                },
+                "position": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "target": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "fov": {
+                    "type": "number"
+                },
+                "roll": {
+                    "type": "number"
+                },
+                "easing": {
+                    "type": "string",
+                    "enum": [
+                        "cinematic",
+                        "inCubic",
+                        "inOutCubic",
+                        "inOutSine",
+                        "inQuad",
+                        "linear",
+                        "outBack",
+                        "outCubic",
+                        "outExpo",
+                        "outQuad",
+                        "spring",
+                        "step"
+                    ]
+                }
+            },
+            "required": [
+                "t",
+                "position",
+                "target"
+            ]
+        },
+        "DofSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "focusDistance": {
+                    "type": "number"
+                },
+                "aperture": {
+                    "type": "number"
+                }
+            }
+        },
+        "LightSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "directional",
+                        "point",
+                        "ambient",
+                        "hemisphere"
+                    ]
+                },
+                "color": {
+                    "type": "string"
+                },
+                "intensity": {
+                    "type": "number"
+                },
+                "direction": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "position": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "range": {
+                    "type": "number"
+                },
+                "skyColor": {
+                    "type": "string"
+                },
+                "groundColor": {
+                    "type": "string"
+                },
+                "castShadow": {
+                    "type": "boolean"
+                },
+                "animations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/AnimationSpec"
+                    }
+                }
+            },
+            "required": [
+                "type"
+            ]
+        },
+        "AnimationSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "property": {
+                    "type": "string",
+                    "enum": [
+                        "position",
+                        "position.x",
+                        "position.y",
+                        "position.z",
+                        "rotation",
+                        "rotation.x",
+                        "rotation.y",
+                        "rotation.z",
+                        "scale",
+                        "scale.x",
+                        "scale.y",
+                        "scale.z",
+                        "opacity",
+                        "emissiveIntensity",
+                        "intensity"
+                    ]
+                },
+                "keyframes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/KeyframeSpec"
+                    }
+                },
+                "loop": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "property",
+                "keyframes"
+            ]
+        },
+        "KeyframeSpec": {
+            "type": "object",
+            "description": "Keyframe: t en segundos de escena; v número o array; easing del tramo que empieza aquí.",
+            "additionalProperties": false,
+            "properties": {
+                "t": {
+                    "type": "number"
+                },
+                "v": {
+                    "description": "Cualquier valor JSON."
+                },
+                "easing": {
+                    "type": "string",
+                    "enum": [
+                        "cinematic",
+                        "inCubic",
+                        "inOutCubic",
+                        "inOutSine",
+                        "inQuad",
+                        "linear",
+                        "outBack",
+                        "outCubic",
+                        "outExpo",
+                        "outQuad",
+                        "spring",
+                        "step"
+                    ]
+                }
+            },
+            "required": [
+                "t",
+                "v"
+            ]
+        },
+        "NodeSpec": {
+            "type": "object",
+            "description": "Nodo de la jerarquía: transformaciones, geometría/modelo/componente, hijos, animaciones y secuencias (from/to).",
+            "additionalProperties": false,
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "position": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "rotation": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "scale": {
+                    "description": "Número (escala uniforme) o [x, y, z].",
+                    "oneOf": [
+                        {
+                            "type": "number"
+                        },
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 3,
+                            "maxItems": 3
+                        }
+                    ]
+                },
+                "geometry": {
+                    "$ref": "#/$defs/GeometrySpec"
+                },
+                "material": {
+                    "$ref": "#/$defs/MaterialSpec"
+                },
+                "model": {
+                    "$ref": "#/$defs/ModelSpec"
+                },
+                "component": {
+                    "type": "string"
+                },
+                "params": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "description": "Cualquier valor JSON."
+                    }
+                },
+                "children": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/NodeSpec"
+                    }
+                },
+                "animations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/AnimationSpec"
+                    }
+                },
+                "spin": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "orbit": {
+                    "$ref": "#/$defs/OrbitSpec"
+                },
+                "bob": {
+                    "$ref": "#/$defs/BobSpec"
+                },
+                "pulse": {
+                    "$ref": "#/$defs/BobSpec"
+                },
+                "from": {
+                    "type": "number"
+                },
+                "to": {
+                    "type": "number"
+                },
+                "timeOffset": {
+                    "type": "number"
+                },
+                "timeScale": {
+                    "type": "number"
+                },
+                "instances": {
+                    "$ref": "#/$defs/InstanceSpec"
+                },
+                "particles": {
+                    "$ref": "#/$defs/ParticleSpec"
+                },
+                "castShadow": {
+                    "type": "boolean"
+                },
+                "visible": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "GeometrySpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "blob",
+                        "box",
+                        "branch",
+                        "bundle",
+                        "capsule",
+                        "cone",
+                        "cylinder",
+                        "disk",
+                        "helix",
+                        "lathe",
+                        "plane",
+                        "ring",
+                        "rock",
+                        "roundedBox",
+                        "sphere",
+                        "terrain",
+                        "tissue",
+                        "torus",
+                        "tube"
+                    ]
+                },
+                "radius": {
+                    "type": "number"
+                },
+                "width": {
+                    "type": "number"
+                },
+                "height": {
+                    "type": "number"
+                },
+                "depth": {
+                    "type": "number"
+                },
+                "radiusTop": {
+                    "type": "number"
+                },
+                "radiusBottom": {
+                    "type": "number"
+                },
+                "innerRadius": {
+                    "type": "number"
+                },
+                "tube": {
+                    "type": "number"
+                },
+                "cornerRadius": {
+                    "type": "number"
+                },
+                "segments": {
+                    "type": "integer"
+                },
+                "rings": {
+                    "type": "integer"
+                },
+                "profile": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "number"
+                        }
+                    }
+                },
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "number"
+                        }
+                    }
+                },
+                "turns": {
+                    "type": "number"
+                },
+                "amplitude": {
+                    "type": "number"
+                },
+                "frequency": {
+                    "type": "number"
+                },
+                "seed": {
+                    "type": "integer"
+                },
+                "flat": {
+                    "type": "boolean"
+                },
+                "amplitudeBottom": {
+                    "type": "number"
+                },
+                "seedBottom": {
+                    "type": "integer"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "levels": {
+                    "type": "integer"
+                },
+                "branchLength": {
+                    "type": "number"
+                },
+                "planar": {
+                    "type": "boolean"
+                },
+                "cut": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "type"
+            ]
+        },
+        "MaterialSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "color": {
+                    "type": "string"
+                },
+                "metallic": {
+                    "type": "number"
+                },
+                "roughness": {
+                    "type": "number"
+                },
+                "emissive": {
+                    "type": "string"
+                },
+                "emissiveIntensity": {
+                    "type": "number"
+                },
+                "opacity": {
+                    "type": "number"
+                },
+                "unlit": {
+                    "type": "boolean"
+                },
+                "texture": {
+                    "type": "string",
+                    "enum": [
+                        "earth",
+                        "moon",
+                        "mars",
+                        "mercury",
+                        "venus",
+                        "jupiter",
+                        "saturn",
+                        "uranus",
+                        "neptune",
+                        "sun",
+                        "brain",
+                        "skin",
+                        "wood",
+                        "marble",
+                        "rock",
+                        "sand",
+                        "grass",
+                        "water",
+                        "leaves",
+                        "metal",
+                        "checker",
+                        "stripes",
+                        "noise",
+                        "nebula",
+                        "clouds",
+                        "rings",
+                        "lava",
+                        "fabric",
+                        "bark",
+                        "snow",
+                        "fat",
+                        "collagen",
+                        "muscle",
+                        "epithelium",
+                        "bone",
+                        "sombra"
+                    ]
+                },
+                "image": {
+                    "type": "string"
+                },
+                "textureScale": {
+                    "type": "number"
+                },
+                "clouds": {
+                    "type": "number"
+                },
+                "atmosphere": {
+                    "type": "string"
+                },
+                "atmosphereStrength": {
+                    "type": "number"
+                },
+                "rim": {
+                    "type": "number"
+                },
+                "rimColor": {
+                    "type": "string"
+                },
+                "doubleSided": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "ModelSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "asset": {
+                    "type": "string"
+                },
+                "clip": {
+                    "type": "string"
+                },
+                "clipSpeed": {
+                    "type": "number"
+                },
+                "loop": {
+                    "type": "boolean"
+                },
+                "tint": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "asset"
+            ]
+        },
+        "OrbitSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "radius": {
+                    "type": "number"
+                },
+                "speed": {
+                    "type": "number"
+                },
+                "phase": {
+                    "type": "number"
+                },
+                "tilt": {
+                    "type": "number"
+                },
+                "center": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "faceForward": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "radius"
+            ]
+        },
+        "BobSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "amplitude": {
+                    "type": "number"
+                },
+                "period": {
+                    "type": "number"
+                },
+                "phase": {
+                    "type": "number"
+                }
+            }
+        },
+        "InstanceSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "distribution": {
+                    "type": "string",
+                    "enum": [
+                        "ring",
+                        "circle",
+                        "sphere",
+                        "box",
+                        "grid",
+                        "disk",
+                        "cluster",
+                        "pila"
+                    ]
+                },
+                "radius": {
+                    "type": "number"
+                },
+                "innerRadius": {
+                    "type": "number"
+                },
+                "size": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "scaleMin": {
+                    "type": "number"
+                },
+                "scaleMax": {
+                    "type": "number"
+                },
+                "spin": {
+                    "type": "number"
+                },
+                "revolve": {
+                    "type": "number"
+                },
+                "thickness": {
+                    "type": "number"
+                },
+                "seed": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "count"
+            ]
+        },
+        "ParticleSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "emitter": {
+                    "type": "string",
+                    "enum": [
+                        "point",
+                        "sphere",
+                        "ring",
+                        "box",
+                        "disk"
+                    ]
+                },
+                "radius": {
+                    "type": "number"
+                },
+                "size": {
+                    "type": "number"
+                },
+                "color": {
+                    "type": "string"
+                },
+                "color2": {
+                    "type": "string"
+                },
+                "lifetime": {
+                    "type": "number"
+                },
+                "speed": {
+                    "type": "number"
+                },
+                "direction": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "spread": {
+                    "type": "number"
+                },
+                "gravity": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "swirl": {
+                    "type": "number"
+                },
+                "additive": {
+                    "type": "boolean"
+                },
+                "opacity": {
+                    "type": "number"
+                },
+                "seed": {
+                    "type": "integer"
+                }
+            }
+        },
+        "TextSpec": {
+            "type": "object",
+            "description": "Capa de texto animada. x/y en 0..1 desde arriba-izquierda. \"{n}\" + countFrom/countTo = contador.",
+            "additionalProperties": false,
+            "properties": {
+                "text": {
+                    "type": "string"
+                },
+                "subtitle": {
+                    "type": "string"
+                },
+                "style": {
+                    "type": "string",
+                    "enum": [
+                        "title",
+                        "subtitle",
+                        "caption",
+                        "label",
+                        "kicker",
+                        "number"
+                    ]
+                },
+                "x": {
+                    "type": "number"
+                },
+                "y": {
+                    "type": "number"
+                },
+                "size": {
+                    "type": "number"
+                },
+                "color": {
+                    "type": "string"
+                },
+                "accent": {
+                    "type": "string"
+                },
+                "align": {
+                    "type": "string",
+                    "enum": [
+                        "center",
+                        "left",
+                        "right"
+                    ]
+                },
+                "from": {
+                    "type": "number"
+                },
+                "to": {
+                    "type": "number"
+                },
+                "enter": {
+                    "type": "string",
+                    "enum": [
+                        "fade",
+                        "rise",
+                        "pop",
+                        "typewriter",
+                        "slide",
+                        "zoom",
+                        "none"
+                    ]
+                },
+                "exit": {
+                    "type": "string",
+                    "enum": [
+                        "fade",
+                        "fall",
+                        "zoom",
+                        "none"
+                    ]
+                },
+                "animDuration": {
+                    "type": "number"
+                },
+                "box": {
+                    "type": "string"
+                },
+                "uppercase": {
+                    "type": "boolean"
+                },
+                "maxWidth": {
+                    "type": "number"
+                },
+                "follow": {
+                    "type": "string"
+                },
+                "followOffset": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "countFrom": {
+                    "type": "number"
+                },
+                "countTo": {
+                    "type": "number"
+                },
+                "decimals": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "text"
+            ]
+        },
+        "GraphicSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "titulo",
+                        "etiqueta",
+                        "contador",
+                        "porcentaje",
+                        "velocimetro",
+                        "cronometro",
+                        "fecha",
+                        "comparacion",
+                        "barras",
+                        "lineas",
+                        "flecha",
+                        "conexion",
+                        "proceso",
+                        "indicador",
+                        "regla",
+                        "minimapa",
+                        "tarjeta",
+                        "direccion",
+                        "franja",
+                        "cortina",
+                        "subtitulos",
+                        "ruta",
+                        "ondas",
+                        "distancia"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "from": {
+                    "type": "number"
+                },
+                "to": {
+                    "type": "number"
+                },
+                "t0": {
+                    "type": "number"
+                },
+                "life": {
+                    "type": "number"
+                },
+                "x": {
+                    "type": "number"
+                },
+                "y": {
+                    "type": "number"
+                },
+                "w": {
+                    "type": "number"
+                },
+                "h": {
+                    "type": "number"
+                },
+                "follow": {
+                    "type": "string"
+                },
+                "followOffset": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "target": {
+                    "type": "string"
+                },
+                "targetOffset": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "layer": {
+                    "type": "integer"
+                },
+                "enter": {
+                    "type": "string",
+                    "enum": [
+                        "auto",
+                        "fade",
+                        "pop",
+                        "slide",
+                        "rise",
+                        "palabras",
+                        "mascara",
+                        "escala",
+                        "cinetica",
+                        "trazo",
+                        "none"
+                    ]
+                },
+                "exit": {
+                    "type": "string",
+                    "enum": [
+                        "auto",
+                        "fade",
+                        "slide",
+                        "none"
+                    ]
+                },
+                "animDuration": {
+                    "type": "number"
+                },
+                "text": {
+                    "type": "string"
+                },
+                "subtitle": {
+                    "type": "string"
+                },
+                "highlight": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "color": {
+                    "type": "string"
+                },
+                "accent": {
+                    "type": "string"
+                },
+                "background": {
+                    "type": "string"
+                },
+                "size": {
+                    "type": "number"
+                },
+                "value": {
+                    "type": "number"
+                },
+                "valueFrom": {
+                    "type": "number"
+                },
+                "valueTo": {
+                    "type": "number"
+                },
+                "max": {
+                    "type": "number"
+                },
+                "decimals": {
+                    "type": "integer"
+                },
+                "prefix": {
+                    "type": "string"
+                },
+                "suffix": {
+                    "type": "string"
+                },
+                "countDuration": {
+                    "type": "number"
+                },
+                "countDelay": {
+                    "type": "number"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/GraphicItem"
+                    }
+                },
+                "points": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "number"
+                        }
+                    }
+                },
+                "bend": {
+                    "type": "number"
+                },
+                "dashed": {
+                    "type": "boolean"
+                },
+                "stroke": {
+                    "type": "number"
+                },
+                "bounds": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "streets": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            }
+                        }
+                    }
+                },
+                "routes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/MapRoute"
+                    }
+                },
+                "tracks": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "dateFrom": {
+                    "type": "string"
+                },
+                "dateTo": {
+                    "type": "string"
+                },
+                "words": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/WordTime"
+                    }
+                },
+                "outline": {
+                    "type": "string"
+                },
+                "outlineWidth": {
+                    "type": "number"
+                },
+                "shadow": {
+                    "type": "boolean"
+                },
+                "direction": {
+                    "type": "string"
+                },
+                "world": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "number"
+                        }
+                    }
+                }
+            },
+            "required": [
+                "type"
+            ]
+        },
+        "GraphicItem": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "label": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "number"
+                },
+                "color": {
+                    "type": "string"
+                },
+                "at": {
+                    "type": "number"
+                }
+            }
+        },
+        "MapRoute": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "points": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "number"
+                        }
+                    }
+                },
+                "color": {
+                    "type": "string"
+                },
+                "width": {
+                    "type": "number"
+                },
+                "from": {
+                    "type": "number"
+                },
+                "duration": {
+                    "type": "number"
+                }
+            },
+            "required": [
+                "points"
+            ]
+        },
+        "WordTime": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "w": {
+                    "type": "string"
+                },
+                "t": {
+                    "type": "number"
+                },
+                "e": {
+                    "type": "number"
+                },
+                "key": {
+                    "type": "boolean"
+                },
+                "g": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "w",
+                "t",
+                "e"
+            ]
+        },
+        "TransitionSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "fade",
+                        "crossfade",
+                        "wipe",
+                        "slide",
+                        "zoom",
+                        "flash",
+                        "blur",
+                        "none"
+                    ]
+                },
+                "duration": {
+                    "type": "number"
+                },
+                "direction": {
+                    "type": "string",
+                    "enum": [
+                        "left",
+                        "right",
+                        "up",
+                        "down"
+                    ]
+                },
+                "color": {
+                    "type": "string"
+                }
+            }
+        },
+        "PostSpec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "exposure": {
+                    "type": "number"
+                },
+                "bloom": {
+                    "type": "number"
+                },
+                "bloomThreshold": {
+                    "type": "number"
+                },
+                "saturation": {
+                    "type": "number"
+                },
+                "contrast": {
+                    "type": "number"
+                },
+                "vignette": {
+                    "type": "number"
+                },
+                "grain": {
+                    "type": "number"
+                },
+                "tint": {
+                    "type": "string"
+                }
+            }
+        }
+    }
+}

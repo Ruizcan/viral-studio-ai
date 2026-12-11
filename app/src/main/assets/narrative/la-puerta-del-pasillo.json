@@ -1,0 +1,239 @@
+{
+  "id": "la-puerta-del-pasillo",
+  "title": "La puerta del pasillo",
+  "genre": "terror",
+  "seed": 13,
+  "cast": {
+    "leo": {
+      "preset": "chico_joven",
+      "top": "pijama",
+      "topColor": "#4a5a7a",
+      "bottomColor": "#4a5a7a",
+      "hair": "rizado"
+    }
+  },
+  "scenes": [
+    {
+      "id": "tres-am",
+      "set": "dormitorio",
+      "time": "noche",
+      "mood": "terror",
+      "narration": "Eran las *3:00* de la mañana cuando Leo escuchó que alguien tocaba la puerta.",
+      "actors": [
+        {
+          "id": "leo",
+          "at": "cama",
+          "action": "dormir",
+          "beats": [
+            {
+              "at": 0.45,
+              "action": "despertar",
+              "expression": "miedo"
+            }
+          ]
+        }
+      ],
+      "camera": {
+        "shot": "primer_plano",
+        "focus": "leo",
+        "move": "acercar",
+        "auto": false
+      },
+      "caption": {
+        "text": "3:00 AM",
+        "style": "contador",
+        "y": 0.17
+      },
+      "fx": [
+        "grano",
+        "vineta"
+      ]
+    },
+    {
+      "id": "solo",
+      "set": "dormitorio",
+      "time": "noche",
+      "mood": "terror",
+      "duration": 2.4,
+      "narration": "Pero Leo vivía *solo*.",
+      "actors": [
+        {
+          "id": "leo",
+          "at": "derecha",
+          "facing": "izquierda",
+          "action": "miedo",
+          "expression": "miedo"
+        }
+      ],
+      "camera": {
+        "shot": "primer_plano",
+        "focus": "leo",
+        "move": "temblor",
+        "auto": false
+      },
+      "fx": [
+        "grano",
+        "relampago"
+      ]
+    },
+    {
+      "id": "pasillo",
+      "set": "pasillo",
+      "time": "noche",
+      "mood": "terror",
+      "transition": "negro",
+      "narration": "Tomó su teléfono, encendió la linterna y salió al pasillo.",
+      "actors": [
+        {
+          "id": "leo",
+          "x": -420,
+          "action": "caminar",
+          "to": -60,
+          "hold": "telefono",
+          "expression": "miedo"
+        }
+      ],
+      "camera": {
+        "shot": "medio",
+        "focus": "leo",
+        "move": "paneo_der"
+      },
+      "fx": [
+        "linterna",
+        "grano"
+      ]
+    },
+    {
+      "id": "parpadeo",
+      "set": "pasillo",
+      "time": "noche",
+      "mood": "terror",
+      "transition": "corte",
+      "narration": "Al fondo, la puerta del baño estaba entreabierta… y la luz empezó a *parpadear*.",
+      "actors": [
+        {
+          "id": "leo",
+          "x": -60,
+          "action": "mirar",
+          "hold": "telefono",
+          "expression": "miedo"
+        }
+      ],
+      "camera": {
+        "shot": "general",
+        "move": "acercar",
+        "auto": false
+      },
+      "fx": [
+        "parpadeo",
+        "sombra",
+        "grano"
+      ]
+    },
+    {
+      "id": "respiracion",
+      "set": "pasillo",
+      "time": "noche",
+      "mood": "terror",
+      "narration": "Leo se acercó despacio. Algo *respiraba* detrás de esa puerta.",
+      "actors": [
+        {
+          "id": "leo",
+          "x": -60,
+          "action": "miedo",
+          "hold": "telefono",
+          "expression": "miedo"
+        }
+      ],
+      "camera": {
+        "shot": "primer_plano",
+        "focus": "leo",
+        "move": "temblor",
+        "auto": false
+      },
+      "fx": [
+        "ojos",
+        "parpadeo",
+        "grano"
+      ]
+    },
+    {
+      "id": "ventana",
+      "set": "dormitorio",
+      "time": "noche",
+      "mood": "misterio",
+      "transition": "destello",
+      "narration": "La abrió de golpe… y sólo era la ventana abierta, con el viento empujando la puerta.",
+      "actors": [
+        {
+          "id": "leo",
+          "at": "izquierda",
+          "action": "quieto",
+          "expression": "sorpresa",
+          "beats": [
+            {
+              "at": 0.6,
+              "action": "quieto",
+              "expression": "feliz"
+            }
+          ]
+        }
+      ],
+      "camera": {
+        "shot": "medio",
+        "focus": "leo",
+        "move": "alejar"
+      },
+      "fx": [
+        "polvo"
+      ]
+    },
+    {
+      "id": "final",
+      "set": "dormitorio",
+      "time": "noche",
+      "mood": "terror",
+      "transition": "fundido",
+      "narration": "Cerró la ventana, volvió a la cama… y desde el pasillo, alguien susurró: *buenas noches, Leo*.",
+      "actors": [
+        {
+          "id": "leo",
+          "at": "cama",
+          "action": "acostarse",
+          "expression": "neutral",
+          "beats": [
+            {
+              "at": 0.6,
+              "expression": "miedo"
+            }
+          ]
+        }
+      ],
+      "camera": {
+        "shot": "general",
+        "focus": "leo",
+        "move": "acercar"
+      },
+      "caption": {
+        "text": "¿Quién estaba ahí?",
+        "style": "gancho",
+        "y": 0.2
+      },
+      "fx": [
+        "ojos",
+        "grano",
+        "vineta"
+      ]
+    }
+  ],
+  "subtitles": {
+    "style": "narrativo",
+    "y": 0.72
+  },
+  "meta": {
+    "generator": "demo",
+    "notes": [
+      "Historia de ficción original."
+    ]
+  }
+}

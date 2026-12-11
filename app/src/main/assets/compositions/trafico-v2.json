@@ -1,0 +1,1037 @@
+{
+ "id": "trafico-v2",
+ "title": "Cómo detecta tu mapa un atasco (V2)",
+ "narration": "trafico-mapa.wav",
+ "lines": [
+  "¿Cómo sabe tu mapa que hay un atasco antes de que lo veas?",
+  "Cada teléfono que va en un coche envía, de forma anónima, su posición y su velocidad.",
+  "Cuando muchos coches del mismo tramo pasan de treinta a cinco kilómetros por hora,",
+  "el sistema pinta ese tramo de rojo.",
+  "Y te propone una ruta por la calle de al lado."
+ ],
+ "world": "ciudad_dia",
+ "lighting": "sol",
+ "entities": [
+  {
+   "id": "c1",
+   "asset": "proc:camioneta",
+   "follow": {
+    "path": "avenida",
+    "speed": 8.3,
+    "lane": 2.0,
+    "start": 57.0
+   }
+  },
+  {
+   "id": "c2",
+   "asset": "proc:auto",
+   "follow": {
+    "path": "avenida",
+    "speed": 8.3,
+    "lane": -2.0,
+    "start": 65.5
+   }
+  },
+  {
+   "id": "c3",
+   "asset": "proc:auto",
+   "follow": {
+    "path": "avenida",
+    "speed": 8.3,
+    "lane": 2.0,
+    "start": 74.0
+   }
+  },
+  {
+   "id": "c4",
+   "asset": "proc:autobus",
+   "follow": {
+    "path": "avenida",
+    "speed": 8.3,
+    "lane": -2.0,
+    "start": 82.5
+   }
+  },
+  {
+   "id": "c5",
+   "asset": "proc:auto",
+   "follow": {
+    "path": "avenida",
+    "speed": 8.3,
+    "lane": 2.0,
+    "start": 91.0
+   }
+  },
+  {
+   "id": "c6",
+   "asset": "proc:auto",
+   "follow": {
+    "path": "avenida",
+    "speed": 8.3,
+    "lane": -2.0,
+    "start": 99.5
+   }
+  },
+  {
+   "id": "c7",
+   "asset": "proc:compacto",
+   "follow": {
+    "path": "avenida",
+    "speed": 8.3,
+    "lane": 2.0,
+    "start": 108.0
+   }
+  },
+  {
+   "id": "c8",
+   "asset": "proc:auto",
+   "follow": {
+    "path": "avenida",
+    "speed": 8.3,
+    "lane": -2.0,
+    "start": 116.5
+   }
+  },
+  {
+   "id": "tu_coche",
+   "asset": "proc:auto",
+   "color": "#2f6bd8",
+   "follow": {
+    "path": "ruta",
+    "speed": 6,
+    "start": 0
+   }
+  },
+  {
+   "id": "pin_c2",
+   "asset": "proc:pin",
+   "parent": "c2",
+   "at": [
+    0,
+    1.2,
+    0
+   ],
+   "scale": 0.8,
+   "color": "#2fd06a"
+  },
+  {
+   "id": "pin_c3",
+   "asset": "proc:pin",
+   "parent": "c3",
+   "at": [
+    0,
+    1.2,
+    0
+   ],
+   "scale": 0.8,
+   "color": "#2fd06a"
+  },
+  {
+   "id": "pin_c5",
+   "asset": "proc:pin",
+   "parent": "c5",
+   "at": [
+    0,
+    1.2,
+    0
+   ],
+   "scale": 0.8,
+   "color": "#2fd06a"
+  },
+  {
+   "id": "pin_c6",
+   "asset": "proc:pin",
+   "parent": "c6",
+   "at": [
+    0,
+    1.2,
+    0
+   ],
+   "scale": 0.8,
+   "color": "#2fd06a"
+  },
+  {
+   "id": "pin_tu_coche",
+   "asset": "proc:pin",
+   "parent": "tu_coche",
+   "at": [
+    0,
+    1.2,
+    0
+   ],
+   "scale": 0.8,
+   "color": "#3a7bff"
+  },
+  {
+   "id": "tramo_rojo",
+   "asset": "forma:box",
+   "at": [
+    0,
+    0.05,
+    38
+   ],
+   "size": [
+    8.4,
+    0.04,
+    70
+   ],
+   "color": "#e8453c",
+   "emissive": "#e8453c",
+   "castShadow": false
+  },
+  {
+   "id": "ruta_cruce",
+   "asset": "forma:box",
+   "at": [
+    11,
+    0.06,
+    -40
+   ],
+   "size": [
+    22,
+    0.04,
+    2.2
+   ],
+   "color": "#3a7bff",
+   "emissive": "#3a7bff",
+   "castShadow": false
+  },
+  {
+   "id": "ruta_lateral",
+   "asset": "forma:box",
+   "at": [
+    22,
+    0.06,
+    10
+   ],
+   "size": [
+    2.2,
+    0.04,
+    100
+   ],
+   "color": "#3a7bff",
+   "emissive": "#3a7bff",
+   "castShadow": false
+  }
+ ],
+ "paths": {
+  "avenida": {
+   "points": [
+    [
+     0,
+     0,
+     -140
+    ],
+    [
+     0,
+     0,
+     200
+    ]
+   ]
+  },
+  "ruta": {
+   "points": [
+    [
+     2,
+     0,
+     -140
+    ],
+    [
+     2,
+     0,
+     -44
+    ],
+    [
+     3.2,
+     0,
+     -41.2
+    ],
+    [
+     6,
+     0,
+     -40
+    ],
+    [
+     19,
+     0,
+     -40
+    ],
+    [
+     21.8,
+     0,
+     -38.8
+    ],
+    [
+     22,
+     0,
+     -36
+    ],
+    [
+     22,
+     0,
+     140
+    ]
+   ]
+  },
+  "cruce": {
+   "points": [
+    [
+     0,
+     0,
+     -40
+    ],
+    [
+     22,
+     0,
+     -40
+    ]
+   ]
+  },
+  "lateral": {
+   "points": [
+    [
+     22,
+     0,
+     -140
+    ],
+    [
+     22,
+     0,
+     200
+    ]
+   ]
+  }
+ },
+ "roads": [
+  {
+   "path": "avenida",
+   "width": 8.4,
+   "lanes": 2
+  },
+  {
+   "path": "lateral",
+   "width": 6,
+   "lanes": 2
+  },
+  {
+   "path": "cruce",
+   "width": 6,
+   "lanes": 1
+  }
+ ],
+ "events": [
+  {
+   "at": {
+    "line": 2,
+    "phrase": "pasan",
+    "offset": 0.0
+   },
+   "target": "c8",
+   "op": "acelerar",
+   "value": 1.4,
+   "duration": 1.6
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "pasan",
+    "offset": 0.22
+   },
+   "target": "c7",
+   "op": "acelerar",
+   "value": 1.4,
+   "duration": 1.6
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "pasan",
+    "offset": 0.44
+   },
+   "target": "c6",
+   "op": "acelerar",
+   "value": 1.4,
+   "duration": 1.6
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "pasan",
+    "offset": 0.66
+   },
+   "target": "c5",
+   "op": "acelerar",
+   "value": 1.4,
+   "duration": 1.6
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "pasan",
+    "offset": 0.88
+   },
+   "target": "c4",
+   "op": "acelerar",
+   "value": 1.4,
+   "duration": 1.6
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "pasan",
+    "offset": 1.1
+   },
+   "target": "c3",
+   "op": "acelerar",
+   "value": 1.4,
+   "duration": 1.6
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "pasan",
+    "offset": 1.32
+   },
+   "target": "c2",
+   "op": "acelerar",
+   "value": 1.4,
+   "duration": 1.6
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "pasan",
+    "offset": 1.54
+   },
+   "target": "c1",
+   "op": "acelerar",
+   "value": 1.4,
+   "duration": 1.6
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "pasan"
+   },
+   "target": "tu_coche",
+   "op": "acelerar",
+   "value": 2.5,
+   "duration": 2
+  },
+  {
+   "at": {
+    "line": 4,
+    "phrase": "ruta"
+   },
+   "target": "tu_coche",
+   "op": "acelerar",
+   "value": 9,
+   "duration": 1.5
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "envía",
+    "offset": 0.0
+   },
+   "target": "pin_c2",
+   "op": "aparecer",
+   "duration": 0.45
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "envía",
+    "offset": 0.18
+   },
+   "target": "pin_c3",
+   "op": "aparecer",
+   "duration": 0.45
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "envía",
+    "offset": 0.36
+   },
+   "target": "pin_c5",
+   "op": "aparecer",
+   "duration": 0.45
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "envía",
+    "offset": 0.54
+   },
+   "target": "pin_c6",
+   "op": "aparecer",
+   "duration": 0.45
+  },
+  {
+   "at": {
+    "line": 4
+   },
+   "target": "pin_tu_coche",
+   "op": "aparecer",
+   "duration": 0.45
+  },
+  {
+   "at": {
+    "line": 3,
+    "phrase": "pinta"
+   },
+   "target": "tramo_rojo",
+   "op": "aparecer",
+   "duration": 0.5
+  },
+  {
+   "at": {
+    "line": 4,
+    "phrase": "calle"
+   },
+   "target": "ruta_cruce",
+   "op": "aparecer",
+   "duration": 0.5
+  },
+  {
+   "at": {
+    "line": 4,
+    "phrase": "calle"
+   },
+   "target": "ruta_lateral",
+   "op": "aparecer",
+   "duration": 0.5
+  }
+ ],
+ "shots": [
+  {
+   "at": {
+    "t": 0
+   },
+   "type": "revelacion",
+   "subject": "c5",
+   "angle": 200
+  },
+  {
+   "at": {
+    "line": 0,
+    "phrase": "atasco"
+   },
+   "type": "cenital",
+   "subject": "c5",
+   "distance": 46
+  },
+  {
+   "at": {
+    "line": 1
+   },
+   "type": "seguimiento",
+   "subject": "c3"
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "su posición"
+   },
+   "type": "primer_plano",
+   "subject": "pin_c2",
+   "angle": 40,
+   "distance": 10
+  },
+  {
+   "at": {
+    "line": 2
+   },
+   "type": "travelling",
+   "subject": "c5",
+   "angle": 60
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "cinco"
+   },
+   "type": "medio",
+   "subject": "c6",
+   "angle": 300
+  },
+  {
+   "at": {
+    "line": 3
+   },
+   "type": "cenital",
+   "subject": "c4",
+   "distance": 70,
+   "angle": 20
+  },
+  {
+   "at": {
+    "line": 4
+   },
+   "type": "seguimiento",
+   "subject": "tu_coche"
+  },
+  {
+   "at": {
+    "line": 4,
+    "end": true,
+    "offset": 0.4
+   },
+   "type": "general",
+   "subject": "tu_coche",
+   "angle": 140,
+   "distance": 40
+  }
+ ],
+ "overlays": [],
+ "tail": 1.5,
+ "lineTimes": [
+  [
+   0.25,
+   2.769
+  ],
+  [
+   3.119,
+   8.253
+  ],
+  [
+   8.603,
+   12.736
+  ],
+  [
+   13.086,
+   14.786
+  ],
+  [
+   15.136,
+   17.162
+  ]
+ ],
+ "wordTimes": [
+  [
+   0.25,
+   0.41,
+   0.63,
+   0.79,
+   0.97,
+   1.19,
+   1.31,
+   1.43,
+   1.79,
+   1.99,
+   2.17,
+   2.23,
+   2.35
+  ],
+  [
+   3.119,
+   3.279,
+   3.799,
+   3.939,
+   4.059,
+   4.159,
+   4.259,
+   4.659,
+   5.359,
+   5.579,
+   5.779,
+   6.399,
+   6.799,
+   7.279,
+   7.559,
+   7.679
+  ],
+  [
+   8.603,
+   8.783,
+   9.023,
+   9.443,
+   9.623,
+   9.803,
+   10.263,
+   10.723,
+   10.953,
+   11.183,
+   11.456,
+   11.73,
+   12.003,
+   12.463
+  ],
+  [
+   13.086,
+   13.186,
+   13.486,
+   13.866,
+   14.006,
+   14.286,
+   14.406
+  ],
+  [
+   15.136,
+   15.236,
+   15.316,
+   15.656,
+   15.776,
+   16.076,
+   16.236,
+   16.356,
+   16.556,
+   16.716,
+   16.816
+  ]
+ ],
+ "keywords": [
+  "atasco",
+  "anónima",
+  "rojo",
+  "ruta"
+ ],
+ "graphics": [
+  {
+   "at": {
+    "t": 0.15
+   },
+   "until": {
+    "line": 1
+   },
+   "graphic": {
+    "type": "titulo",
+    "text": "TRÁFICO EN TIEMPO REAL",
+    "highlight": [
+     "real"
+    ],
+    "enter": "mascara",
+    "y": 0.15,
+    "size": 84
+   }
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "de forma anónima"
+   },
+   "until": {
+    "line": 1,
+    "phrase": "su posición"
+   },
+   "graphic": {
+    "type": "tarjeta",
+    "text": "Datos anónimos",
+    "subtitle": "posición + velocidad",
+    "x": 0.5,
+    "y": 0.16,
+    "w": 0.78,
+    "h": 0.1,
+    "enter": "slide"
+   }
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "su posición"
+   },
+   "until": {
+    "line": 2
+   },
+   "graphic": {
+    "type": "etiqueta",
+    "text": "GPS",
+    "follow": "c2",
+    "followOffset": [
+     0,
+     2.2,
+     0
+    ]
+   }
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "velocidad"
+   },
+   "until": {
+    "line": 3,
+    "end": true
+   },
+   "speedOf": "c6",
+   "graphic": {
+    "type": "velocimetro",
+    "x": 0.78,
+    "y": 0.2,
+    "size": 120,
+    "max": 60,
+    "enter": "pop"
+   }
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "cinco"
+   },
+   "duration": 1.5,
+   "graphic": {
+    "type": "flecha",
+    "points": [
+     [
+      0.7,
+      0.3
+     ]
+    ],
+    "target": "c6",
+    "targetOffset": [
+     0,
+     1.2,
+     0
+    ],
+    "text": "frena",
+    "bend": 0.25
+   }
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "cinco",
+    "offset": 1.5
+   },
+   "until": {
+    "line": 3,
+    "end": true
+   },
+   "graphic": {
+    "type": "comparacion",
+    "x": 0.5,
+    "y": 0.37,
+    "w": 0.84,
+    "h": 0.1,
+    "suffix": " km/h",
+    "max": 30,
+    "items": [
+     {
+      "label": "Antes",
+      "value": 30,
+      "color": "#2fd06a"
+     },
+     {
+      "label": "Ahora",
+      "value": 5,
+      "color": "#e8453c",
+      "at": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "at": {
+    "line": 3,
+    "phrase": "pinta"
+   },
+   "duration": 2.2,
+   "graphic": {
+    "type": "franja",
+    "text": "Tramo congestionado",
+    "y": 0.14,
+    "background": "#b3261ee6",
+    "accent": "#ffffff"
+   }
+  },
+  {
+   "at": {
+    "line": 4
+   },
+   "until": {
+    "t": 30
+   },
+   "routes": [
+    {
+     "path": "avenida",
+     "color": "#e8453c",
+     "width": 10,
+     "duration": 0.8
+    },
+    {
+     "path": "ruta",
+     "color": "#3a7bff",
+     "width": 10,
+     "at": {
+      "line": 4,
+      "phrase": "ruta"
+     },
+     "duration": 1.4
+    }
+   ],
+   "graphic": {
+    "type": "minimapa",
+    "text": "Ruta propuesta",
+    "x": 0.73,
+    "y": 0.24,
+    "w": 0.44,
+    "h": 0.24,
+    "bounds": [
+     -30,
+     -70,
+     52,
+     10
+    ],
+    "tracks": [
+     "tu_coche"
+    ]
+   }
+  },
+  {
+   "at": {
+    "line": 4,
+    "phrase": "calle"
+   },
+   "until": {
+    "t": 30
+   },
+   "graphic": {
+    "type": "direccion",
+    "text": "Gira a la derecha",
+    "subtitle": "calle lateral",
+    "value": 90,
+    "x": 0.5,
+    "y": 0.6,
+    "w": 0.8,
+    "enter": "rise",
+    "h": 0.08
+   }
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "envía",
+    "offset": 0.2
+   },
+   "until": {
+    "line": 1,
+    "phrase": "velocidad"
+   },
+   "graphic": {
+    "type": "ondas",
+    "follow": "c2",
+    "followOffset": [
+     0,
+     3.0,
+     0
+    ],
+    "accent": "#2fd06a"
+   }
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "envía",
+    "offset": 0.38
+   },
+   "until": {
+    "line": 1,
+    "phrase": "velocidad"
+   },
+   "graphic": {
+    "type": "ondas",
+    "follow": "c3",
+    "followOffset": [
+     0,
+     3.0,
+     0
+    ],
+    "accent": "#2fd06a"
+   }
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "envía",
+    "offset": 0.56
+   },
+   "until": {
+    "line": 1,
+    "phrase": "velocidad"
+   },
+   "graphic": {
+    "type": "ondas",
+    "follow": "c5",
+    "followOffset": [
+     0,
+     3.0,
+     0
+    ],
+    "accent": "#2fd06a"
+   }
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "envía",
+    "offset": 0.74
+   },
+   "until": {
+    "line": 1,
+    "phrase": "velocidad"
+   },
+   "graphic": {
+    "type": "ondas",
+    "follow": "c6",
+    "followOffset": [
+     0,
+     3.0,
+     0
+    ],
+    "accent": "#2fd06a"
+   }
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "cinco",
+    "offset": 0.3
+   },
+   "duration": 2.2,
+   "graphic": {
+    "type": "distancia",
+    "follow": "c5",
+    "target": "c6",
+    "followOffset": [
+     0,
+     1.0,
+     0
+    ],
+    "targetOffset": [
+     0,
+     1.0,
+     0
+    ],
+    "accent": "#ffd23f"
+   }
+  },
+  {
+   "at": {
+    "line": 4,
+    "phrase": "ruta"
+   },
+   "until": {
+    "t": 30
+   },
+   "path": "ruta",
+   "graphic": {
+    "type": "ruta",
+    "text": "Ruta alternativa",
+    "countDuration": 1.6,
+    "accent": "#3a7bff"
+   }
+  }
+ ],
+ "alignment": "Whisper small por palabra sobre la narración real; 3 palabra(s) no reconocidas literalmente (p. ej. cifras) interpoladas entre palabras medidas",
+ "city": {
+  "radius": 150
+ },
+ "captionSize": 72,
+ "sound": {
+  "music": "curiosidad",
+  "musicGain": 0.34,
+  "ambience": "trafico",
+  "ambienceGain": 0.32
+ }
+}

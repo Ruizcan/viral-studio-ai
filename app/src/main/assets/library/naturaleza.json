@@ -1,0 +1,73 @@
+{
+  "category": "naturaleza",
+  "label": "Escenarios naturales",
+  "items": [
+    {
+      "id": "naturaleza.terreno", "name": "Terreno", "tags": ["terreno", "colinas", "paisaje", "campo"],
+      "description": "Terreno procedural con colinas. Parámetros: size, height, seed, texture.",
+      "params": {"size": 40, "height": 3, "seed": 101, "color": "#6f9a4a", "texture": "grass"}, "previewDistance": 30, "previewHeight": 0,
+      "nodes": [{"id": "terreno", "geometry": {"type": "terrain", "width": "$size", "depth": "$size", "segments": 128, "amplitude": "$height", "frequency": 1.2, "seed": "$seed"},
+                 "castShadow": false, "material": {"color": "$color", "texture": "$texture", "textureScale": 12, "roughness": 0.95}}]
+    },
+    {
+      "id": "naturaleza.arbol", "name": "Árbol", "tags": ["árbol", "bosque", "naturaleza"],
+      "params": {"leaves": "#4f9a3a", "seed": 102}, "previewDistance": 6, "previewHeight": 1.5,
+      "nodes": [
+        {"id": "tronco", "position": [0, 0.9, 0], "geometry": {"type": "cylinder", "radiusTop": 0.13, "radiusBottom": 0.2, "height": 1.8, "segments": 16}, "material": {"color": "#6b4a2e", "texture": "bark", "textureScale": 2, "roughness": 0.95}},
+        {"id": "copa", "position": [0, 2.3, 0], "animations": [{"property": "rotation.z", "loop": true, "keyframes": [{"t": 0, "v": -1.5, "easing": "inOutSine"}, {"t": 2.5, "v": 1.5, "easing": "inOutSine"}, {"t": 5, "v": -1.5}]}], "children": [
+          {"geometry": {"type": "blob", "radius": 0.9, "amplitude": 0.18, "frequency": 2.5, "seed": "$seed"}, "material": {"color": "$leaves", "texture": "leaves", "textureScale": 3, "roughness": 0.85}},
+          {"position": [0.55, -0.3, 0.2], "geometry": {"type": "blob", "radius": 0.6, "amplitude": 0.18, "frequency": 2.5, "seed": 103}, "material": {"color": "$leaves", "texture": "leaves", "textureScale": 3, "roughness": 0.85}},
+          {"position": [-0.5, -0.25, -0.2], "geometry": {"type": "blob", "radius": 0.65, "amplitude": 0.18, "frequency": 2.5, "seed": 104}, "material": {"color": "$leaves", "texture": "leaves", "textureScale": 3, "roughness": 0.85}}
+        ]}
+      ]
+    },
+    {
+      "id": "naturaleza.pino", "name": "Pino", "tags": ["pino", "bosque", "montaña", "invierno"],
+      "params": {"leaves": "#2f6b3a"}, "previewDistance": 6, "previewHeight": 1.6,
+      "nodes": [
+        {"position": [0, 0.4, 0], "geometry": {"type": "cylinder", "radiusTop": 0.1, "radiusBottom": 0.14, "height": 0.8, "segments": 12}, "material": {"color": "#5b3d24", "texture": "bark", "roughness": 0.95}},
+        {"position": [0, 1.3, 0], "geometry": {"type": "cone", "radius": 0.9, "height": 1.3, "segments": 9, "flat": true}, "material": {"color": "$leaves", "roughness": 0.85}},
+        {"position": [0, 2.0, 0], "geometry": {"type": "cone", "radius": 0.7, "height": 1.1, "segments": 9, "flat": true}, "material": {"color": "$leaves", "roughness": 0.85}},
+        {"position": [0, 2.65, 0], "geometry": {"type": "cone", "radius": 0.48, "height": 0.9, "segments": 9, "flat": true}, "material": {"color": "$leaves", "roughness": 0.85}}
+      ]
+    },
+    {
+      "id": "naturaleza.roca", "name": "Roca", "tags": ["roca", "piedra"],
+      "params": {"seed": 105, "radius": 0.6}, "previewDistance": 3,
+      "nodes": [{"scale": [1.2, 0.75, 1], "geometry": {"type": "rock", "radius": "$radius", "amplitude": 0.3, "frequency": 1.6, "seed": "$seed"}, "material": {"color": "#8e8a84", "texture": "rock", "textureScale": 1.5, "roughness": 0.95}}]
+    },
+    {
+      "id": "naturaleza.nube", "name": "Nube", "tags": ["nube", "cielo", "lluvia"],
+      "params": {"color": "#ffffff"}, "previewDistance": 5,
+      "nodes": [
+        {"id": "nube", "bob": {"amplitude": 0.08, "period": 4}, "children": [
+          {"geometry": {"type": "blob", "radius": 0.7, "amplitude": 0.1, "frequency": 2, "seed": 106}, "castShadow": false, "material": {"color": "$color", "roughness": 1, "rim": 0.3, "rimColor": "#ffffff"}},
+          {"position": [0.75, -0.15, 0], "geometry": {"type": "blob", "radius": 0.5, "amplitude": 0.1, "frequency": 2, "seed": 107}, "castShadow": false, "material": {"color": "$color", "roughness": 1}},
+          {"position": [-0.75, -0.2, 0.1], "geometry": {"type": "blob", "radius": 0.45, "amplitude": 0.1, "frequency": 2, "seed": 108}, "castShadow": false, "material": {"color": "$color", "roughness": 1}},
+          {"position": [0.25, 0.35, -0.1], "geometry": {"type": "blob", "radius": 0.45, "amplitude": 0.1, "frequency": 2, "seed": 109}, "castShadow": false, "material": {"color": "$color", "roughness": 1}}
+        ]}
+      ]
+    },
+    {
+      "id": "naturaleza.agua", "name": "Agua / océano", "tags": ["agua", "mar", "lago", "océano"],
+      "params": {"size": 60, "color": "#1f6fa3"}, "previewDistance": 20,
+      "nodes": [{"id": "agua", "castShadow": false, "geometry": {"type": "plane", "width": "$size", "depth": "$size", "segments": 4}, "material": {"color": "$color", "texture": "water", "textureScale": 6, "metallic": 0.1, "roughness": 0.12}}]
+    },
+    {
+      "id": "naturaleza.montana", "name": "Montaña nevada", "tags": ["montaña", "nieve", "cumbre"],
+      "params": {"seed": 110}, "previewDistance": 14, "previewHeight": 2,
+      "nodes": [{"position": [0, 1.6, 0], "scale": [4, 3, 4], "geometry": {"type": "rock", "radius": 0.9, "amplitude": 0.45, "frequency": 1.3, "seed": "$seed"}, "material": {"color": "#a9b2bf", "texture": "snow", "textureScale": 1, "roughness": 0.9}}]
+    },
+    {
+      "id": "naturaleza.flor", "name": "Flor", "tags": ["flor", "primavera", "jardín"],
+      "params": {"petals": "#ff6fa8"}, "previewDistance": 2, "previewHeight": 0.5,
+      "nodes": [
+        {"geometry": {"type": "tube", "radius": 0.025, "path": [[0, 0, 0], [0.04, 0.4, 0], [0, 0.8, 0]], "segments": 8}, "material": {"color": "#3d8a3a", "roughness": 0.6}},
+        {"position": [0, 0.82, 0], "rotation": [60, 0, 0], "spin": [0, 0, 0], "children": [
+          {"geometry": {"type": "sphere", "radius": 0.07, "segments": 16, "rings": 10}, "material": {"color": "#ffc93c", "roughness": 0.7}},
+          {"scale": [1, 0.35, 1], "geometry": {"type": "sphere", "radius": 0.09, "segments": 16, "rings": 10}, "instances": {"count": 8, "distribution": "circle", "radius": 0.17, "scaleMin": 1, "scaleMax": 1, "seed": 111}, "material": {"color": "$petals", "roughness": 0.6}}
+        ]}
+      ]
+    }
+  ]
+}

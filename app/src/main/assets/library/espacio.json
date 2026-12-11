@@ -1,0 +1,66 @@
+{
+  "category": "espacio",
+  "label": "Espacio",
+  "items": [
+    {
+      "id": "espacio.asteroide", "name": "Asteroide", "tags": ["asteroide", "roca", "meteorito"],
+      "params": {"radius": 0.6, "seed": 61}, "previewDistance": 3,
+      "nodes": [{"id": "asteroide", "spin": [12, 20, 5], "geometry": {"type": "rock", "radius": "$radius", "amplitude": 0.35, "frequency": 1.8, "seed": "$seed"}, "material": {"color": "#8b8178", "texture": "rock", "textureScale": 2, "roughness": 0.95}}]
+    },
+    {
+      "id": "espacio.cinturon", "name": "Cinturón de asteroides", "tags": ["asteroides", "cinturón", "anillo"],
+      "description": "Anillo de rocas instanciadas (un solo draw call). Parámetros: count, radius, inner.",
+      "params": {"count": 400, "radius": 9, "inner": 6.5}, "previewDistance": 20, "previewHeight": 0,
+      "nodes": [{"id": "cinturon", "geometry": {"type": "rock", "radius": 0.12, "amplitude": 0.4, "frequency": 2, "seed": 62},
+                 "instances": {"count": "$count", "distribution": "ring", "radius": "$radius", "innerRadius": "$inner", "thickness": 0.6, "scaleMin": 0.3, "scaleMax": 1.6, "spin": 40, "revolve": 3, "seed": 63},
+                 "material": {"color": "#8a7c6e", "texture": "rock", "roughness": 0.95}}]
+    },
+    {
+      "id": "espacio.cohete", "name": "Cohete", "tags": ["cohete", "despegue", "nave", "viaje"],
+      "description": "Cohete con aletas, ventanilla y llama de partículas. Parámetro: flame (0 = apagado, 1 = encendido).",
+      "params": {"color": "#f3f3f5", "accent": "#e2423b", "flame": 1}, "previewDistance": 5, "previewHeight": 0.2,
+      "nodes": [
+        {"id": "fuselaje", "geometry": {"type": "lathe", "segments": 40, "profile": [[0.0, 1.0], [0.18, 0.88], [0.3, 0.6], [0.36, 0.25], [0.36, -0.7], [0.3, -0.95]]}, "material": {"color": "$color", "metallic": 0.3, "roughness": 0.35}},
+        {"id": "punta", "position": [0, 1.0, 0], "geometry": {"type": "lathe", "segments": 40, "profile": [[0.0, 0.42], [0.1, 0.32], [0.19, 0.1], [0.2, -0.12]]}, "material": {"color": "$accent", "metallic": 0.2, "roughness": 0.4}},
+        {"id": "ventana", "position": [0, 0.35, 0.33], "rotation": [90, 0, 0], "geometry": {"type": "cylinder", "radius": 0.12, "height": 0.06, "segments": 28}, "material": {"color": "#7fd6ff", "metallic": 0.5, "roughness": 0.1, "emissive": "#2f8cff", "emissiveIntensity": 0.5}},
+        {"rotation": [0, 0, 0], "children": [{"position": [0, -0.8, 0.42], "geometry": {"type": "box", "width": 0.05, "height": 0.55, "depth": 0.32}, "material": {"color": "$accent", "roughness": 0.4}}]},
+        {"rotation": [0, 120, 0], "children": [{"position": [0, -0.8, 0.42], "geometry": {"type": "box", "width": 0.05, "height": 0.55, "depth": 0.32}, "material": {"color": "$accent", "roughness": 0.4}}]},
+        {"rotation": [0, 240, 0], "children": [{"position": [0, -0.8, 0.42], "geometry": {"type": "box", "width": 0.05, "height": 0.55, "depth": 0.32}, "material": {"color": "$accent", "roughness": 0.4}}]},
+        {"id": "tobera", "position": [0, -1.05, 0], "geometry": {"type": "cone", "radiusTop": 0.16, "radiusBottom": 0.26, "height": 0.22, "segments": 28}, "material": {"color": "#3b3f48", "metallic": 0.8, "roughness": 0.35}},
+        {"id": "llama", "position": [0, -1.2, 0], "scale": "$flame", "children": [
+          {"rotation": [180, 0, 0], "position": [0, -0.3, 0], "pulse": {"amplitude": 0.08, "period": 0.18}, "geometry": {"type": "cone", "radius": 0.2, "height": 0.7, "segments": 24}, "castShadow": false,
+           "material": {"color": "#ffd36b", "unlit": true, "emissive": "#ff7a1a", "emissiveIntensity": 1.5, "opacity": 0.85}},
+          {"particles": {"count": 350, "emitter": "disk", "radius": 0.14, "size": 0.12, "color": "#ffe08a", "color2": "#ff3d00", "lifetime": 0.7, "speed": 3.2, "direction": [0, -1, 0], "spread": 14, "seed": 64}}
+        ]}
+      ]
+    },
+    {
+      "id": "espacio.satelite", "name": "Satélite", "tags": ["satélite", "órbita", "comunicaciones"],
+      "params": {}, "previewDistance": 5,
+      "nodes": [
+        {"id": "cuerpo", "geometry": {"type": "box", "width": 0.6, "height": 0.7, "depth": 0.6}, "material": {"color": "#d8a530", "metallic": 0.9, "roughness": 0.3, "texture": "fabric", "textureScale": 2}},
+        {"position": [1.05, 0, 0], "geometry": {"type": "box", "width": 1.4, "height": 0.02, "depth": 0.6}, "material": {"color": "#1f3d8f", "metallic": 0.4, "roughness": 0.25, "texture": "checker", "textureScale": 8}},
+        {"position": [-1.05, 0, 0], "geometry": {"type": "box", "width": 1.4, "height": 0.02, "depth": 0.6}, "material": {"color": "#1f3d8f", "metallic": 0.4, "roughness": 0.25, "texture": "checker", "textureScale": 8}},
+        {"position": [0, 0.55, 0], "rotation": [180, 0, 0], "geometry": {"type": "lathe", "segments": 32, "profile": [[0.0, 0.0], [0.15, 0.03], [0.28, 0.1], [0.35, 0.2]]}, "material": {"color": "#f0f0f0", "roughness": 0.35, "doubleSided": true}},
+        {"position": [0, 0.62, 0], "geometry": {"type": "cylinder", "radius": 0.015, "height": 0.25, "segments": 8}, "material": {"color": "#cccccc", "metallic": 0.8, "roughness": 0.3}}
+      ]
+    },
+    {
+      "id": "espacio.agujero_negro", "name": "Agujero negro", "tags": ["agujero negro", "gravedad", "espacio"],
+      "description": "Horizonte de sucesos con disco de acreción giratorio y partículas en espiral.",
+      "params": {"color": "#ff9a3c"}, "previewDistance": 8, "previewHeight": 0.5,
+      "nodes": [
+        {"id": "horizonte", "geometry": {"type": "sphere", "radius": 1, "segments": 64, "rings": 32}, "material": {"color": "#000000", "unlit": true, "rim": 1.2, "rimColor": "$color"}},
+        {"id": "disco", "rotation": [12, 0, 0], "spin": [0, 40, 0], "castShadow": false, "geometry": {"type": "ring", "innerRadius": 1.3, "radius": 3.6, "segments": 128},
+         "material": {"color": "$color", "texture": "rings", "unlit": true, "emissive": "$color", "emissiveIntensity": 1.4, "doubleSided": true, "opacity": 0.95}},
+        {"rotation": [12, 0, 0], "particles": {"count": 900, "emitter": "ring", "radius": 3.2, "size": 0.05, "color": "#fff1c4", "color2": "$color", "lifetime": 4, "speed": 0.4, "direction": [-1, 0, 0], "spread": 30, "swirl": 70, "seed": 65}}
+      ]
+    },
+    {
+      "id": "espacio.nebulosa", "name": "Nebulosa", "tags": ["nebulosa", "gas", "estrellas", "galaxia"],
+      "description": "Nube de gas luminosa hecha de partículas.",
+      "params": {"color": "#7a4dff", "color2": "#ff5fb0"}, "previewDistance": 14,
+      "nodes": [{"id": "nebulosa", "spin": [0, 3, 0], "particles": {"count": 700, "emitter": "sphere", "radius": 5, "size": 1.2, "color": "$color", "color2": "$color2", "lifetime": 12, "speed": 0.08, "opacity": 0.22, "seed": 66}}]
+    }
+  ]
+}

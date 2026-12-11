@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Viral Studio AI</string>
+    <string name="channel_export">Exportación de videos</string>
+    <string name="export_preparing">Preparando el render…</string>
+    <string name="export_progress">Video %1$d/%2$d · frame %3$d de %4$d</string>
+    <string name="export_done">Exportación completada: %1$d video(s) en Películas/ViralStudio</string>
+    <string name="export_cancelled">Exportación cancelada</string>
+    <string name="export_failed">Error al exportar: %1$s</string>
+    <string name="cancel">Cancelar</string>
+</resources>

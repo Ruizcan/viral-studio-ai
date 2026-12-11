@@ -1,0 +1,33 @@
+{
+  "category": "personajes",
+  "label": "Personajes",
+  "items": [
+    {
+      "id": "personajes.persona", "name": "Persona", "tags": ["persona", "humano", "protagonista"],
+      "description": "Personaje humano con esqueleto (17 huesos). Clips: idle, walk, wave, talk, celebrate. Parámetros: clip, tint.",
+      "params": {"clip": "idle", "tint": "#ffffff"}, "clips": ["idle", "walk", "wave", "talk", "celebrate"],
+      "previewDistance": 3.6, "previewHeight": 0.9,
+      "nodes": [{"model": {"asset": "library:persona", "clip": "$clip", "tint": "$tint"}}]
+    },
+    {
+      "id": "personajes.robot", "name": "Robot", "tags": ["robot", "ia", "futuro", "máquina"],
+      "description": "Robot metálico con esqueleto animado. Clips: idle, walk, wave, talk, celebrate.",
+      "params": {"clip": "idle", "tint": "#ffffff"}, "clips": ["idle", "walk", "wave", "talk", "celebrate"],
+      "previewDistance": 3.6, "previewHeight": 0.9,
+      "nodes": [{"model": {"asset": "library:robot", "clip": "$clip", "tint": "$tint"}}]
+    },
+    {
+      "id": "personajes.emoji", "name": "Cara emoji", "tags": ["emoji", "cara", "reacción", "sorpresa"],
+      "description": "Cabeza estilo emoji con ojos que parpadean. Parámetro: color.",
+      "params": {"color": "#ffc93c"}, "previewDistance": 3,
+      "nodes": [
+        {"id": "cabeza", "geometry": {"type": "sphere", "radius": 0.6, "segments": 48, "rings": 32}, "material": {"color": "$color", "roughness": 0.35, "rim": 0.3}},
+        {"position": [0.2, 0.15, 0.52], "animations": [{"property": "scale.y", "loop": true, "keyframes": [{"t": 0, "v": 1}, {"t": 2.6, "v": 1, "easing": "linear"}, {"t": 2.7, "v": 0.1, "easing": "linear"}, {"t": 2.8, "v": 1}]}],
+         "scale": [1, 1.4, 0.6], "geometry": {"type": "sphere", "radius": 0.08, "segments": 16, "rings": 12}, "material": {"color": "#3a2412", "roughness": 0.3}},
+        {"position": [-0.2, 0.15, 0.52], "animations": [{"property": "scale.y", "loop": true, "keyframes": [{"t": 0, "v": 1}, {"t": 2.6, "v": 1, "easing": "linear"}, {"t": 2.7, "v": 0.1, "easing": "linear"}, {"t": 2.8, "v": 1}]}],
+         "scale": [1, 1.4, 0.6], "geometry": {"type": "sphere", "radius": 0.08, "segments": 16, "rings": 12}, "material": {"color": "#3a2412", "roughness": 0.3}},
+        {"position": [0, -0.2, 0.5], "rotation": [90, 0, 0], "scale": [1.3, 1, 0.8], "geometry": {"type": "torus", "radius": 0.14, "tube": 0.035, "segments": 32, "rings": 12}, "material": {"color": "#3a2412", "roughness": 0.3}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+name: Paquete de voz Chatterbox LATAM
+
+# Genera chatterbox-latam-v1.zip a partir de los pesos OFICIALES (revisiones fijadas en
+# tools/chatterbox-export/build-package.sh), lo prueba con el MISMO motor Kotlin de la app y lo
+# publica como pre-release para descargarlo desde el teléfono. Sin secretos: sólo descargas públicas.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/chatterbox-export/**"
+      - ".github/workflows/voice-package.yml"
+
+concurrency:
+  group: voice-package
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write # sólo para publicar la pre-release del paquete de voz
+    steps:
+      - uses: actions/checkout@v4
+      - name: Liberar disco y añadir swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android || true
+          sudo fallocate -l 10G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 && sudo swapon /swapfile2
+          free -h; df -h /
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Dependencias de conversión (se ejecuta en CPU)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r tools/chatterbox-export/requirements.txt
+      - name: Convertir y empaquetar
+        run: bash tools/chatterbox-export/build-package.sh "$RUNNER_TEMP/cb"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Probar el paquete con el motor Kotlin de la app
+        run: |
+          grep -m1 "model name" /proc/cpuinfo; grep -o -w "avx512_vnni\|avx_vnni\|avx2" /proc/cpuinfo | sort | uniq -c
+          d="$RUNNER_TEMP/cb/pkg/chatterbox-latam-v1"
+          printf '%s' "¿Sabías que tu corazón late unas cien mil veces al día? Y nunca descansa, ni siquiera mientras duermes." > "$RUNNER_TEMP/t.txt"
+          SEEDS=1,2,3 ./gradlew -q --no-daemon -PvoiceProbe :tools:voice-probe:run --args="$d $RUNNER_TEMP/prueba.wav es_mx_f1 10 2 @$RUNNER_TEMP/t.txt" | tee "$RUNNER_TEMP/probe.log"
+          # La frase dura ≈ 7–8,5 s en PC (8 semillas); más de 11 s indica pausas o balbuceo.
+          python - "$RUNNER_TEMP" <<'PY'
+          import sys, soundfile as sf, numpy as np
+          for s in (1, 2, 3):
+              a, sr = sf.read(f"{sys.argv[1]}/prueba-{s}.wav"); d = len(a) / sr; peak = float(np.abs(a).max())
+              print(f"semilla {s}: duración {d:.1f} s, pico {peak:.2f}")
+              assert sr == 24000 and 4 < d < 11 and peak > 0.05, "La prueba de síntesis no produjo voz válida"
+          PY
+          cp "$RUNNER_TEMP/prueba-1.wav" "$RUNNER_TEMP/cb/pkg/prueba-pc.wav"
+      - name: Guardar artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatterbox-latam-v1
+          path: |
+            ${{ runner.temp }}/cb/pkg/chatterbox-latam-v1.zip
+            ${{ runner.temp }}/cb/pkg/chatterbox-latam-v1.zip.sha256
+            ${{ runner.temp }}/cb/pkg/prueba-pc.wav
+          compression-level: 0
+          retention-days: 30
+      - name: Publicar pre-release voz-chatterbox-latam-v1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          p="$RUNNER_TEMP/cb/pkg"
+          notes="Paquete de voz local Chatterbox LATAM para la pestaña Voz (no va en la APK).
+          Modelo: ResembleAI/Chatterbox-Multilingual-es-mx-latam (MIT), convertido a ONNX + int8 con tools/chatterbox-export (commit $GITHUB_SHA).
+          SHA-256 del .zip: $(cut -d' ' -f1 "$p/chatterbox-latam-v1.zip.sha256"). La app verifica además cada archivo interno.
+          Probado en el runner con el motor Kotlin de la app; PENDIENTE de prueba en el teléfono. Instrucciones: docs/VOZ.md."
+          if gh release view voz-chatterbox-latam-v1 >/dev/null 2>&1; then
+            gh release upload voz-chatterbox-latam-v1 "$p/chatterbox-latam-v1.zip" "$p/chatterbox-latam-v1.zip.sha256" --clobber
+            gh release edit voz-chatterbox-latam-v1 --notes "$notes"
+          else
+            gh release create voz-chatterbox-latam-v1 "$p/chatterbox-latam-v1.zip" "$p/chatterbox-latam-v1.zip.sha256" \
+              --target "$GITHUB_SHA" --prerelease --title "Paquete de voz Chatterbox LATAM v1" --notes "$notes"
+          fi

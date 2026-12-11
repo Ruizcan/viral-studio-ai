@@ -1,0 +1,781 @@
+{
+  "schemaVersion": 2,
+  "id": "cuerpo-sin-dormir",
+  "title": "¿Qué le pasa a tu cuerpo cuando no duermes?",
+  "description": "Recorrido por cerebro, corazón y defensas tras una noche sin dormir.",
+  "script": [
+    "24 horas sin dormir.",
+    "Tu cerebro rinde como con 0,10 % de alcohol en sangre.",
+    "Sube tu presión arterial y tu corazón trabaja más.",
+    "Tus defensas se debilitan: tras dormir sólo 4 horas, la actividad de las células NK cae alrededor de un 28 %.",
+    "La solución: dormir entre 7 y 9 horas."
+  ],
+  "style": "documental",
+  "quality": "medio",
+  "seed": 11,
+  "meta": {
+    "autor": "Viral Studio AI (demo)",
+    "fuentes": "Dawson y Reid 1997, Nature (24 h despierto ≈ 0,10 % de alcohol); Irwin et al. 1994 (células NK ≈ 72 % del valor basal)"
+  },
+  "scenes": [
+    {
+      "id": "habitacion",
+      "name": "La noche",
+      "durationSeconds": 6,
+      "transition": {
+        "type": "fade",
+        "duration": 0.8
+      },
+      "environment": {
+        "type": "gradient",
+        "top": "#0b1430",
+        "bottom": "#03050c",
+        "horizon": "#1b2550",
+        "stars": 0.25,
+        "ground": {
+          "color": "#2b2f3a",
+          "texture": "wood",
+          "textureScale": 10,
+          "roughness": 0.7
+        }
+      },
+      "camera": {
+        "fov": 40,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              3.81,
+              3.19,
+              4.06
+            ],
+            "target": [
+              0,
+              0.95,
+              -0.2
+            ],
+            "easing": "cinematic"
+          },
+          {
+            "t": 6,
+            "position": [
+              2.24,
+              2.39,
+              2.95
+            ],
+            "target": [
+              0,
+              1.05,
+              -0.3
+            ]
+          }
+        ],
+        "dof": {
+          "aperture": 0.3
+        }
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -0.4,
+            -1,
+            -0.3
+          ],
+          "color": "#7f9cff",
+          "intensity": 0.9,
+          "castShadow": true
+        },
+        {
+          "type": "point",
+          "position": [
+            1.15,
+            1.3,
+            -1.0
+          ],
+          "color": "#ffc46b",
+          "intensity": 3.5,
+          "range": 5
+        },
+        {
+          "type": "hemisphere",
+          "skyColor": "#2a3a70",
+          "groundColor": "#0b0b12",
+          "intensity": 0.6
+        }
+      ],
+      "nodes": [
+        {
+          "id": "cama",
+          "component": "objetos.cama",
+          "params": {
+            "blanket": "#4a5fa8"
+          }
+        },
+        {
+          "id": "durmiente",
+          "position": [
+            0,
+            0.62,
+            0.95
+          ],
+          "rotation": [
+            -90,
+            0,
+            0
+          ],
+          "children": [
+            {
+              "component": "personajes.persona",
+              "params": {
+                "clip": "idle"
+              }
+            }
+          ]
+        },
+        {
+          "id": "mesilla",
+          "position": [
+            1.15,
+            0,
+            -0.9
+          ],
+          "scale": 0.42,
+          "children": [
+            {
+              "component": "objetos.mesa",
+              "params": {
+                "color": "#6d4528"
+              }
+            }
+          ]
+        },
+        {
+          "id": "lampara",
+          "position": [
+            1.15,
+            0.36,
+            -1.0
+          ],
+          "scale": 0.55,
+          "children": [
+            {
+              "component": "objetos.lampara"
+            }
+          ]
+        },
+        {
+          "id": "reloj",
+          "position": [
+            -0.75,
+            1.45,
+            -1.22
+          ],
+          "scale": 0.45,
+          "children": [
+            {
+              "component": "objetos.reloj",
+              "params": {
+                "speed": 900
+              }
+            }
+          ]
+        },
+        {
+          "id": "movil",
+          "position": [
+            0.35,
+            0.69,
+            -0.35
+          ],
+          "rotation": [
+            -80,
+            15,
+            0
+          ],
+          "scale": 0.22,
+          "children": [
+            {
+              "component": "tecnologia.telefono",
+              "params": {
+                "screen": "#5aa9ff",
+                "glow": 1.6
+              }
+            }
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "Experimento",
+          "style": "kicker",
+          "y": 0.07,
+          "from": 0.3,
+          "enter": "fade"
+        },
+        {
+          "text": "24 horas sin dormir",
+          "style": "title",
+          "y": 0.15,
+          "from": 0.6,
+          "enter": "pop"
+        },
+        {
+          "text": "Esto le pasa a tu cuerpo 👇",
+          "style": "caption",
+          "y": 0.86,
+          "from": 2.2
+        }
+      ]
+    },
+    {
+      "id": "cerebro",
+      "name": "Cerebro",
+      "durationSeconds": 6,
+      "transition": {
+        "type": "zoom",
+        "duration": 0.6
+      },
+      "environment": {
+        "type": "studio",
+        "top": "#1a1f3a",
+        "bottom": "#05060c",
+        "fogColor": "#05060c",
+        "fogDensity": 0.02
+      },
+      "camera": {
+        "fov": 36,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              3.19,
+              1.17,
+              4.64
+            ],
+            "target": [
+              0,
+              0.3,
+              0
+            ],
+            "easing": "inOutSine"
+          },
+          {
+            "t": 6,
+            "position": [
+              -2.9,
+              1.6,
+              4.35
+            ],
+            "target": [
+              0,
+              0.3,
+              0
+            ]
+          }
+        ],
+        "dof": {
+          "aperture": 0.35
+        }
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -0.5,
+            -0.6,
+            -0.6
+          ],
+          "color": "#ffffff",
+          "intensity": 2.2
+        },
+        {
+          "type": "point",
+          "position": [
+            0,
+            1.5,
+            -1.5
+          ],
+          "color": "#ff7aa8",
+          "intensity": 4,
+          "range": 6
+        },
+        {
+          "type": "hemisphere",
+          "skyColor": "#30406a",
+          "groundColor": "#120a18",
+          "intensity": 0.5
+        }
+      ],
+      "nodes": [
+        {
+          "id": "cerebro",
+          "spin": [
+            0,
+            12,
+            0
+          ],
+          "children": [
+            {
+              "component": "anatomia.cerebro",
+              "params": {
+                "glow": 0.25
+              }
+            }
+          ]
+        },
+        {
+          "id": "chispas",
+          "particles": {
+            "count": 260,
+            "emitter": "sphere",
+            "radius": 1.2,
+            "size": 0.05,
+            "color": "#7fd6ff",
+            "color2": "#ff7aa8",
+            "lifetime": 2,
+            "speed": 0.25,
+            "opacity": 0.9,
+            "seed": 5
+          }
+        }
+      ],
+      "texts": [
+        {
+          "text": "Tu cerebro",
+          "style": "kicker",
+          "y": 0.14,
+          "from": 0.2
+        },
+        {
+          "text": "rinde como con",
+          "style": "subtitle",
+          "y": 0.2,
+          "from": 0.4
+        },
+        {
+          "text": "{n} %",
+          "style": "number",
+          "y": 0.28,
+          "from": 0.6,
+          "countFrom": 0,
+          "countTo": 0.1,
+          "decimals": 2,
+          "enter": "pop"
+        },
+        {
+          "text": "de alcohol en sangre",
+          "style": "caption",
+          "y": 0.84,
+          "from": 1.6
+        },
+        {
+          "text": "Menos atención, memoria y reflejos",
+          "style": "label",
+          "y": 0.9,
+          "from": 3.0
+        }
+      ]
+    },
+    {
+      "id": "corazon",
+      "name": "Corazón",
+      "durationSeconds": 6,
+      "transition": {
+        "type": "slide",
+        "duration": 0.6,
+        "direction": "left"
+      },
+      "environment": {
+        "type": "studio",
+        "top": "#2a0f18",
+        "bottom": "#070306",
+        "horizon": "#3a1420"
+      },
+      "camera": {
+        "fov": 36,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0.0,
+              0.76,
+              5.04
+            ],
+            "target": [
+              0,
+              0.55,
+              0
+            ],
+            "easing": "cinematic"
+          },
+          {
+            "t": 6,
+            "position": [
+              1.12,
+              0.88,
+              3.78
+            ],
+            "target": [
+              0,
+              0.6,
+              0
+            ]
+          }
+        ]
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -0.6,
+            -0.5,
+            -0.6
+          ],
+          "color": "#ffffff",
+          "intensity": 2.4
+        },
+        {
+          "type": "point",
+          "position": [
+            -1.5,
+            1,
+            1
+          ],
+          "color": "#ff4d6d",
+          "intensity": 3,
+          "range": 6
+        },
+        {
+          "type": "hemisphere",
+          "skyColor": "#40202a",
+          "groundColor": "#100508",
+          "intensity": 0.5
+        }
+      ],
+      "nodes": [
+        {
+          "id": "corazon",
+          "rotation": [
+            0,
+            -15,
+            0
+          ],
+          "children": [
+            {
+              "component": "anatomia.corazon",
+              "params": {
+                "period": 0.55
+              }
+            }
+          ]
+        },
+        {
+          "id": "glóbulos",
+          "particles": {
+            "count": 180,
+            "emitter": "sphere",
+            "radius": 1.6,
+            "size": 0.07,
+            "color": "#ff3b4e",
+            "color2": "#a3001b",
+            "lifetime": 3,
+            "speed": 0.2,
+            "additive": false,
+            "seed": 6
+          }
+        }
+      ],
+      "texts": [
+        {
+          "text": "Tu corazón",
+          "style": "kicker",
+          "y": 0.14,
+          "from": 0.2
+        },
+        {
+          "text": "trabaja más",
+          "style": "title",
+          "y": 0.2,
+          "from": 0.4,
+          "enter": "pop"
+        },
+        {
+          "text": "Sube la presión arterial y el estrés del sistema cardiovascular",
+          "style": "caption",
+          "y": 0.84,
+          "from": 1.8
+        }
+      ]
+    },
+    {
+      "id": "defensas",
+      "name": "Defensas",
+      "durationSeconds": 6,
+      "transition": {
+        "type": "blur",
+        "duration": 0.6
+      },
+      "environment": {
+        "type": "gradient",
+        "top": "#06302c",
+        "bottom": "#020a0a",
+        "horizon": "#0c4a44",
+        "fogColor": "#020a0a",
+        "fogDensity": 0.03
+      },
+      "camera": {
+        "fov": 38,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0.0,
+              0.43,
+              4.62
+            ],
+            "target": [
+              0,
+              0.1,
+              0
+            ],
+            "easing": "inOutSine"
+          },
+          {
+            "t": 6,
+            "position": [
+              1.76,
+              0.98,
+              3.3
+            ],
+            "target": [
+              0,
+              0.1,
+              0
+            ]
+          }
+        ],
+        "dof": {
+          "aperture": 0.4
+        }
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -0.4,
+            -0.7,
+            -0.6
+          ],
+          "color": "#e6fffb",
+          "intensity": 2
+        },
+        {
+          "type": "hemisphere",
+          "skyColor": "#1f6f66",
+          "groundColor": "#04110f",
+          "intensity": 0.7
+        }
+      ],
+      "nodes": [
+        {
+          "id": "celula",
+          "children": [
+            {
+              "component": "anatomia.celula",
+              "params": {
+                "color": "#7fe0c8"
+              }
+            }
+          ]
+        },
+        {
+          "id": "virus",
+          "geometry": {
+            "type": "rock",
+            "radius": 0.09,
+            "amplitude": 0.5,
+            "frequency": 3,
+            "seed": 13
+          },
+          "instances": {
+            "count": 26,
+            "distribution": "sphere",
+            "radius": 2.2,
+            "innerRadius": 1.3,
+            "spin": 60,
+            "revolve": 25,
+            "seed": 14
+          },
+          "material": {
+            "color": "#e0465f",
+            "roughness": 0.5,
+            "emissive": "#ff2d55",
+            "emissiveIntensity": 0.4
+          }
+        }
+      ],
+      "texts": [
+        {
+          "text": "Tus defensas bajan",
+          "style": "title",
+          "size": 80,
+          "y": 0.18,
+          "from": 0.2,
+          "enter": "rise"
+        },
+        {
+          "text": "un {n} %",
+          "style": "number",
+          "size": 120,
+          "y": 0.27,
+          "from": 0.6,
+          "countFrom": 0,
+          "countTo": 28,
+          "enter": "pop"
+        },
+        {
+          "text": "menos actividad de tus células NK tras dormir sólo 4 horas",
+          "style": "caption",
+          "y": 0.85,
+          "from": 2
+        }
+      ]
+    },
+    {
+      "id": "solucion",
+      "name": "La solución",
+      "durationSeconds": 6,
+      "transition": {
+        "type": "crossfade",
+        "duration": 0.8
+      },
+      "environment": {
+        "type": "sky",
+        "top": "#4b8fe0",
+        "bottom": "#ffe0b8",
+        "horizon": "#ffb37a",
+        "ground": {
+          "color": "#7aa35a",
+          "texture": "grass",
+          "textureScale": 30
+        }
+      },
+      "camera": {
+        "fov": 38,
+        "keyframes": [
+          {
+            "t": 0,
+            "position": [
+              0.0,
+              1.81,
+              5.52
+            ],
+            "target": [
+              0,
+              1.45,
+              0
+            ],
+            "easing": "cinematic"
+          },
+          {
+            "t": 6,
+            "position": [
+              1.68,
+              1.69,
+              4.08
+            ],
+            "target": [
+              0,
+              1.45,
+              0
+            ]
+          }
+        ]
+      },
+      "lights": [
+        {
+          "type": "directional",
+          "direction": [
+            -0.6,
+            -0.45,
+            -0.5
+          ],
+          "color": "#ffe2b5",
+          "intensity": 3,
+          "castShadow": true
+        },
+        {
+          "type": "hemisphere",
+          "skyColor": "#9cc6ff",
+          "groundColor": "#3d4a2a",
+          "intensity": 0.8
+        }
+      ],
+      "nodes": [
+        {
+          "id": "persona",
+          "rotation": [
+            0,
+            -10,
+            0
+          ],
+          "children": [
+            {
+              "component": "personajes.persona",
+              "params": {
+                "clip": "celebrate"
+              }
+            }
+          ]
+        },
+        {
+          "position": [
+            -2.2,
+            0,
+            -2.5
+          ],
+          "children": [
+            {
+              "component": "naturaleza.arbol"
+            }
+          ]
+        },
+        {
+          "position": [
+            2.6,
+            0,
+            -3.5
+          ],
+          "children": [
+            {
+              "component": "naturaleza.pino"
+            }
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "Duerme 7–9 horas",
+          "style": "title",
+          "y": 0.17,
+          "from": 0.3,
+          "enter": "pop"
+        },
+        {
+          "text": "tu cuerpo lo repara casi todo mientras duermes",
+          "style": "caption",
+          "y": 0.84,
+          "from": 1.6
+        },
+        {
+          "text": "Guárdalo para esta noche 🌙",
+          "style": "label",
+          "y": 0.9,
+          "from": 3.2,
+          "enter": "pop"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,452 @@
+[
+ {
+  "id": "med-01",
+  "skill": "medico",
+  "structure": "fases",
+  "hook": "afirmacion",
+  "title": "Lo que pasa cuando te cortas",
+  "tags": [
+   "herida",
+   "cicatrizacion",
+   "piel"
+  ],
+  "lines": [
+   {
+    "t": "La cicatrización tiene cuatro fases que se solapan: hemostasia, inflamación, proliferación y remodelación.",
+    "c": "hecho",
+    "f": "cicatrizacion-1"
+   },
+   {
+    "t": "En la hemostasia, las plaquetas se pegan a la zona dañada y la fibrina forma un coágulo que frena el sangrado.",
+    "c": "hecho",
+    "f": "cicatrizacion-2"
+   },
+   {
+    "t": "En la inflamación llegan neutrófilos y macrófagos, células que limpian restos y combaten microbios.",
+    "c": "hecho",
+    "f": "cicatrizacion-3"
+   },
+   {
+    "t": "En la proliferación, los fibroblastos fabrican colágeno nuevo y los bordes de la herida se acercan.",
+    "c": "hecho",
+    "f": "cicatrizacion-4"
+   },
+   {
+    "t": "La remodelación empieza hacia el día 21 y puede durar hasta un año: el colágeno se reorganiza.",
+    "c": "hecho",
+    "f": "cicatrizacion-5"
+   },
+   {
+    "t": "Aun así, una cicatriz madura recupera alrededor del 80 % de la resistencia de la piel original.",
+    "c": "hecho",
+    "f": "cicatrizacion-6"
+   }
+  ],
+  "why": "Afirmación verificada como gancho y fases en orden, cada una con su término técnico traducido."
+ },
+ {
+  "id": "med-02",
+  "skill": "medico",
+  "structure": "causa_mecanismo",
+  "hook": "consecuencia",
+  "title": "Por qué no debes arrancarte la costra",
+  "tags": [
+   "costra",
+   "herida",
+   "cicatrizacion"
+  ],
+  "lines": [
+   {
+    "t": "Esa costra que te pica tanto está haciendo un trabajo importante.",
+    "c": "ninguna"
+   },
+   {
+    "t": "La costra protege la herida mientras se forma tejido nuevo debajo.",
+    "c": "hecho",
+    "f": "cicatrizacion-7"
+   },
+   {
+    "t": "Debajo, los fibroblastos producen colágeno nuevo y se forma tejido de granulación.",
+    "c": "hecho",
+    "f": "cicatrizacion-4"
+   },
+   {
+    "t": "Mientras tanto, los macrófagos siguen limpiando restos y microbios.",
+    "c": "hecho",
+    "f": "cicatrizacion-3"
+   },
+   {
+    "t": "Si una herida es profunda o se infecta, consulta a un profesional.",
+    "c": "ninguna"
+   }
+  ],
+  "why": "Consecuencia cotidiana, mecanismo verificado y cierre prudente sin consejo médico específico."
+ },
+ {
+  "id": "med-03",
+  "skill": "medico",
+  "structure": "causa_mecanismo",
+  "hook": "pregunta",
+  "title": "Qué es ese granito alrededor de un pelo",
+  "tags": [
+   "foliculitis",
+   "piel",
+   "pelo"
+  ],
+  "lines": [
+   {
+    "t": "¿Te ha salido un granito justo alrededor de un pelo?",
+    "c": "ninguna"
+   },
+   {
+    "t": "Cada pelo nace en un folículo piloso, asociado a una glándula sebácea.",
+    "c": "hecho",
+    "f": "foliculitis-1"
+   },
+   {
+    "t": "La foliculitis es la inflamación o infección de ese folículo, que forma una pápula o una pústula alrededor del pelo.",
+    "c": "hecho",
+    "f": "foliculitis-2"
+   },
+   {
+    "t": "El roce, el afeitado o pequeñas lesiones de la piel favorecen que se irrite.",
+    "c": "hecho",
+    "f": "foliculitis-4"
+   },
+   {
+    "t": "Los casos leves suelen resolverse solos en pocos días.",
+    "c": "hecho",
+    "f": "foliculitis-6"
+   }
+  ],
+  "why": "Pregunta de experiencia común, anatomía, causa y evolución, todo verificado."
+ },
+ {
+  "id": "med-04",
+  "skill": "medico",
+  "structure": "viaje",
+  "hook": "revelacion_parcial",
+  "title": "De dónde sale el pus",
+  "tags": [
+   "foliculitis",
+   "pus",
+   "celulas"
+  ],
+  "lines": [
+   {
+    "t": "El pus no es suciedad: es el rastro de una batalla.",
+    "c": "ninguna"
+   },
+   {
+    "t": "En un folículo inflamado se acumulan neutrófilos, células de defensa.",
+    "c": "hecho",
+    "f": "foliculitis-5"
+   },
+   {
+    "t": "Ese cúmulo de neutrófilos es lo que forma el pus.",
+    "c": "hecho",
+    "f": "foliculitis-5"
+   },
+   {
+    "t": "En la foliculitis bacteriana superficial, la causa más frecuente es Staphylococcus aureus.",
+    "c": "hecho",
+    "f": "foliculitis-3"
+   },
+   {
+    "t": "Pero no es la única: también hay casos por hongos, Pseudomonas o pelos encarnados.",
+    "c": "hecho",
+    "f": "foliculitis-7"
+   }
+  ],
+  "why": "Revelación parcial y viaje de lo visible a lo microscópico con todos los actores verificados."
+ },
+ {
+  "id": "med-05",
+  "skill": "medico",
+  "structure": "fases",
+  "hook": "consecuencia",
+  "title": "Cómo se repara un nervio cortado",
+  "tags": [
+   "nervio",
+   "regeneracion",
+   "neuronas"
+  ],
+  "lines": [
+   {
+    "t": "Después de cortarse un nervio, la sensibilidad puede tardar meses en volver.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Un nervio periférico está formado por muchos axones, prolongaciones de neuronas, muchos envueltos en mielina.",
+    "c": "hecho",
+    "f": "regeneracion_nerviosa-1"
+   },
+   {
+    "t": "Tras el corte, el segmento separado de la neurona degenera: es la degeneración walleriana.",
+    "c": "hecho",
+    "f": "regeneracion_nerviosa-2"
+   },
+   {
+    "t": "Macrófagos y células de Schwann retiran los restos de mielina.",
+    "c": "hecho",
+    "f": "regeneracion_nerviosa-3"
+   },
+   {
+    "t": "Desde el extremo vivo crece un cono de crecimiento que avanza aproximadamente de 1 a 3 milímetros por día.",
+    "c": "hecho",
+    "f": "regeneracion_nerviosa-5"
+   }
+  ],
+  "why": "Consecuencia vivida, anatomía y fases; la cifra es exactamente la del hecho verificado."
+ },
+ {
+  "id": "med-06",
+  "skill": "medico",
+  "structure": "viaje",
+  "hook": "afirmacion",
+  "title": "Las bandas que guían a un nervio",
+  "tags": [
+   "nervio",
+   "schwann",
+   "regeneracion"
+  ],
+  "lines": [
+   {
+    "t": "Cuando un nervio se corta, unas células le construyen un camino para volver a crecer.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Son las células de Schwann: se alinean y forman las bandas de Büngner.",
+    "c": "hecho",
+    "f": "regeneracion_nerviosa-4"
+   },
+   {
+    "t": "Esas bandas guían los nuevos brotes del axón hacia su destino.",
+    "c": "hecho",
+    "f": "regeneracion_nerviosa-4"
+   },
+   {
+    "t": "Cuanto más tiempo pasa sin que el nervio llegue, peor suele ser la recuperación.",
+    "c": "hecho",
+    "f": "regeneracion_nerviosa-6"
+   },
+   {
+    "t": "Y en el cerebro y la médula espinal, la regeneración es mucho más limitada.",
+    "c": "hecho",
+    "f": "regeneracion_nerviosa-7"
+   }
+  ],
+  "why": "Afirmación sorprendente y verificada; viaje celular y un cierre que marca el límite del proceso."
+ },
+ {
+  "id": "med-07",
+  "skill": "medico",
+  "structure": "causa_mecanismo",
+  "hook": "pregunta",
+  "title": "Por qué te da hipo",
+  "tags": [
+   "hipo",
+   "diafragma",
+   "respiracion"
+  ],
+  "lines": [
+   {
+    "t": "¿Qué es exactamente el hipo?",
+    "c": "ninguna"
+   },
+   {
+    "t": "Es una contracción involuntaria del diafragma.",
+    "c": "hecho",
+    "f": "hipo-01"
+   },
+   {
+    "t": "Justo después, las cuerdas vocales se cierran de golpe.",
+    "c": "hecho",
+    "f": "hipo-01"
+   },
+   {
+    "t": "Ese cierre brusco es lo que produce el sonido característico.",
+    "c": "hecho",
+    "f": "hipo-01"
+   }
+  ],
+  "why": "Pregunta directa y mecanismo en tres pasos, sin remedios caseros ni promesas."
+ },
+ {
+  "id": "med-08",
+  "skill": "medico",
+  "structure": "causa_mecanismo",
+  "hook": "consecuencia",
+  "title": "Por qué se te pone la piel de gallina",
+  "tags": [
+   "piel",
+   "frio",
+   "musculos"
+  ],
+  "lines": [
+   {
+    "t": "Hace frío o escuchas tu canción favorita, y se te eriza la piel.",
+    "c": "ninguna"
+   },
+   {
+    "t": "La piel de gallina aparece porque unos músculos diminutos levantan los vellos.",
+    "c": "hecho",
+    "f": "piel-03"
+   },
+   {
+    "t": "Y si el frío continúa, empiezas a tiritar.",
+    "c": "ninguna"
+   },
+   {
+    "t": "Tiritar es una forma de producir calor: los músculos se contraen rápido y sin control.",
+    "c": "hecho",
+    "f": "escalofrio-01"
+   },
+   {
+    "t": "Cuando hace calor ocurre lo contrario: el sudor enfría el cuerpo al evaporarse de la piel.",
+    "c": "hecho",
+    "f": "sudor-01"
+   }
+  ],
+  "why": "Consecuencia cotidiana y mecanismos del control de temperatura, todos verificados."
+ },
+ {
+  "id": "med-09",
+  "skill": "medico",
+  "structure": "fases",
+  "hook": "afirmacion",
+  "title": "El viaje de un glóbulo rojo",
+  "tags": [
+   "sangre",
+   "globulos",
+   "oxigeno"
+  ],
+  "lines": [
+   {
+    "t": "Un glóbulo rojo vive unos 120 días.",
+    "c": "hecho",
+    "f": "sangre-02"
+   },
+   {
+    "t": "En ese tiempo, lleva oxígeno a todo tu cuerpo gracias a la hemoglobina.",
+    "c": "hecho",
+    "f": "sangre-01"
+   },
+   {
+    "t": "La hemoglobina es una proteína que contiene hierro.",
+    "c": "hecho",
+    "f": "sangre-01"
+   },
+   {
+    "t": "Y el corazón, que lo impulsa, late en reposo entre 60 y 100 veces por minuto en un adulto.",
+    "c": "hecho",
+    "f": "corazon-01"
+   }
+  ],
+  "why": "Afirmación con cifra verificada y un recorrido por la función, con datos exactos del respaldo."
+ },
+ {
+  "id": "med-10",
+  "skill": "medico",
+  "structure": "viaje",
+  "hook": "revelacion_parcial",
+  "title": "Las cuatro habitaciones del corazón",
+  "tags": [
+   "corazon",
+   "anatomia"
+  ],
+  "lines": [
+   {
+    "t": "Tu corazón tiene cuatro habitaciones.",
+    "c": "hecho",
+    "f": "corazon-02"
+   },
+   {
+    "t": "Dos aurículas, que reciben la sangre que llega al corazón.",
+    "c": "hecho",
+    "f": "corazon-03"
+   },
+   {
+    "t": "Y dos ventrículos, que la bombean hacia fuera.",
+    "c": "hecho",
+    "f": "corazon-03"
+   },
+   {
+    "t": "En reposo, todo ese sistema late entre 60 y 100 veces por minuto en un adulto.",
+    "c": "hecho",
+    "f": "corazon-01"
+   }
+  ],
+  "why": "Metáfora espacial con anatomía verificada y una cifra exacta del respaldo."
+ },
+ {
+  "id": "med-11",
+  "skill": "medico",
+  "structure": "causa_mecanismo",
+  "hook": "consecuencia",
+  "title": "Por qué estornudas con el polen",
+  "tags": [
+   "alergia",
+   "estornudo",
+   "polen"
+  ],
+  "lines": [
+   {
+    "t": "En primavera hay personas que no paran de estornudar.",
+    "c": "ninguna"
+   },
+   {
+    "t": "El estornudo es un reflejo que expulsa aire con fuerza para sacar lo que irrita la nariz.",
+    "c": "hecho",
+    "f": "estornudo-01"
+   },
+   {
+    "t": "En la alergia al polen, el cuerpo reacciona a algo inofensivo como si fuera dañino.",
+    "c": "hecho",
+    "f": "estornudo-03"
+   },
+   {
+    "t": "Esa reacción provoca estornudos.",
+    "c": "hecho",
+    "f": "estornudo-03"
+   },
+   {
+    "t": "Si los síntomas te molestan mucho, consulta a un profesional.",
+    "c": "ninguna"
+   }
+  ],
+  "why": "Consecuencia estacional, mecanismo verificado y cierre prudente."
+ },
+ {
+  "id": "med-12",
+  "skill": "medico",
+  "structure": "fases",
+  "hook": "pregunta",
+  "title": "Cómo crece un músculo",
+  "tags": [
+   "musculo",
+   "ejercicio"
+  ],
+  "lines": [
+   {
+    "t": "¿Cómo crece un músculo cuando entrenas?",
+    "c": "ninguna"
+   },
+   {
+    "t": "Con el entrenamiento de fuerza, las fibras musculares sufren un esfuerzo.",
+    "c": "hecho",
+    "f": "musculo-01"
+   },
+   {
+    "t": "Al repararse tras ese esfuerzo, las fibras crecen.",
+    "c": "hecho",
+    "f": "musculo-01"
+   },
+   {
+    "t": "Por eso el descanso forma parte del entrenamiento.",
+    "c": "hipotesis"
+   }
+  ],
+  "why": "Pregunta práctica y mecanismo verificado; la recomendación se marca como deducción."
+ }
+]

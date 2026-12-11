@@ -1,0 +1,891 @@
+{
+ "id": "que-pasaria-ciudad",
+ "title": "¿Qué pasaría si todas las personas desaparecieran?",
+ "narration": "que-pasaria-ciudad.wav",
+ "lines": [
+  "¿Qué pasaría si todas las personas desaparecieran mañana?",
+  "En pocos días, las ciudades se quedarían a oscuras.",
+  "En veinte años, las plantas cubrirían calles y aceras.",
+  "En un siglo, muchos edificios empezarían a derrumbarse.",
+  "Y la naturaleza volvería a ocupar la ciudad."
+ ],
+ "world": "ciudad_noche",
+ "lighting": "noche",
+ "keywords": [
+  "oscuras",
+  "plantas",
+  "derrumbarse",
+  "naturaleza"
+ ],
+ "paths": {
+  "calle": {
+   "points": [
+    [
+     0,
+     0,
+     -90
+    ],
+    [
+     0,
+     0,
+     90
+    ]
+   ]
+  }
+ },
+ "roads": [
+  {
+   "path": "calle",
+   "width": 8,
+   "lanes": 2
+  }
+ ],
+ "entities": [
+  {
+   "id": "b1",
+   "asset": "proc:edificio",
+   "at": [
+    -15,
+    0,
+    -60
+   ],
+   "size": [
+    11,
+    30,
+    11
+   ],
+   "color": "#7d8590"
+  },
+  {
+   "id": "b2",
+   "asset": "proc:edificio",
+   "at": [
+    15,
+    0,
+    -60
+   ],
+   "size": [
+    11,
+    22,
+    11
+   ],
+   "color": "#8f8a80"
+  },
+  {
+   "id": "b3",
+   "asset": "proc:edificio",
+   "at": [
+    -15,
+    0,
+    -30
+   ],
+   "size": [
+    11,
+    38,
+    11
+   ],
+   "color": "#6f7680"
+  },
+  {
+   "id": "b4",
+   "asset": "proc:edificio",
+   "at": [
+    15,
+    0,
+    -30
+   ],
+   "size": [
+    11,
+    26,
+    11
+   ],
+   "color": "#958d84"
+  },
+  {
+   "id": "b5",
+   "asset": "proc:edificio",
+   "at": [
+    -15,
+    0,
+    0
+   ],
+   "size": [
+    11,
+    34,
+    11
+   ],
+   "color": "#7d8590"
+  },
+  {
+   "id": "b6",
+   "asset": "proc:edificio",
+   "at": [
+    15,
+    0,
+    0
+   ],
+   "size": [
+    11,
+    20,
+    11
+   ],
+   "color": "#8f8a80"
+  },
+  {
+   "id": "b7",
+   "asset": "proc:edificio",
+   "at": [
+    -15,
+    0,
+    30
+   ],
+   "size": [
+    11,
+    28,
+    11
+   ],
+   "color": "#6f7680"
+  },
+  {
+   "id": "b8",
+   "asset": "proc:edificio",
+   "at": [
+    15,
+    0,
+    30
+   ],
+   "size": [
+    11,
+    36,
+    11
+   ],
+   "color": "#958d84"
+  },
+  {
+   "id": "f1",
+   "asset": "proc:farola",
+   "at": [
+    -6,
+    0,
+    -50
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "f2",
+   "asset": "proc:farola",
+   "at": [
+    6,
+    0,
+    -32
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "id": "f3",
+   "asset": "proc:farola",
+   "at": [
+    -6,
+    0,
+    -14
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "f4",
+   "asset": "proc:farola",
+   "at": [
+    6,
+    0,
+    4
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "id": "f5",
+   "asset": "proc:farola",
+   "at": [
+    -6,
+    0,
+    22
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ]
+  },
+  {
+   "id": "f6",
+   "asset": "proc:farola",
+   "at": [
+    6,
+    0,
+    40
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ]
+  },
+  {
+   "id": "c1",
+   "asset": "proc:auto",
+   "color": "#c8ccd2",
+   "follow": {
+    "path": "calle",
+    "speed": 7,
+    "lane": 1.8,
+    "start": 10
+   }
+  },
+  {
+   "id": "c2",
+   "asset": "proc:auto",
+   "color": "#a33a32",
+   "follow": {
+    "path": "calle",
+    "speed": 7,
+    "lane": -1.8,
+    "start": 40
+   }
+  },
+  {
+   "id": "c3",
+   "asset": "proc:auto",
+   "color": "#2f6bd8",
+   "follow": {
+    "path": "calle",
+    "speed": 7,
+    "lane": 1.8,
+    "start": 70
+   }
+  },
+  {
+   "id": "t1",
+   "asset": "lib:naturaleza.arbol",
+   "at": [
+    -7.5,
+    0,
+    -38
+   ],
+   "scale": 1.6
+  },
+  {
+   "id": "t2",
+   "asset": "lib:naturaleza.arbol",
+   "at": [
+    7.5,
+    0,
+    -22
+   ],
+   "scale": 1.9
+  },
+  {
+   "id": "t3",
+   "asset": "lib:naturaleza.arbol",
+   "at": [
+    -3,
+    0,
+    -8
+   ],
+   "scale": 1.4
+  },
+  {
+   "id": "t4",
+   "asset": "lib:naturaleza.arbol",
+   "at": [
+    7.5,
+    0,
+    2
+   ],
+   "scale": 2.2
+  },
+  {
+   "id": "t5",
+   "asset": "lib:naturaleza.arbol",
+   "at": [
+    -7.5,
+    0,
+    14
+   ],
+   "scale": 1.8
+  },
+  {
+   "id": "t6",
+   "asset": "lib:naturaleza.arbol",
+   "at": [
+    2.5,
+    0,
+    24
+   ],
+   "scale": 1.5
+  },
+  {
+   "id": "t7",
+   "asset": "lib:naturaleza.arbol",
+   "at": [
+    -7.5,
+    0,
+    34
+   ],
+   "scale": 2.0
+  },
+  {
+   "id": "t8",
+   "asset": "lib:naturaleza.arbol",
+   "at": [
+    7.5,
+    0,
+    40
+   ],
+   "scale": 1.7
+  }
+ ],
+ "events": [
+  {
+   "at": {
+    "line": 0,
+    "phrase": "desaparecieran",
+    "offset": 0.0
+   },
+   "target": "c1",
+   "op": "detener",
+   "duration": 1.6
+  },
+  {
+   "at": {
+    "line": 0,
+    "phrase": "desaparecieran",
+    "offset": 0.1
+   },
+   "target": "c2",
+   "op": "detener",
+   "duration": 1.6
+  },
+  {
+   "at": {
+    "line": 0,
+    "phrase": "desaparecieran",
+    "offset": 0.2
+   },
+   "target": "c3",
+   "op": "detener",
+   "duration": 1.6
+  },
+  {
+   "at": {
+    "line": 3,
+    "phrase": "derrumbarse",
+    "offset": 0.0
+   },
+   "target": "b3",
+   "op": "mover_a",
+   "to": [
+    -15,
+    -34,
+    -30
+   ],
+   "duration": 3.0,
+   "easing": "inCubic"
+  },
+  {
+   "at": {
+    "line": 3,
+    "phrase": "derrumbarse",
+    "offset": 0.5
+   },
+   "target": "b6",
+   "op": "mover_a",
+   "to": [
+    15,
+    -18,
+    0
+   ],
+   "duration": 2.6,
+   "easing": "inCubic"
+  },
+  {
+   "at": {
+    "line": 3,
+    "phrase": "derrumbarse",
+    "offset": 0.2
+   },
+   "target": "b3",
+   "op": "girar",
+   "value": -6,
+   "duration": 3.0,
+   "easing": "inCubic"
+  }
+ ],
+ "groups": [
+  {
+   "at": {
+    "line": 1,
+    "phrase": "a oscuras"
+   },
+   "mode": "simultaneo",
+   "steps": [
+    {
+     "target": "f1",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 0.0
+    },
+    {
+     "target": "f2",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 0.12
+    },
+    {
+     "target": "f3",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 0.24
+    },
+    {
+     "target": "f4",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 0.36
+    },
+    {
+     "target": "f5",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 0.48
+    },
+    {
+     "target": "f6",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 0.6
+    },
+    {
+     "target": "b1",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 0.72
+    },
+    {
+     "target": "b2",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 0.84
+    },
+    {
+     "target": "b3",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 0.96
+    },
+    {
+     "target": "b4",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 1.08
+    },
+    {
+     "target": "b5",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 1.2
+    },
+    {
+     "target": "b6",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 1.3199999999999998
+    },
+    {
+     "target": "b7",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 1.44
+    },
+    {
+     "target": "b8",
+     "op": "apagar",
+     "duration": 0.25,
+     "delay": 1.56
+    }
+   ]
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "plantas"
+   },
+   "mode": "simultaneo",
+   "steps": [
+    {
+     "target": "t1",
+     "op": "aparecer",
+     "duration": 2.2,
+     "delay": 0.0,
+     "easing": "outCubic"
+    },
+    {
+     "target": "t2",
+     "op": "aparecer",
+     "duration": 2.2,
+     "delay": 0.15,
+     "easing": "outCubic"
+    },
+    {
+     "target": "t3",
+     "op": "aparecer",
+     "duration": 2.2,
+     "delay": 0.3,
+     "easing": "outCubic"
+    },
+    {
+     "target": "t4",
+     "op": "aparecer",
+     "duration": 2.2,
+     "delay": 0.44999999999999996,
+     "easing": "outCubic"
+    },
+    {
+     "target": "t5",
+     "op": "aparecer",
+     "duration": 2.2,
+     "delay": 0.6,
+     "easing": "outCubic"
+    },
+    {
+     "target": "t6",
+     "op": "aparecer",
+     "duration": 2.2,
+     "delay": 0.75,
+     "easing": "outCubic"
+    },
+    {
+     "target": "t7",
+     "op": "aparecer",
+     "duration": 2.2,
+     "delay": 0.8999999999999999,
+     "easing": "outCubic"
+    },
+    {
+     "target": "t8",
+     "op": "aparecer",
+     "duration": 2.2,
+     "delay": 1.05,
+     "easing": "outCubic"
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "at": {
+    "t": 0
+   },
+   "type": "travelling",
+   "subject": "c2",
+   "angle": 70
+  },
+  {
+   "at": {
+    "line": 0,
+    "phrase": "desaparecieran"
+   },
+   "type": "medio",
+   "subject": "c2",
+   "angle": 200
+  },
+  {
+   "at": {
+    "line": 1
+   },
+   "type": "general",
+   "subject": "b4",
+   "angle": 160,
+   "distance": 70
+  },
+  {
+   "at": {
+    "line": 2
+   },
+   "type": "dolly",
+   "subject": "t4",
+   "angle": 180,
+   "distance": 12
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "calles"
+   },
+   "type": "cenital",
+   "subject": "c2",
+   "distance": 60,
+   "angle": 15
+  },
+  {
+   "at": {
+    "line": 3
+   },
+   "type": "general",
+   "subject": "b3",
+   "angle": 120,
+   "distance": 75
+  },
+  {
+   "at": {
+    "line": 4
+   },
+   "type": "revelacion",
+   "subject": "t5",
+   "angle": 180,
+   "distance": 60
+  }
+ ],
+ "graphics": [
+  {
+   "at": {
+    "t": 0.1
+   },
+   "until": {
+    "line": 1
+   },
+   "graphic": {
+    "type": "titulo",
+    "text": "¿Qué pasaría si…?",
+    "enter": "cinetica",
+    "y": 0.16,
+    "size": 100,
+    "highlight": [
+     "pasaría"
+    ]
+   }
+  },
+  {
+   "at": {
+    "line": 0,
+    "phrase": "mañana"
+   },
+   "until": {
+    "line": 1
+   },
+   "graphic": {
+    "type": "fecha",
+    "dateFrom": "2026-12-11",
+    "text": "día 1",
+    "y": 0.3,
+    "w": 0.6,
+    "size": 80
+   }
+  },
+  {
+   "at": {
+    "line": 1
+   },
+   "until": {
+    "line": 2
+   },
+   "graphic": {
+    "type": "fecha",
+    "dateFrom": "2026-12-11",
+    "dateTo": "2026-12-18",
+    "countDuration": 1.4,
+    "text": "una semana después",
+    "y": 0.15,
+    "w": 0.62,
+    "size": 80
+   }
+  },
+  {
+   "at": {
+    "line": 2
+   },
+   "until": {
+    "line": 3
+   },
+   "graphic": {
+    "type": "fecha",
+    "dateFrom": "2026-12-18",
+    "dateTo": "2046-12-11",
+    "countDuration": 1.6,
+    "text": "20 años después",
+    "y": 0.15,
+    "w": 0.62,
+    "size": 80
+   }
+  },
+  {
+   "at": {
+    "line": 3
+   },
+   "until": {
+    "line": 4
+   },
+   "graphic": {
+    "type": "fecha",
+    "dateFrom": "2046-12-11",
+    "dateTo": "2126-12-11",
+    "countDuration": 1.6,
+    "text": "un siglo después",
+    "y": 0.15,
+    "w": 0.62,
+    "size": 80
+   }
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "plantas"
+   },
+   "until": {
+    "line": 3
+   },
+   "graphic": {
+    "type": "porcentaje",
+    "valueFrom": 0,
+    "valueTo": 70,
+    "countDuration": 2.4,
+    "text": "cubierto de plantas (ilustrativo)",
+    "x": 0.5,
+    "y": 0.36,
+    "size": 85
+   }
+  },
+  {
+   "at": {
+    "line": 3,
+    "phrase": "derrumbarse"
+   },
+   "duration": 2.6,
+   "graphic": {
+    "type": "flecha",
+    "points": [
+     [
+      0.75,
+      0.34
+     ]
+    ],
+    "target": "b3",
+    "targetOffset": [
+     0,
+     10,
+     0
+    ],
+    "text": "derrumbe",
+    "bend": -0.2
+   }
+  },
+  {
+   "at": {
+    "line": 4,
+    "phrase": "naturaleza"
+   },
+   "until": {
+    "t": 60
+   },
+   "graphic": {
+    "type": "franja",
+    "text": "La naturaleza recupera la ciudad",
+    "y": 0.15,
+    "background": "#1d4d2bdd"
+   }
+  }
+ ],
+ "tail": 1.4,
+ "seed": 5,
+ "lineTimes": [
+  [
+   0.25,
+   3.056
+  ],
+  [
+   3.406,
+   6.425
+  ],
+  [
+   6.775,
+   9.913
+  ],
+  [
+   10.263,
+   13.111
+  ],
+  [
+   13.46,
+   15.917
+  ]
+ ],
+ "wordTimes": [
+  [
+   0.25,
+   0.35,
+   0.79,
+   1.11,
+   1.29,
+   1.51,
+   2.02,
+   2.53
+  ],
+  [
+   3.406,
+   3.546,
+   3.846,
+   4.046,
+   4.546,
+   5.046,
+   5.226,
+   5.706,
+   5.786
+  ],
+  [
+   6.775,
+   6.975,
+   7.175,
+   7.815,
+   7.915,
+   8.355,
+   8.875,
+   9.315,
+   9.375
+  ],
+  [
+   10.263,
+   10.403,
+   10.523,
+   10.803,
+   11.243,
+   11.823,
+   12.383,
+   12.463
+  ],
+  [
+   13.46,
+   13.56,
+   13.66,
+   14.32,
+   14.94,
+   14.98,
+   15.292,
+   15.605
+  ]
+ ],
+ "alignment": "Whisper small por palabra sobre la narración real; 4 palabra(s) no reconocidas literalmente (p. ej. cifras) interpoladas entre palabras medidas"
+}

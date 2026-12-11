@@ -1,0 +1,34 @@
+{
+ "id": "medico", "name": "Animación médica", "version": 1, "genres": ["medico"],
+ "description": "Procesos del cuerpo explicados con precisión: causa, mecanismo y consecuencia, usando solo hechos verificados.",
+ "instructions": [
+  "Usa SOLO los hechos verificados que se te dan; no añadas cifras, porcentajes ni tiempos que no estén en ellos.",
+  "Cuenta el proceso como una secuencia de causa → mecanismo → consecuencia, una fase por línea.",
+  "Nombra el término técnico una vez y tradúcelo enseguida a lenguaje cotidiano.",
+  "No des consejos médicos ni diagnósticos; si procede, termina con «consulta a un profesional».",
+  "Si un tiempo varía entre personas, dilo («según la persona», «aproximadamente»)."
+ ],
+ "structures": [
+  {"id": "fases", "name": "Proceso por fases", "format": "explicacion_cientifica", "temporal": false, "hooks": ["afirmacion", "consecuencia", "pregunta"],
+   "beats": "inicio: lo que ves por fuera · medio: cada fase por dentro, en orden · final: el resultado y su límite",
+   "when": "procesos con fases definidas (cicatrización, regeneración)"},
+  {"id": "causa_mecanismo", "name": "Causa y mecanismo", "format": "causa_consecuencia", "temporal": false, "hooks": ["consecuencia", "pregunta", "afirmacion"],
+   "beats": "inicio: el síntoma visible · medio: la causa y el mecanismo que la produce · final: cómo evoluciona y cuándo consultar",
+   "when": "síntomas o afecciones (foliculitis, hipo, piel de gallina)"},
+  {"id": "viaje", "name": "Viaje al interior", "format": "descubrimiento_progresivo", "temporal": false, "hooks": ["revelacion_parcial", "afirmacion"],
+   "beats": "inicio: la superficie · medio: cada línea baja un nivel (tejido, célula, molécula) · final: el detalle microscópico que lo explica todo",
+   "when": "estructuras del cuerpo"}
+ ],
+ "hooks": [
+  {"type": "afirmacion", "guide": "Un hecho verificado sorprendente sobre el proceso."},
+  {"type": "consecuencia", "guide": "Lo que el espectador ve en su cuerpo, para luego explicar por qué."},
+  {"type": "pregunta", "guide": "Pregunta sobre algo que el espectador ha vivido (una herida, un granito)."},
+  {"type": "revelacion_parcial", "guide": "Menciona a un actor microscópico (una célula) antes de explicar su papel."}
+ ],
+ "progressions": ["de afuera hacia adentro", "fase a fase en orden", "de la causa al resultado"],
+ "avoid": ["Cifras no presentes en los hechos verificados.", "Tratamientos, dosis o diagnósticos.", "Alarmismo o promesas de curación.", "Jerga sin traducir."],
+ "emotion": ["Voz calmada y segura; ritmo medio.", "Leve asombro en el dato microscópico; seriedad en el cierre."],
+ "visual": ["Recurso 3D del tejido u órgano en cada fase; acercamiento progresivo.", "Rótulo con el término técnico cuando se nombra."],
+ "criteria": ["¿Todas las afirmaciones están en los hechos verificados?", "¿El orden de las fases es correcto?", "¿Cada término técnico se traduce?", "¿No hay consejos médicos?"],
+ "factPolicy": "solo_verificado", "humor": false
+}

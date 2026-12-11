@@ -1,0 +1,1042 @@
+{
+  "concept": {
+    "title": "El humano sin teléfono",
+    "format": "falso_documental",
+    "genre": "humor",
+    "logline": "Un documental de naturaleza observa a un ejemplar casi extinto: un humano que no usa el teléfono.",
+    "humor": "contraste: la voz trata como rarísimo lo que es normal (mirar por la ventana, pensar, usar reloj)",
+    "narrator": "Narrador de documental de naturaleza: grave, pausado, fascinado; nunca se ríe hasta la despedida.",
+    "visualStyle": "documental de naturaleza con cámara escondida; colores naturales; el sujeto siempre es el único que no mira un teléfono",
+    "hook": "Presentación solemne de una especie en peligro",
+    "closing": "Remate deadpan sobre los científicos + despedida cálida"
+  },
+  "script": "[mysterious, lowering voice] Esto que estás viendo... es una especie casi extinta: el humano sin teléfono. [whispers] Por las mañanas se despierta... y no revisa nada. Simplemente... mira el techo. [building suspense] En el bus, mientras todos miran hacia abajo, él hace algo perturbador: mira por la ventana. [shocked] En la fila del banco no tiene nada que hacer. Absolutamente nada. Lleva tres minutos... pensando. [very dramatic] Y cuando alguien le pregunta la hora... levanta el brazo y mira un reloj de verdad. [dramatic pause] [deadpan, slow and serious] Los científicos creen que es feliz... pero nadie ha podido confirmarlo, porque no tiene Instagram. [chuckles] [warm, relaxed] Sígueme para más especies raras.",
+  "cast": {
+    "humano": {
+      "preset": "hombre_adulto",
+      "name": "el humano sin teléfono",
+      "skin": "media",
+      "hair": "peinado",
+      "hairColor": "castano",
+      "top": "camisa",
+      "topColor": "#c9873a",
+      "bottom": "pantalon",
+      "bottomColor": "#3a4256",
+      "shoes": "#5a3a22",
+      "accessories": [
+        "barba"
+      ]
+    },
+    "pregunton": {
+      "preset": "chico_joven",
+      "top": "sudadera",
+      "topColor": "#3f7fbf"
+    },
+    "investigadora": {
+      "preset": "doctora",
+      "accessories": [
+        "gafas"
+      ]
+    },
+    "investigador": {
+      "preset": "doctor"
+    },
+    "p1": {
+      "preset": "mujer_adulta"
+    },
+    "p2": {
+      "preset": "hombre_barba"
+    },
+    "p3": {
+      "preset": "chica_joven"
+    },
+    "p4": {
+      "preset": "mujer_afro"
+    },
+    "p5": {
+      "preset": "abuela"
+    },
+    "p6": {
+      "preset": "chico_joven",
+      "topColor": "#8a5cc2"
+    }
+  },
+  "protagonist": "humano",
+  "music": "documental",
+  "seed": 7,
+  "shots": [
+    {
+      "id": "intro",
+      "anchor": "Esto que estás viendo",
+      "intent": "presentar al ejemplar como especie en peligro, observado sin que lo sepa",
+      "setting": "parque con arbustos",
+      "characters": [
+        "humano",
+        "p1",
+        "p2"
+      ],
+      "objects": [
+        "banco",
+        "arbustos",
+        "pájaros",
+        "teléfonos de los transeúntes"
+      ],
+      "action": "el humano está sentado en el banco sin hacer nada",
+      "secondary": [
+        "transeúntes pasan mirando el teléfono",
+        "una paloma camina",
+        "pájaros cruzan el cielo"
+      ],
+      "camera": "escondida",
+      "cameraMove": "acercar",
+      "startState": "plano abierto entre hojas",
+      "endState": "plano medio del humano quieto",
+      "vfx": [
+        "follaje en primer término",
+        "REC"
+      ],
+      "label": "Especie en peligro",
+      "sfx": [
+        {
+          "id": "pajaros",
+          "at": 0.02,
+          "gain": 0.35
+        }
+      ],
+      "ambience": "parque",
+      "estSeconds": 5.5,
+      "comp": {
+        "stage": "parque_arbustos",
+        "time": "dia",
+        "elements": [
+          {
+            "id": "humano",
+            "kind": "actor",
+            "ref": "humano",
+            "x": -60,
+            "seat": 150,
+            "action": "quieto",
+            "expression": "neutral",
+            "keys": [
+              {
+                "at": 0.35,
+                "joints": {
+                  "headTurn": -0.2
+                },
+                "blend": 0.8
+              },
+              {
+                "at": 0.7,
+                "joints": {
+                  "headTurn": 0.4
+                },
+                "blend": 0.9
+              }
+            ]
+          },
+          {
+            "id": "transeunte1",
+            "kind": "actor",
+            "ref": "p1",
+            "x": -1100,
+            "z": 0.4,
+            "scale": 0.5,
+            "action": "caminar",
+            "hold": "telefono",
+            "glow": 0.4,
+            "keys": [
+              {
+                "at": 0,
+                "ease": "lineal",
+                "blend": 6.5,
+                "x": 500
+              }
+            ],
+            "y": -330
+          },
+          {
+            "id": "transeunte2",
+            "kind": "actor",
+            "ref": "p2",
+            "x": 1100,
+            "z": 0.4,
+            "scale": 0.5,
+            "facing": "izquierda",
+            "action": "caminar",
+            "hold": "telefono",
+            "glow": 0.4,
+            "keys": [
+              {
+                "at": 0,
+                "ease": "lineal",
+                "blend": 6.5,
+                "x": -450
+              }
+            ],
+            "y": -330
+          },
+          {
+            "id": "paloma",
+            "kind": "prop",
+            "ref": "paloma",
+            "x": 320,
+            "y": 40,
+            "scale": 1.3,
+            "keys": [
+              {
+                "at": 0,
+                "ease": "lineal",
+                "blend": 6.5,
+                "x": 150
+              }
+            ]
+          },
+          {
+            "id": "pajaro1",
+            "kind": "prop",
+            "ref": "pajaro",
+            "x": -900,
+            "y": -1500,
+            "z": 0.5,
+            "scale": 1.6,
+            "keys": [
+              {
+                "at": 0,
+                "ease": "lineal",
+                "blend": 6.5,
+                "x": 1200,
+                "y": -1700
+              }
+            ]
+          },
+          {
+            "id": "pajaro2",
+            "kind": "prop",
+            "ref": "pajaro",
+            "x": -1200,
+            "y": -1350,
+            "z": 0.45,
+            "scale": 1.2,
+            "value": 2,
+            "keys": [
+              {
+                "at": 0,
+                "ease": "lineal",
+                "blend": 6.5,
+                "x": 900,
+                "y": -1600
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "type": "escondida",
+            "target": "humano",
+            "part": "cuerpo",
+            "zoom": 1.15,
+            "move": "acercar"
+          },
+          {
+            "word": "el humano sin teléfono",
+            "type": "medio",
+            "target": "humano",
+            "part": "cabeza",
+            "zoom": 1.9,
+            "cut": false,
+            "travel": 1.6
+          }
+        ],
+        "overlays": [
+          {
+            "kind": "rec",
+            "value": 2537
+          },
+          {
+            "kind": "label",
+            "text": "Especie en peligro",
+            "word": "el humano sin teléfono",
+            "y": 0.16
+          }
+        ]
+      }
+    },
+    {
+      "id": "manana",
+      "anchor": "Por las mañanas",
+      "intent": "rutina «anómala»: despierta y no revisa el teléfono",
+      "setting": "dormitorio visto desde arriba",
+      "characters": [
+        "humano"
+      ],
+      "objects": [
+        "cama",
+        "teléfono boca arriba en la mesita",
+        "zapatillas"
+      ],
+      "action": "abre los ojos, no toca el teléfono, mira el techo y parpadea",
+      "secondary": [
+        "el teléfono sigue apagado en la mesita"
+      ],
+      "camera": "cenital",
+      "cameraMove": "acercar",
+      "startState": "cama completa desde arriba, ojos cerrados",
+      "endState": "primer plano cenital de la cara mirando el techo",
+      "label": "0 notificaciones",
+      "sfx": [
+        {
+          "id": "pajaros",
+          "at": 0.05,
+          "gain": 0.12
+        }
+      ],
+      "ambience": "dormitorio",
+      "estSeconds": 6,
+      "comp": {
+        "stage": "dormitorio_cenital",
+        "time": "dia",
+        "mood": "calido",
+        "transition": "fundido",
+        "elements": [
+          {
+            "id": "humano",
+            "kind": "actor",
+            "ref": "humano",
+            "x": 0,
+            "y": -1340,
+            "expression": "neutral",
+            "keys": [
+              {
+                "at": 0,
+                "face": {
+                  "eyeOpen": 0.0
+                }
+              },
+              {
+                "word": "se despierta",
+                "delay": 0.3,
+                "face": {
+                  "eyeOpen": 1.0
+                },
+                "blend": 0.6
+              },
+              {
+                "word": "y no revisa nada",
+                "face": {
+                  "gazeX": -0.8,
+                  "gazeY": 0.2
+                },
+                "blend": 0.4
+              },
+              {
+                "word": "Simplemente",
+                "face": {
+                  "gazeX": 0.0,
+                  "gazeY": 0.0
+                },
+                "blend": 0.5
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "type": "cenital",
+            "target": "humano",
+            "part": "cuerpo",
+            "zoom": 1.05,
+            "move": "acercar"
+          },
+          {
+            "word": "mira el techo",
+            "type": "primer_plano",
+            "target": "humano",
+            "part": "cabeza",
+            "zoom": 2.6,
+            "cut": false,
+            "travel": 1.4
+          }
+        ],
+        "overlays": [
+          {
+            "kind": "notif",
+            "text": "0 notificaciones",
+            "word": "y no revisa nada",
+            "x": 0.32,
+            "y": 0.24,
+            "until": 0.72
+          }
+        ],
+        "light": [
+          {
+            "at": 0,
+            "tint": "#ffe2bf",
+            "exposure": 0.96
+          },
+          {
+            "word": "se despierta",
+            "tint": "#fff4df",
+            "exposure": 1.04
+          }
+        ]
+      }
+    },
+    {
+      "id": "bus",
+      "anchor": "En el bus",
+      "intent": "contraste: todos miran el teléfono; él mira por la ventana",
+      "setting": "interior de un autobús en marcha",
+      "characters": [
+        "humano",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "objects": [
+        "asientos",
+        "barras",
+        "ventanas con paisaje en movimiento",
+        "teléfonos"
+      ],
+      "action": "los pasajeros miran hacia abajo, iluminados por el teléfono; él gira la cabeza hacia la ventana",
+      "secondary": [
+        "el paisaje pasa por las ventanas",
+        "el bus traquetea"
+      ],
+      "camera": "comparacion",
+      "cameraMove": "acercar",
+      "startState": "toda la fila de pasajeros iluminados por el teléfono",
+      "endState": "lo que ve él: el paisaje por la ventana",
+      "sfx": [
+        {
+          "id": "impacto",
+          "word": "perturbador",
+          "gain": 0.28
+        }
+      ],
+      "ambience": "bus",
+      "estSeconds": 6,
+      "comp": {
+        "stage": "bus_interior",
+        "time": "dia",
+        "scroll": 900,
+        "elements": [
+          {
+            "id": "pasajeros_a",
+            "kind": "crowd",
+            "variety": [
+              "p3",
+              "p4"
+            ],
+            "x": -720,
+            "count": 2,
+            "spacing": 360,
+            "seat": 190,
+            "action": "usar_telefono",
+            "hold": "telefono",
+            "glow": 0.9
+          },
+          {
+            "id": "humano",
+            "kind": "actor",
+            "ref": "humano",
+            "x": 0,
+            "seat": 190,
+            "action": "quieto",
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "headTurn": 0.5,
+                  "headTilt": 0
+                }
+              },
+              {
+                "word": "mira por la ventana",
+                "joints": {
+                  "headTurn": -0.7,
+                  "headTilt": -14,
+                  "gazeY": -0.8,
+                  "gazeX": -0.6
+                },
+                "blend": 0.7
+              }
+            ]
+          },
+          {
+            "id": "pasajeros_b",
+            "kind": "crowd",
+            "variety": [
+              "p5",
+              "p6"
+            ],
+            "x": 360,
+            "count": 2,
+            "spacing": 360,
+            "seat": 190,
+            "action": "usar_telefono",
+            "hold": "telefono",
+            "glow": 0.9
+          }
+        ],
+        "camera": [
+          {
+            "type": "comparacion",
+            "target": "humano",
+            "part": "cuerpo",
+            "zoom": 0.92,
+            "move": "acercar"
+          },
+          {
+            "word": "él hace algo perturbador",
+            "type": "primer_plano",
+            "target": "humano",
+            "part": "cabeza",
+            "zoom": 2.4,
+            "cut": false,
+            "travel": 1.0
+          },
+          {
+            "word": "mira por la ventana",
+            "delay": 0.3,
+            "type": "subjetiva",
+            "target": "humano",
+            "part": "cabeza",
+            "zoom": 1.9,
+            "dy": -640,
+            "dx": -60,
+            "cut": false,
+            "travel": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "id": "fila",
+      "anchor": "En la fila del banco",
+      "intent": "el sujeto espera sin hacer nada mientras todos miran el teléfono; la nube de pensamiento está vacía",
+      "setting": "fila de un banco",
+      "characters": [
+        "humano",
+        "p1",
+        "p2",
+        "p3",
+        "p5",
+        "p6"
+      ],
+      "objects": [
+        "postes y cinta de fila",
+        "ventanillas",
+        "pantalla de turnos",
+        "teléfonos"
+      ],
+      "action": "él permanece quieto en la fila; aparece sobre su cabeza una nube de pensamiento vacía",
+      "secondary": [
+        "el cronómetro marca tres minutos"
+      ],
+      "camera": "comparacion",
+      "cameraMove": "fijo",
+      "startState": "toda la fila",
+      "endState": "primer plano con la nube vacía",
+      "sfx": [
+        {
+          "id": "tic",
+          "word": "tres",
+          "gain": 0.4
+        },
+        {
+          "id": "tic",
+          "word": "minutos",
+          "gain": 0.4
+        },
+        {
+          "id": "pop",
+          "word": "Lleva tres minutos",
+          "gain": 0.35
+        }
+      ],
+      "ambience": "banco",
+      "estSeconds": 7,
+      "comp": {
+        "stage": "banco_fila",
+        "time": "dia",
+        "elements": [
+          {
+            "id": "fila_a",
+            "kind": "crowd",
+            "variety": [
+              "p1",
+              "p2",
+              "p3"
+            ],
+            "x": -900,
+            "count": 3,
+            "spacing": 260,
+            "action": "usar_telefono",
+            "hold": "telefono",
+            "glow": 0.6
+          },
+          {
+            "id": "humano",
+            "kind": "actor",
+            "ref": "humano",
+            "x": 0,
+            "action": "quieto",
+            "pose": "manos_atras",
+            "keys": [
+              {
+                "word": "Absolutamente nada",
+                "joints": {
+                  "headTurn": 0.0
+                },
+                "face": {
+                  "gazeX": 0.0
+                },
+                "blend": 0.5
+              },
+              {
+                "word": "pensando",
+                "joints": {
+                  "headTilt": -8
+                },
+                "face": {
+                  "gazeY": -0.7,
+                  "gazeX": 0.4
+                },
+                "blend": 0.6
+              }
+            ]
+          },
+          {
+            "id": "fila_b",
+            "kind": "crowd",
+            "variety": [
+              "p5",
+              "p6"
+            ],
+            "x": 380,
+            "count": 2,
+            "spacing": 260,
+            "action": "usar_telefono",
+            "hold": "telefono",
+            "glow": 0.6
+          },
+          {
+            "id": "nube",
+            "kind": "bubble",
+            "parent": "humano",
+            "x": 140,
+            "y": -190,
+            "appearWord": "Lleva tres minutos",
+            "scale": 0.9
+          }
+        ],
+        "camera": [
+          {
+            "type": "comparacion",
+            "target": "humano",
+            "part": "cuerpo",
+            "zoom": 1.05
+          },
+          {
+            "word": "Absolutamente nada",
+            "type": "medio",
+            "target": "humano",
+            "part": "cabeza",
+            "zoom": 1.9
+          },
+          {
+            "word": "pensando",
+            "type": "primer_plano",
+            "target": "humano",
+            "part": "cabeza",
+            "zoom": 2.0,
+            "dx": 120,
+            "dy": -170,
+            "cut": false,
+            "travel": 0.7
+          }
+        ],
+        "overlays": [
+          {
+            "kind": "timer",
+            "word": "Lleva tres minutos",
+            "value": 0,
+            "to": 3,
+            "text": "esperando sin teléfono",
+            "x": 0.5,
+            "y": 0.13
+          }
+        ]
+      }
+    },
+    {
+      "id": "hora",
+      "anchor": "Y cuando alguien le pregunta la hora",
+      "intent": "el gesto «imposible»: mirar un reloj de verdad, en cámara lenta",
+      "setting": "parque",
+      "characters": [
+        "humano",
+        "pregunton"
+      ],
+      "objects": [
+        "reloj analógico de pulsera"
+      ],
+      "action": "alguien le pregunta la hora y él levanta el brazo en cámara lenta y mira el reloj",
+      "secondary": [
+        "el que pregunta se queda asombrado",
+        "brillo dramático en el reloj"
+      ],
+      "camera": "lenta",
+      "cameraMove": "acercar",
+      "startState": "los dos frente a frente",
+      "endState": "plano detalle del reloj con destello",
+      "vfx": [
+        "cámara lenta",
+        "barras de cine",
+        "destello"
+      ],
+      "label": "Reloj analógico",
+      "sfx": [
+        {
+          "id": "camara_lenta",
+          "word": "levanta el brazo",
+          "gain": 0.45
+        },
+        {
+          "id": "brillo",
+          "word": "reloj de verdad",
+          "gain": 0.6
+        }
+      ],
+      "ambience": "parque",
+      "estSeconds": 6,
+      "comp": {
+        "stage": "parque",
+        "time": "dia",
+        "transition": "barrido",
+        "elements": [
+          {
+            "id": "pregunton",
+            "kind": "actor",
+            "ref": "pregunton",
+            "x": -300,
+            "action": "hablar",
+            "hold": "telefono",
+            "keys": [
+              {
+                "word": "levanta el brazo",
+                "action": "quieto"
+              },
+              {
+                "word": "reloj de verdad",
+                "expression": "sorpresa",
+                "blend": 0.3
+              }
+            ]
+          },
+          {
+            "id": "humano",
+            "kind": "actor",
+            "ref": "humano",
+            "x": 140,
+            "facing": "izquierda",
+            "action": "quieto",
+            "wear": [
+              "reloj_pulsera"
+            ],
+            "keys": [
+              {
+                "word": "levanta el brazo",
+                "pose": "mirar_reloj",
+                "blend": 1.0,
+                "ease": "suave"
+              }
+            ]
+          },
+          {
+            "id": "pregunta",
+            "kind": "bubble",
+            "parent": "pregunton",
+            "x": 120,
+            "y": -240,
+            "text": "¿Qué hora es?",
+            "appear": 0.02,
+            "vanish": 0.45
+          }
+        ],
+        "camera": [
+          {
+            "type": "medio",
+            "target": "humano",
+            "part": "cuerpo",
+            "zoom": 1.6,
+            "dx": -220
+          },
+          {
+            "word": "levanta el brazo",
+            "type": "lenta",
+            "target": "humano",
+            "part": "cabeza",
+            "zoom": 2.1,
+            "slow": 0.35
+          },
+          {
+            "word": "reloj de verdad",
+            "type": "detalle",
+            "target": "humano",
+            "part": "mano",
+            "zoom": 5.2,
+            "slow": 0.35
+          }
+        ],
+        "overlays": [
+          {
+            "kind": "letterbox",
+            "word": "levanta el brazo"
+          },
+          {
+            "kind": "glint",
+            "word": "reloj de verdad",
+            "target": "humano",
+            "part": "mano",
+            "size": 0.55
+          },
+          {
+            "kind": "label",
+            "text": "Reloj analógico",
+            "word": "reloj de verdad",
+            "y": 0.16
+          }
+        ]
+      }
+    },
+    {
+      "id": "remate",
+      "anchor": "Los científicos creen que es feliz",
+      "intent": "remate: los investigadores no pueden confirmar su felicidad porque no tiene redes",
+      "setting": "parque con arbustos",
+      "characters": [
+        "investigadora",
+        "investigador",
+        "humano"
+      ],
+      "objects": [
+        "lupas",
+        "portapapeles",
+        "arbusto"
+      ],
+      "action": "dos investigadores con lupas lo observan de lejos escondidos tras un arbusto",
+      "secondary": [
+        "la lupa amplía al humano sentado en el banco",
+        "el investigador toma notas"
+      ],
+      "camera": "general",
+      "cameraMove": "acercar",
+      "startState": "detrás de los investigadores",
+      "endState": "la lupa muestra al humano tranquilo",
+      "label": "Batería: no aplica",
+      "sfx": [
+        {
+          "id": "golpe_comico",
+          "word": "Instagram",
+          "gain": 0.22
+        }
+      ],
+      "ambience": "parque",
+      "estSeconds": 6,
+      "comp": {
+        "stage": "parque_arbustos",
+        "time": "dia",
+        "elements": [
+          {
+            "id": "humano",
+            "kind": "actor",
+            "ref": "humano",
+            "x": -60,
+            "seat": 150,
+            "action": "quieto",
+            "z": 1.0
+          },
+          {
+            "id": "arbusto",
+            "kind": "prop",
+            "ref": "arbusto_grande",
+            "x": 1150,
+            "y": 120,
+            "z": 1.35,
+            "scale": 1.5
+          },
+          {
+            "id": "investigadora",
+            "kind": "actor",
+            "ref": "investigadora",
+            "x": 900,
+            "y": 60,
+            "z": 1.4,
+            "facing": "izquierda",
+            "pose": "observar_lupa"
+          },
+          {
+            "id": "investigador",
+            "kind": "actor",
+            "ref": "investigador",
+            "x": 1300,
+            "y": 60,
+            "z": 1.42,
+            "facing": "izquierda",
+            "pose": "agacharse",
+            "hold": "portapapeles",
+            "keys": [
+              {
+                "word": "pero nadie",
+                "joints": {
+                  "headTurn": -0.2,
+                  "headTilt": 10
+                },
+                "blend": 0.5
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "type": "general",
+            "target": "humano",
+            "part": "cuerpo",
+            "zoom": 1.05,
+            "dx": 330,
+            "dy": -60,
+            "move": "acercar"
+          },
+          {
+            "word": "pero nadie",
+            "type": "medio",
+            "target": "investigadora",
+            "part": "mano",
+            "zoom": 1.6,
+            "dx": -60,
+            "dy": 80,
+            "cut": false,
+            "travel": 1.2
+          }
+        ],
+        "overlays": [
+          {
+            "kind": "lens",
+            "target": "investigadora",
+            "part": "mano",
+            "value": 1.8,
+            "at": 0.0,
+            "focus": "humano"
+          },
+          {
+            "kind": "label",
+            "text": "Batería: no aplica",
+            "word": "Instagram",
+            "y": 0.16
+          }
+        ]
+      }
+    },
+    {
+      "id": "cierre",
+      "anchor": "Sígueme para más especies raras",
+      "intent": "despedida: el sujeto mira a cámara, sonríe y sigue sin hacer nada",
+      "setting": "parque",
+      "characters": [
+        "humano"
+      ],
+      "objects": [
+        "banco"
+      ],
+      "action": "mira a la cámara, sonríe y vuelve a no hacer nada",
+      "secondary": [
+        "una paloma pasa por delante"
+      ],
+      "camera": "primer_plano",
+      "cameraMove": "alejar",
+      "startState": "primer plano de perfil",
+      "endState": "plano medio, quieto y feliz",
+      "sfx": [
+        {
+          "id": "pajaros",
+          "at": 0.1,
+          "gain": 0.3
+        }
+      ],
+      "ambience": "parque",
+      "estSeconds": 3,
+      "comp": {
+        "stage": "parque",
+        "time": "tarde",
+        "mood": "calido",
+        "transition": "fundido",
+        "elements": [
+          {
+            "id": "humano",
+            "kind": "actor",
+            "ref": "humano",
+            "x": -60,
+            "seat": 150,
+            "action": "quieto",
+            "keys": [
+              {
+                "at": 0.08,
+                "facing": "camara",
+                "joints": {
+                  "headTurn": 0.0
+                },
+                "face": {
+                  "gazeX": 0.0,
+                  "gazeY": 0.0
+                },
+                "blend": 0.5
+              },
+              {
+                "at": 0.3,
+                "expression": "feliz",
+                "blend": 0.6
+              },
+              {
+                "at": 0.75,
+                "face": {
+                  "smile": 0.6,
+                  "mouthOpen": 0.0
+                },
+                "blend": 0.6
+              }
+            ]
+          },
+          {
+            "id": "paloma",
+            "kind": "prop",
+            "ref": "paloma",
+            "x": 600,
+            "y": 60,
+            "z": 1.2,
+            "scale": 1.4,
+            "keys": [
+              {
+                "at": 0,
+                "ease": "lineal",
+                "blend": 4,
+                "x": -500
+              }
+            ]
+          }
+        ],
+        "camera": [
+          {
+            "type": "primer_plano",
+            "target": "humano",
+            "part": "cabeza",
+            "zoom": 2.7,
+            "move": "alejar"
+          }
+        ]
+      }
+    }
+  ]
+}

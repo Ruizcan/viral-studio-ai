@@ -1,0 +1,44 @@
+{
+ "id": "curiosidad", "name": "Curiosidades virales", "version": 1, "genres": ["curiosidad"],
+ "description": "Datos sorprendentes y verdaderos contados como un descubrimiento, con el mecanismo explicado en lenguaje cotidiano.",
+ "instructions": [
+  "Cada dato que presentes como cierto debe venir de los hechos verificados que se te dan; no añadas otros datos.",
+  "Explica el porqué con una imagen cotidiana, no con jerga.",
+  "Sube la sorpresa: el dato más fuerte va al final o justo antes del cierre.",
+  "Si algo no está comprobado, dilo como hipótesis («los científicos creen…») o no lo digas.",
+  "Habla al espectador (tú) y conecta el dato con algo que haya vivido."
+ ],
+ "structures": [
+  {"id": "explicacion", "name": "Explicación del mecanismo", "format": "explicacion_cientifica", "temporal": false, "hooks": ["afirmacion", "contradiccion", "pregunta"],
+   "beats": "inicio: el fenómeno que todos han visto · medio: el mecanismo en 2–3 pasos visibles · final: la consecuencia curiosa que se deduce",
+   "when": "fenómenos cotidianos con una explicación clara"},
+  {"id": "mito_realidad", "name": "Mito contra realidad", "format": "comparacion", "temporal": false, "hooks": ["contradiccion", "afirmacion"],
+   "beats": "inicio: lo que casi todos creen · medio: por qué parece cierto y qué muestra la evidencia · final: la versión correcta, más interesante",
+   "when": "creencias populares falsas o incompletas"},
+  {"id": "cadena", "name": "Cadena de causas", "format": "causa_consecuencia", "temporal": false, "hooks": ["consecuencia", "pregunta"],
+   "beats": "inicio: un efecto llamativo · medio: la cadena de causas, cada una visible · final: el origen inesperado",
+   "when": "efectos con una causa lejana o sorprendente"},
+  {"id": "capas", "name": "Descubrimiento por capas", "format": "descubrimiento_progresivo", "temporal": false, "hooks": ["revelacion_parcial", "afirmacion"],
+   "beats": "inicio: un dato curioso · medio: cada línea añade un dato más raro del mismo tema · final: el dato que cambia cómo ves todo",
+   "when": "temas con varios datos sorprendentes relacionados"}
+ ],
+ "hooks": [
+  {"type": "afirmacion", "guide": "El dato más contraintuitivo, dicho sin adornos."},
+  {"type": "contradiccion", "guide": "Contradice una creencia común: «El cielo no es azul por el mar.»"},
+  {"type": "pregunta", "guide": "Pregunta sobre algo que el espectador vive a diario."},
+  {"type": "consecuencia", "guide": "Empieza por el efecto visible y promete la causa."},
+  {"type": "revelacion_parcial", "guide": "Menciona un detalle extraño y aplaza la explicación."}
+ ],
+ "progressions": ["de lo visible a lo invisible", "de la creencia al mecanismo", "de un dato curioso al más sorprendente"],
+ "avoid": [
+  "Datos sin respaldo, cifras inventadas o redondeadas a ojo.",
+  "«Sabías que…» como arranque.",
+  "Frases vacías («es fascinante», «la ciencia es increíble»).",
+  "Explicar con jerga sin traducirla.",
+  "Afirmar como hecho lo que es hipótesis."
+ ],
+ "emotion": ["Gancho: complicidad, como quien cuenta un secreto.", "Mecanismo: claridad, ritmo medio.", "Remate: sorpresa con una pausa antes."],
+ "visual": ["Un objeto o icono que represente cada paso del mecanismo.", "Primer plano del fenómeno al inicio; plano detalle en el dato clave."],
+ "criteria": ["¿Todos los hechos tienen respaldo?", "¿El mecanismo se entiende sin saber ciencia?", "¿La sorpresa crece hacia el final?", "¿Cada línea es concreta y visual?"],
+ "factPolicy": "solo_verificado", "humor": false
+}

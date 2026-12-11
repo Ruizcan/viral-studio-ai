@@ -1,0 +1,122 @@
+@edu-01 | educativo | concepto | contradiccion | Las estaciones no dependen de la distancia al Sol | estaciones,tierra,sol
+El verano no llega porque la Tierra esté más cerca del Sol. [h:tierra-01]
+Las estaciones se deben a la inclinación del eje de la Tierra. [h:tierra-01]
+Imagina una linterna: si apunta de frente, el círculo de luz es pequeño e intenso. [n]
+Si la inclinas, la misma luz se reparte en más superficie y calienta menos. [p]
+Por eso, mientras en un hemisferio es verano, en el otro es invierno. [h:tierra-01]
+= Contradicción de un error muy extendido, analogía de la linterna y consecuencia comprobable.
+
+@edu-02 | educativo | pasos | pregunta | Cómo nace un arcoíris | arcoiris,luz,lluvia
+¿Alguna vez has visto un arcoíris con el sol de frente? [n]
+No puedes: para verlo, el Sol tiene que estar a tu espalda. [h:arcoiris-02]
+La luz entra en cada gota de lluvia, se refracta y se refleja dentro de ella. [h:arcoiris-01]
+Así, las gotas de lluvia separan los colores de la luz del Sol. [h:arcoiris-01]
+La próxima vez que llueva con sol, ponte de espaldas a él y busca el arco. [n]
+= Pregunta trampa, pasos del proceso y un cierre práctico para comprobarlo.
+
+@edu-03 | educativo | historia | situacion | El campista y el trueno | rayo,tormenta,seguridad
+Lucía acampaba en el monte cuando vio el primer relámpago en el horizonte. [f]
+Su abuelo le había enseñado a contar los segundos hasta oír el trueno. [f]
+El sonido recorre en el aire aproximadamente un kilómetro cada tres segundos. [h:rayo-02]
+Contó nueve segundos: la tormenta estaba a unos tres kilómetros, y se acercaba. [p]
+Recogió la tienda a tiempo, antes de que llegara la lluvia. [f]
+= Historia que enseña: el concepto resuelve el problema del personaje; la deducción se marca como estimación.
+
+@edu-04 | educativo | comparacion | contradiccion | Por qué en el espacio no hay sonido | espacio,sonido,vacio
+En las películas, las naves explotan con un estruendo enorme. [n]
+En la realidad, en el espacio no hay aire, y el sonido no se puede propagar. [h:espacio-01]
+El sonido es una vibración que necesita algo que vibrar, como el aire. [p]
+En el espacio no hay aire, así que el sonido no se puede propagar. [h:espacio-01]
+Regla fácil: donde no hay aire ni otro material, no hay sonido. [p]
+= Comparación ficción contra realidad, concepto y una regla para recordarlo.
+
+@edu-05 | educativo | concepto | afirmacion | Dieciséis amaneceres al día | estacion espacial,astronautas,orbita
+Los astronautas de la Estación Espacial Internacional ven unos 16 amaneceres cada día. [h:espacio-02]
+No es que el Sol salga más veces, es que ellos dan muchas vueltas a la Tierra. [p]
+Imagina correr alrededor de una lámpara: cada vuelta, la luz aparece y desaparece. [n]
+En la Tierra, en cambio, damos una vuelta sobre nuestro eje cada 24 horas aproximadamente. [h:tierra-02]
+= Afirmación sorprendente, explicación con analogía y comparación con nuestra experiencia.
+
+@edu-06 | educativo | pasos | consecuencia | Cómo fabrican su comida las plantas | plantas,fotosintesis,oxigeno
+Cada hoja verde es una pequeña fábrica que funciona con luz. [n]
+Las plantas toman la luz del Sol, el agua y el dióxido de carbono del aire. [h:plantas-01]
+Con eso fabrican su alimento, en un proceso llamado fotosíntesis. [h:plantas-01]
+Y como resultado, liberan oxígeno. [h:plantas-01]
+En el mar, el fitoplancton produce al menos la mitad del oxígeno de la Tierra. [h:oceano-01]
+= Metáfora de la fábrica, pasos del proceso y una escala final sorprendente.
+
+@edu-07 | educativo | concepto | pregunta | Por qué dormir te hace aprender | sueño,memoria,estudio
+¿Estudiar toda la noche antes del examen funciona? [n]
+Mientras duermes, el cerebro consolida recuerdos: refuerza parte de lo aprendido durante el día. [h:sueno-01]
+Y dormir poco empeora la atención, la memoria y el tiempo de reacción. [h:sueno-03]
+Los adultos necesitan, en general, siete horas o más de sueño por noche. [h:sueno-02]
+Así que dormir también es estudiar. [o]
+= Pregunta práctica, concepto con respaldo y un cierre memorable como opinión.
+
+@edu-08 | educativo | comparacion | contradiccion | Tienes un punto ciego y no lo notas | ojo,vision,cerebro
+Crees que ves todo lo que tienes delante. [n]
+Pero cada ojo tiene un punto ciego, donde el nervio óptico sale de la retina. [h:ojo-01]
+No lo notas porque el cerebro rellena ese hueco con lo que hay alrededor. [h:ojo-01]
+Y en la oscuridad, la pupila se agranda para dejar entrar más luz. [h:ojo-02]
+Compruébalo: mira tus pupilas en el espejo al encender la luz de un baño oscuro. [n]
+= Contradicción de una certeza, mecanismo y un experimento casero seguro.
+
+@edu-09 | educativo | historia | situacion | El bebé con más huesos que su papá | huesos,bebe,crecimiento
+Mateo, de ocho años, le dijo a su papá que él tenía más huesos que él. [f]
+Su papá se rio, hasta que lo buscaron juntos. [f]
+Un bebé nace con más huesos que un adulto: varios se van fusionando al crecer. [h:huesos-02]
+El esqueleto de un adulto tiene 206 huesos. [h:huesos-01]
+Y el más pequeño de todos, el estribo, está escondido dentro del oído. [h:huesos-03]
+= Historia breve con un personaje que descubre el concepto; los datos verificados cierran la discusión.
+
+@edu-10 | educativo | pasos | pregunta | Por qué tiembla la tierra | terremotos,placas,volcanes
+¿Por qué hay países donde tiembla tanto? [n]
+La superficie de la Tierra está dividida en placas tectónicas. [p]
+La mayoría de los terremotos ocurre en los bordes de esas placas. [h:terremoto-01]
+En muchos de esos bordes también hay volcanes, y su lava puede superar los 1000 grados. [h:volcan-01]
+Por eso, los mapas de sismos y de volcanes se parecen tanto. [p]
+= Pregunta geográfica, concepto, dato respaldado y una conclusión marcada como deducción.
+
+@edu-11 | educativo | concepto | afirmacion | La miel que no caduca | miel,abejas,conservacion
+La miel bien cerrada puede conservarse muchísimo tiempo. [h:miel-01]
+El secreto: tiene muy poca agua y es ácida. [h:miel-01]
+Por eso la miel frena a las bacterias. [h:miel-01]
+Y las abejas que la producen se avisan de dónde están las flores con una danza. [h:abejas-01]
+= Afirmación curiosa, explicación del mecanismo y un dato extra del mismo tema.
+
+@edu-12 | educativo | comparacion | contradiccion | El azúcar que no ves | azucar,salud,alimentacion
+Mucha gente cree que solo come azúcar cuando come postres. [n]
+La Organización Mundial de la Salud recomienda que los azúcares libres sean menos del 10 % de la energía diaria. [h:azucar-01]
+E idealmente, menos del 5 %. [h:azucar-01]
+Los azúcares libres incluyen los añadidos a bebidas y alimentos, no solo los dulces evidentes. [p]
+Regla fácil: lee la etiqueta antes de decidir si algo es dulce. [o]
+= Contradicción de una creencia, recomendación oficial verificada y una regla práctica.
+
+@edu-13 | educativo | concepto | afirmacion | El órgano más grande que tienes | piel,cuerpo,organos
+El órgano más grande de tu cuerpo no está dentro: es la piel. [h:piel-01]
+Te protege, te ayuda a regular la temperatura y te permite sentir. [p]
+Por ejemplo, cuando hace calor, el sudor enfría el cuerpo al evaporarse de la piel. [h:sudor-01]
+Y cuando hace frío, unos músculos diminutos levantan los vellos: es la piel de gallina. [h:piel-03]
+= Afirmación sorprendente, funciones y dos ejemplos verificados que se pueden ver.
+
+@edu-14 | educativo | historia | in_medias_res | La noche más corta de Marta | sueño,melatonina,pantallas
+Marta lleva una hora mirando el teléfono en la cama, y no tiene nada de sueño. [f]
+Su hermana, que estudia biología, le explica algo sobre la luz. [f]
+La melatonina, una hormona que favorece el sueño, aumenta cuando oscurece. [h:sueno-04]
+Las pantallas brillantes de noche podrían retrasar esa señal, según varios estudios. [p]
+Marta deja el teléfono lejos de la cama y, por primera vez en semanas, se duerme antes de medianoche. [f]
+= In medias res con un personaje; el concepto llega en diálogo y lo no concluyente se marca como hipótesis.
+
+@edu-15 | educativo | pasos | consecuencia | Por qué el cuerpo necesita agua | agua,cuerpo,sudor
+Alrededor del 60 % del cuerpo de un adulto es agua. [h:agua-01]
+Parte de esa agua se va cada día con el sudor, que enfría el cuerpo al evaporarse. [h:sudor-01]
+Otra parte se va al respirar: un adulto respira entre 12 y 20 veces por minuto en reposo. [h:respirar-01]
+Por eso hay que reponer agua cada día. [p]
+= Dato de partida verificado, pasos del gasto y una conclusión práctica marcada como deducción.
+
+@edu-16 | educativo | concepto | afirmacion | Reír es contagioso | risa,social,cerebro
+Nos reímos mucho más a menudo con otras personas que a solas. [h:risa-01]
+La risa funciona, en buena parte, como una señal social. [p]
+Algo parecido pasa con el bostezo: ver bostezar a otra persona aumenta las ganas de bostezar. [h:bostezo-01]
+Así que, si quieres reír más, la ciencia sugiere algo sencillo: buena compañía. [o]
+= Afirmación respaldada, interpretación como hipótesis y un cierre práctico como opinión.

@@ -1,0 +1,70 @@
+{
+ "id": "hipotetico", "name": "Historias hipotéticas", "version": 1, "genres": ["hipotetico"],
+ "description": "Escenarios «¿y si…?» contados como experiencia vivida: el espectador siente las consecuencias, no recibe una lista.",
+ "instructions": [
+  "Cuenta la hipótesis como algo que le pasa a alguien (tú o un personaje), con escenas que se puedan ver.",
+  "Cada línea trae una consecuencia NUEVA y más profunda que la anterior: de lo inmediato a lo que cambia una vida o una sociedad.",
+  "La lógica interna se respeta: si algo es posible al principio, sigue siéndolo al final.",
+  "Mezcla consecuencias físicas, sociales y emocionales; la última toca algo humano.",
+  "Si mencionas un dato real (física, biología), tiene que ser cierto y estar respaldado; lo demás es ficción declarada."
+ ],
+ "structures": [
+  {"id": "progresion_temporal", "name": "Progresión temporal", "format": "escenario_hipotetico", "temporal": true, "hooks": ["pregunta", "situacion", "consecuencia"],
+   "beats": "inicio: la hipótesis aparece de golpe · medio: momentos marcados (minuto, hora, día, mes) con cambios cada vez mayores · final: lo que significa a largo plazo",
+   "when": "hipótesis personales que evolucionan con el tiempo"},
+  {"id": "transformacion_progresiva", "name": "Transformación progresiva", "format": "escenario_hipotetico", "temporal": true, "hooks": ["situacion", "in_medias_res", "revelacion_parcial"],
+   "beats": "inicio: un primer síntoma pequeño · medio: el cambio crece y el entorno reacciona · final: quién eres ahora",
+   "when": "cuando algo cambia a la persona o al mundo poco a poco"},
+  {"id": "supervivencia", "name": "Supervivencia", "format": "giro_inesperado", "temporal": false, "hooks": ["in_medias_res", "situacion", "consecuencia"],
+   "beats": "inicio: el problema ya está ocurriendo · medio: decisiones concretas y lo que cuesta cada una · final: lo que se salva o se pierde",
+   "when": "hipótesis de peligro, escasez o aislamiento"},
+  {"id": "consecuencias_inesperadas", "name": "Consecuencias inesperadas", "format": "causa_consecuencia", "temporal": false, "hooks": ["afirmacion", "consecuencia", "pregunta"],
+   "beats": "inicio: el cambio parece bueno o inofensivo · medio: efectos en cadena que nadie previó · final: la consecuencia más inesperada",
+   "when": "deseos o cambios que parecen positivos"},
+  {"id": "causa_efecto", "name": "Causa y efecto en escalas", "format": "causa_consecuencia", "temporal": false, "hooks": ["consecuencia", "afirmacion", "pregunta"],
+   "beats": "inicio: la causa · medio: el efecto en tu casa, tu ciudad, el mundo · final: el efecto que nadie notaría hasta que falta",
+   "when": "hipótesis de alcance global (el mundo, el planeta, todos)"},
+  {"id": "cotidiano_que_evoluciona", "name": "Situación cotidiana que evoluciona", "format": "escenario_hipotetico", "temporal": false, "hooks": ["situacion", "in_medias_res", "consecuencia"],
+   "beats": "inicio: una rutina normal con un detalle imposible · medio: la rutina se adapta, se complica, se vuelve rara · final: la nueva normalidad",
+   "when": "hipótesis pequeñas que afectan a la vida diaria"}
+ ],
+ "hooks": [
+  {"type": "pregunta", "guide": "Pregunta corta y concreta, nunca «¿te has preguntado…?». Úsala en menos de la mitad de los videos."},
+  {"type": "situacion", "guide": "Muestra el primer instante: «Te despiertas y tu reflejo tarda un segundo en moverse.»"},
+  {"type": "consecuencia", "guide": "Empieza por la consecuencia más llamativa y luego cuenta cómo se llegó ahí."},
+  {"type": "in_medias_res", "guide": "Empieza dentro de la acción, sin presentar la hipótesis: se entiende sola."},
+  {"type": "afirmacion", "guide": "Una frase rotunda que suena a ventaja y esconde un problema."},
+  {"type": "revelacion_parcial", "guide": "Adelanta una imagen del final sin explicarla."}
+ ],
+ "progressions": [
+  "de lo físico a lo social a lo emocional",
+  "de tu cuerpo a tu casa a tu ciudad al mundo",
+  "de la ventaja al precio que se paga",
+  "de la sorpresa a la costumbre a la nostalgia"
+ ],
+ "avoid": [
+  "Listar consecuencias sin escenas («habría problemas», «todo cambiaría»).",
+  "Empezar siempre con «¿Qué pasaría si…?».",
+  "Inventar cifras o presentar especulación como dato científico.",
+  "Cerrar con moralejas genéricas («valora lo que tienes»).",
+  "Repetir el mismo tipo de consecuencia dos veces."
+ ],
+ "emotion": [
+  "Gancho: asombro contenido, voz que invita.",
+  "Medio: curiosidad que crece; ritmo un poco más rápido en las consecuencias.",
+  "Final: pausa antes de la última línea y tono más íntimo."
+ ],
+ "visual": [
+  "Planos cercanos al protagonista en las consecuencias personales; planos generales para las globales.",
+  "Cada momento temporal con un cambio visible de luz o de lugar.",
+  "Transición marcada antes de la última consecuencia."
+ ],
+ "criteria": [
+  "¿Cada línea añade una consecuencia distinta y concreta?",
+  "¿La progresión escala (más profunda o más amplia)?",
+  "¿Se puede imaginar cada línea como una imagen?",
+  "¿El final tiene peso emocional o una idea nueva?",
+  "¿Los datos reales mencionados están respaldados?"
+ ],
+ "factPolicy": "ficcion_con_datos_respaldados", "humor": false
+}

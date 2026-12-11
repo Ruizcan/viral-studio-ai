@@ -1,0 +1,235 @@
+name: Android build
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compilar, probar y generar APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # sólo para publicar la pre-release "apk-dev" con las APK (sin secretos propios)
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Herramientas del sistema (glslang, ffmpeg)
+        # Un repositorio de terceros de la imagen (p. ej. packages.microsoft.com con 403) no debe tumbar
+        # el build: se ignora el fallo de `update` y el `install` decide si faltan paquetes de verdad.
+        run: |
+          sudo apt-get update -qq || echo "::warning::apt-get update con errores de repositorios de terceros; se continúa"
+          sudo apt-get install -y -qq glslang-tools ffmpeg
+
+      - name: Android SDK (scripts/setup-environment.sh)
+        run: bash scripts/setup-environment.sh
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      # Clave de firma de desarrollo estable entre compilaciones, para que cada APK nueva se
+      # instale encima de la anterior. Nunca está en el repositorio:
+      #  1. Si existe el secreto cifrado ANDROID_DEV_KEYSTORE_B64 (keystore en base64), se usa.
+      #  2. Si no, la caché de Actions, SÓLO en las ejecuciones que publican (push/manual) y con
+      #     su propia clave: antes la compartían con la ejecución de la PR, que corría a la vez;
+      #     las dos cachés no se ven entre sí y la de push nunca llegaba a guardarse (cada APK
+      #     salía firmada con una clave nueva → «conflicto con un paquete» al instalar).
+      - name: Clave de firma de desarrollo (caché)
+        if: github.event_name != 'pull_request'
+        uses: actions/cache@v5
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v2-publish
+
+      - name: Clave de firma de desarrollo (secreto, si existe)
+        env:
+          KS: ${{ secrets.ANDROID_DEV_KEYSTORE_B64 }}
+        if: env.KS != ''
+        run: mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore
+
+      # Si no hubo secreto ni caché, se crea AQUÍ la clave (antes la creaba Gradle en otra
+      # ruta y la caché no encontraba ~/.android/debug.keystore: cada run firmaba con una
+      # clave distinta). Gradle firma siempre con este archivo (VIRAL_DEV_KEYSTORE).
+      - name: Clave de firma de desarrollo (crear si falta)
+        run: |
+          KS="$HOME/.android/debug.keystore"
+          if [ ! -s "$KS" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -genkeypair -keystore "$KS" -storepass android -keypass android -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            echo "::warning::Clave de desarrollo NUEVA (no había secreto ni caché)."
+          fi
+          echo "VIRAL_DEV_KEYSTORE=$KS" >> "$GITHUB_ENV"
+          keytool -list -v -keystore "$KS" -storepass android | grep -m1 "SHA256"
+
+      - name: Validar shaders GLSL ES 3.00
+        run: bash scripts/validate-shaders.sh
+
+      - name: Validar proyectos JSON v2 contra el esquema de la Skill
+        run: |
+          python3 -m pip install --quiet jsonschema
+          python3 scripts/validate-projects.py
+
+      - name: Pruebas unitarias (JVM + Robolectric Android 15)
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      # Motor narrativo 2D: mismas fuentes que la app compiladas en un módulo JVM puro;
+      # valida las demos y dibuja hojas de contactos con Java2D (app/build/narrative-preview).
+      - name: Motor narrativo (pruebas JVM y hojas de contactos)
+        run: ./gradlew --no-daemon :narrative-jvm:test
+
+      - name: Lint
+        run: ./gradlew --no-daemon lintDebug
+
+      - name: Compilar APK debug y release
+        run: ./gradlew --no-daemon assembleDebug assembleRelease assembleDiagnostic
+
+      - name: Verificar APK (firma, Android 15, permisos, 16 KiB, R8)
+        run: |
+          bash scripts/verify-apk.sh app/build/outputs/apk/debug/app-debug.apk debug
+          bash scripts/verify-apk.sh app/build/outputs/apk/release/app-release.apk release
+          bash scripts/verify-apk.sh app/build/outputs/apk/diagnostic/app-diagnostic.apk
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/ViralStudioAI-release.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/ViralStudioAI-debug.apk
+          cp app/build/outputs/apk/diagnostic/app-diagnostic.apk dist/ViralStudioAI-diagnostico-sin-ofuscar.apk
+          sha256sum dist/*.apk | tee dist/SHA256SUMS.txt
+          mkdir -p mapping && cp app/build/outputs/mapping/release/mapping.txt "mapping/mapping-release-${GITHUB_SHA::10}.txt"
+
+      # mapping.txt de la APK release de ESTE commit (para traducir trazas ofuscadas con R8 retrace).
+      # Artefacto privado del repositorio: NO se publica en la release.
+      - name: Guardar mapping.txt (privado)
+        uses: actions/upload-artifact@v5
+        with:
+          name: mapping-release-${{ github.sha }}
+          path: mapping/
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Render de verificación visual (WebGL2 headless con los shaders reales)
+        run: |
+          npm install --no-save --prefix tools/render-preview playwright@1
+          tools/render-preview/node_modules/.bin/playwright install --with-deps chromium
+          NODE_PATH=tools/render-preview/node_modules node tools/render-preview/rotation-check.js
+          NODE_PATH=tools/render-preview/node_modules node tools/render-preview/render.js \
+            app/build/preview-data/scene.json build/preview-frames 540 960 1
+          ffmpeg -y -loglevel error -framerate 30 -i build/preview-frames/frame_%04d.png \
+            -c:v libx264 -pix_fmt yuv420p -crf 20 build/preview-earth-cinematic.mp4
+
+      # Motor v2: los frames que evalúa el motor Kotlin (ProjectHarnessExportTest, uno cada 45)
+      # se dibujan con los shaders v2 reales y se montan en hojas de contactos por demo.
+      - name: Render de verificación de las demos v2
+        run: |
+          mkdir -p build/preview-v2
+          for f in app/build/preview-data/v2/*.json; do
+            id=$(basename "$f" .json)
+            NODE_PATH=tools/render-preview/node_modules node tools/render-preview/render-v2.js "$f" "build/preview-v2/$id" 540 960
+            ffmpeg -y -loglevel error -pattern_type glob -i "build/preview-v2/$id/*.png" \
+              -vf "scale=270:480,tile=8x6:padding=4" -frames:v 1 "build/preview-v2/$id-hoja.png"
+          done
+
+      - name: Publicar APK (artefacto)
+        uses: actions/upload-artifact@v5
+        with:
+          name: viral-studio-ai-apk
+          path: dist/
+          if-no-files-found: error
+
+      - name: Publicar vista previa y reportes
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: viral-studio-ai-reports
+          path: |
+            build/preview-earth-cinematic.mp4
+            build/preview-v2/*-hoja.png
+            app/build/narrative-preview/*.png
+            app/build/reports/
+          if-no-files-found: warn
+
+      # Conserva la APK de la fase 1 validada en el teléfono (commit a164509) como release
+      # permanente "v0.1.0-fase1" antes de que "apk-dev" se sustituya. Copia los binarios
+      # exactos que se probaron, no una recompilación.
+      - name: Conservar release estable de la fase 1
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FASE1_SHA: a1645099b9cc7b51c9bdccbd0e73cf60e95e60da
+        run: |
+          if gh release view v0.1.0-fase1 >/dev/null 2>&1; then
+            echo "La release v0.1.0-fase1 ya existe."; exit 0
+          fi
+          target=$(gh release view apk-dev --json targetCommitish --jq .targetCommitish 2>/dev/null || true)
+          if [ "$target" != "$FASE1_SHA" ]; then
+            echo "::warning::apk-dev ya no apunta a la fase 1 ($target); no se crea la release."; exit 0
+          fi
+          mkdir -p fase1 && gh release download apk-dev --dir fase1
+          # SHA256SUMS.txt usa rutas dist/...: se comprueban los archivos descargados en fase1/.
+          (cd fase1 && sed 's#dist/##' SHA256SUMS.txt | sha256sum -c -)
+          # El GITHUB_TOKEN no puede crear una etiqueta sobre un commit antiguo (HTTP 403): la
+          # etiqueta apunta al commit actual, pero los binarios son los de la fase 1 (SHA256 arriba).
+          gh release create v0.1.0-fase1 fase1/* --target "$GITHUB_SHA" \
+            --title "Viral Studio AI 0.1.0 — fase 1 estable" \
+            --notes "Versión validada en Android 15 (2303ERA42L): 1080×1920 a 30 FPS, 12 s, 360/360 fotogramas, render 52,6 s, ~17,7 MB. Binarios idénticos a los probados, compilados del commit a164509 (la etiqueta apunta a un commit posterior por una limitación del token de Actions)."
+
+      # Conserva la última APK publicada antes de la etapa 5 (etapa 3 de la fase 3, commit
+      # beeef4a; el run de la etapa 4 se canceló antes de publicar) antes de que "apk-dev"
+      # pase a la etapa 5. Pre-release: aún no validada en un teléfono.
+      - name: Conservar APK de la etapa 3
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETAPA3_SHA: beeef4a3ef7618498b83b8d5a6d3709c183f76b9
+        run: |
+          if gh release view v0.2.3-fase3-etapa3 >/dev/null 2>&1; then
+            echo "La release v0.2.3-fase3-etapa3 ya existe."; exit 0
+          fi
+          target=$(gh release view apk-dev --json targetCommitish --jq .targetCommitish 2>/dev/null || true)
+          if [ "$target" != "$ETAPA3_SHA" ]; then
+            echo "::warning::apk-dev no apunta a la etapa 3 ($target); no se conserva."; exit 0
+          fi
+          mkdir -p etapa3 && gh release download apk-dev --dir etapa3
+          (cd etapa3 && sed 's#dist/##' SHA256SUMS.txt | sha256sum -c -)
+          gh release create v0.2.3-fase3-etapa3 etapa3/* --target "$GITHUB_SHA" --prerelease \
+            --title "Viral Studio AI 0.2 — fase 3, etapa 3 (narrativo + médico 3D, voz)" \
+            --notes "Binarios idénticos a los compilados por Actions del commit beeef4a (etapas 1–3: motor narrativo, TTS y audio, anatomía médica 3D). No validada aún en un teléfono. La etiqueta apunta a un commit posterior por una limitación del token de Actions."
+
+      # Descarga directa del archivo .apk (sin ZIP) desde la página de Releases del repositorio.
+      - name: Publicar pre-release "apk-dev"
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # ¿Cambió la firma respecto de la APK publicada antes? Si cambió, Android no la instala
+          # encima («conflicto con un paquete»): se avisa en las notas en vez de ocultarlo.
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
+          BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
+          cert() { "$BT/apksigner" verify --print-certs "$1" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1; }
+          NEW=$(cert dist/ViralStudioAI-release.apk)
+          OLD=""
+          mkdir -p prev && gh release download apk-dev -p ViralStudioAI-release.apk -D prev 2>/dev/null && OLD=$(cert prev/ViralStudioAI-release.apk) || true
+          NOTE="Certificado de firma (SHA-256): ${NEW}."
+          if [ -n "$OLD" ] && [ "$OLD" != "$NEW" ]; then
+            NOTE="$NOTE ⚠️ La firma CAMBIÓ respecto de la compilación anterior (${OLD:0:16}…): desinstala la versión instalada antes de instalar esta (se borran sus datos, incluido el modelo importado)."
+            echo "::warning::La firma de la APK cambió respecto de apk-dev anterior."
+          fi
+          gh release delete apk-dev --cleanup-tag --yes || true
+          gh release create apk-dev dist/ViralStudioAI-release.apk dist/ViralStudioAI-diagnostico-sin-ofuscar.apk dist/ViralStudioAI-debug.apk dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Viral Studio AI — compilación de desarrollo (${GITHUB_REF_NAME}, ${GITHUB_SHA::7})" \
+            --notes "APK generada automáticamente por GitHub Actions (run ${GITHUB_RUN_ID}). Instala ViralStudioAI-release.apk. ViralStudioAI-diagnostico-sin-ofuscar.apk es la misma app sin R8 (mismo identificador y firma: se instala encima sin perder modelos ni proyectos). Firmada con clave de desarrollo: no apta para Google Play. ${NOTE}"

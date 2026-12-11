@@ -1,0 +1,399 @@
+{
+ "id": "tamanos-sol",
+ "title": "¿Cuántas Tierras caben en el Sol?",
+ "narration": "tamanos-sol.wav",
+ "lines": [
+  "¿Cuántas Tierras cabrían dentro del Sol?",
+  "La Tierra mide unos doce mil setecientos kilómetros de ancho.",
+  "Júpiter, el planeta más grande, es once veces más ancho.",
+  "Pero el Sol es ciento nueve veces más ancho que la Tierra.",
+  "Por dentro, cabrían más de un millón de Tierras."
+ ],
+ "world": "espacio",
+ "lighting": "dramatica",
+ "keywords": [
+  "Tierra",
+  "Tierras",
+  "Júpiter",
+  "Sol",
+  "millón"
+ ],
+ "entities": [
+  {
+   "id": "tierra",
+   "asset": "lib:planetas.tierra",
+   "params": {
+    "radius": 1
+   },
+   "radius": 1,
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "jupiter",
+   "asset": "lib:planetas.jupiter",
+   "params": {
+    "radius": 11.2
+   },
+   "radius": 11.2,
+   "at": [
+    4,
+    0,
+    -32
+   ]
+  },
+  {
+   "id": "sol",
+   "asset": "lib:planetas.sol",
+   "params": {
+    "radius": 109
+   },
+   "radius": 109,
+   "at": [
+    -60,
+    0,
+    -200
+   ]
+  }
+ ],
+ "events": [
+  {
+   "at": {
+    "line": 2,
+    "phrase": "Júpiter"
+   },
+   "target": "jupiter",
+   "op": "aparecer",
+   "duration": 0.8
+  },
+  {
+   "at": {
+    "line": 3,
+    "phrase": "Sol"
+   },
+   "target": "sol",
+   "op": "brillar",
+   "value": 2.2,
+   "duration": 1.6
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "doce mil"
+   },
+   "target": "tierra",
+   "op": "brillar",
+   "value": 2.5,
+   "duration": 1.2
+  }
+ ],
+ "shots": [
+  {
+   "at": {
+    "t": 0
+   },
+   "type": "primer_plano",
+   "subject": "tierra",
+   "angle": 25,
+   "distance": 4.2
+  },
+  {
+   "at": {
+    "line": 1
+   },
+   "type": "detalle",
+   "subject": "tierra",
+   "angle": 0,
+   "distance": 5.2
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "Júpiter"
+   },
+   "type": "medio",
+   "subject": "tierra",
+   "angle": 350,
+   "distance": 22,
+   "transition": "crossfade"
+  },
+  {
+   "at": {
+    "line": 3,
+    "phrase": "Pero"
+   },
+   "type": "revelacion",
+   "subject": "tierra",
+   "angle": 12,
+   "distance": 330
+  },
+  {
+   "at": {
+    "line": 4
+   },
+   "type": "orbital",
+   "subject": "sol",
+   "angle": 30,
+   "distance": 300
+  }
+ ],
+ "graphics": [
+  {
+   "at": {
+    "t": 0.15
+   },
+   "until": {
+    "line": 1
+   },
+   "graphic": {
+    "type": "titulo",
+    "text": "Tamaños reales",
+    "subtitle": "Tierra, Júpiter y Sol a la misma escala",
+    "enter": "mascara",
+    "y": 0.16,
+    "size": 92
+   }
+  },
+  {
+   "at": {
+    "line": 1,
+    "phrase": "doce mil"
+   },
+   "until": {
+    "line": 2
+   },
+   "graphic": {
+    "type": "regla",
+    "follow": "tierra",
+    "followOffset": [
+     -1,
+     0,
+     0
+    ],
+    "target": "tierra",
+    "targetOffset": [
+     1,
+     0,
+     0
+    ],
+    "text": "12 742 km"
+   }
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "Júpiter"
+   },
+   "until": {
+    "line": 3
+   },
+   "graphic": {
+    "type": "etiqueta",
+    "text": "Júpiter",
+    "follow": "jupiter",
+    "followOffset": [
+     0,
+     11.4,
+     0
+    ]
+   }
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "Júpiter"
+   },
+   "until": {
+    "line": 3
+   },
+   "graphic": {
+    "type": "etiqueta",
+    "text": "Tierra",
+    "follow": "tierra",
+    "followOffset": [
+     0,
+     1.1,
+     0
+    ]
+   }
+  },
+  {
+   "at": {
+    "line": 2,
+    "phrase": "once veces"
+   },
+   "until": {
+    "line": 3
+   },
+   "graphic": {
+    "type": "contador",
+    "valueFrom": 1,
+    "valueTo": 11,
+    "prefix": "×",
+    "text": "más ancho que la Tierra",
+    "x": 0.5,
+    "y": 0.25,
+    "size": 120,
+    "countDuration": 1.0
+   }
+  },
+  {
+   "at": {
+    "line": 3,
+    "phrase": "Pero"
+   },
+   "until": {
+    "line": 4
+   },
+   "itemsAt": [
+    {
+     "line": 3,
+     "phrase": "Pero"
+    },
+    {
+     "line": 3,
+     "phrase": "Sol"
+    },
+    {
+     "line": 3,
+     "phrase": "ciento nueve"
+    }
+   ],
+   "graphic": {
+    "type": "barras",
+    "text": "Diámetro (Tierra = 1)",
+    "x": 0.5,
+    "y": 0.24,
+    "w": 0.84,
+    "h": 0.22,
+    "max": 109,
+    "decimals": 0,
+    "items": [
+     {
+      "label": "Tierra",
+      "value": 1,
+      "color": "#4f9dff"
+     },
+     {
+      "label": "Júpiter",
+      "value": 11.2,
+      "color": "#e0b483"
+     },
+     {
+      "label": "Sol",
+      "value": 109,
+      "color": "#ffb23f"
+     }
+    ]
+   }
+  },
+  {
+   "at": {
+    "line": 4,
+    "phrase": "un millón"
+   },
+   "until": {
+    "t": 60
+   },
+   "graphic": {
+    "type": "contador",
+    "valueFrom": 0,
+    "valueTo": 1300000,
+    "suffix": " Tierras",
+    "text": "caben en el volumen del Sol",
+    "x": 0.5,
+    "y": 0.2,
+    "size": 110,
+    "countDuration": 1.6,
+    "enter": "pop"
+   }
+  }
+ ],
+ "tail": 1.3,
+ "seed": 3,
+ "lineTimes": [
+  [
+   0.25,
+   2.36
+  ],
+  [
+   2.71,
+   5.771
+  ],
+  [
+   6.121,
+   9.745
+  ],
+  [
+   10.095,
+   12.865
+  ],
+  [
+   13.215,
+   15.596
+  ]
+ ],
+ "wordTimes": [
+  [
+   0.25,
+   0.67,
+   1.05,
+   1.51,
+   1.75,
+   2.05
+  ],
+  [
+   2.71,
+   2.81,
+   3.15,
+   3.53,
+   3.795,
+   4.06,
+   4.325,
+   4.59,
+   5.27,
+   5.43
+  ],
+  [
+   6.561,
+   7.001,
+   7.161,
+   7.461,
+   7.721,
+   8.541,
+   8.661,
+   8.781,
+   9.081,
+   9.321
+  ],
+  [
+   10.095,
+   10.268,
+   10.442,
+   10.615,
+   10.882,
+   11.148,
+   11.415,
+   11.735,
+   11.935,
+   12.235,
+   12.355,
+   12.455
+  ],
+  [
+   13.215,
+   13.335,
+   13.895,
+   14.275,
+   14.435,
+   14.575,
+   14.655,
+   14.975,
+   15.075
+  ]
+ ],
+ "alignment": "Whisper small por palabra sobre la narración real; 9 palabra(s) no reconocidas literalmente (p. ej. cifras) interpoladas entre palabras medidas"
+}

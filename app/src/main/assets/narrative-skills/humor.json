@@ -1,0 +1,37 @@
+{
+ "id": "humor", "name": "Historias de humor", "version": 1, "genres": ["humor"],
+ "description": "Humor de situación: una lógica absurda que se sigue con seriedad hasta un remate que sorprende sin explicarse.",
+ "instructions": [
+  "El humor nace del contraste entre lo que se espera y lo que pasa; el narrador lo cuenta con total seriedad.",
+  "Escala: cada intento de arreglar el problema lo empeora de forma lógica.",
+  "El remate final es corto (menos de 14 palabras), sorprende y es coherente con lo anterior.",
+  "Retoma en el remate algo que apareció antes (un objeto, una frase, una decisión).",
+  "Nunca expliques el chiste ni digas que algo es gracioso."
+ ],
+ "structures": [
+  {"id": "situacion", "name": "Situación que se complica", "format": "situacion_comica", "temporal": false, "hooks": ["situacion", "in_medias_res", "consecuencia"],
+   "beats": "inicio: un plan simple · medio: un error pequeño y soluciones cada vez peores · final: remate que retoma un detalle",
+   "when": "planes cotidianos que salen mal"},
+  {"id": "expectativa_realidad", "name": "Expectativa contra realidad", "format": "comparacion", "temporal": false, "hooks": ["afirmacion", "contradiccion"],
+   "beats": "inicio: lo que imaginabas · medio: lo que pasó, punto por punto · final: la diferencia más absurda",
+   "when": "hábitos, propósitos, primeras veces"},
+  {"id": "giro_comico", "name": "Giro cómico", "format": "giro_inesperado", "temporal": false, "hooks": ["situacion", "revelacion_parcial"],
+   "beats": "inicio: una situación tensa o solemne · medio: todo apunta a un desenlace · final: un giro trivial que desinfla la tensión",
+   "when": "situaciones que parecen dramáticas"},
+  {"id": "escalada_temporal", "name": "Escalada en el tiempo", "format": "progresion_temporal", "temporal": true, "hooks": ["consecuencia", "situacion"],
+   "beats": "inicio: una decisión pequeña · medio: cada momento la consecuencia crece · final: el remate que muestra hasta dónde llegó",
+   "when": "pequeñas decisiones con consecuencias acumuladas"}
+ ],
+ "hooks": [
+  {"type": "situacion", "guide": "Un plan normal contado con detalle: el espectador presiente el desastre."},
+  {"type": "consecuencia", "guide": "Empieza por el resultado absurdo: «Así terminé dando una clase de yoga a mi suegra.»"},
+  {"type": "afirmacion", "guide": "Una promesa solemne que todos saben que no se cumplirá."},
+  {"type": "in_medias_res", "guide": "En plena catástrofe doméstica, sin contexto."}
+ ],
+ "progressions": ["de lo razonable a lo absurdo", "cada solución crea un problema mayor", "callback: el remate retoma el primer detalle"],
+ "avoid": ["Explicar el chiste («lo gracioso es que…»).", "Remates genéricos («y así aprendí la lección», «nunca más»).", "Decir «jaja», «gracioso», «chistoso».", "Humor que se burla de grupos o personas reales.", "Remates sin relación con lo anterior."],
+ "emotion": ["Narrador serio, casi solemne: el contraste con lo que cuenta es el chiste.", "Ritmo ágil en la escalada; pausa corta antes del remate.", "Remate seco, sin subir el tono."],
+ "visual": ["Plano general para el desastre; primer plano de la cara de resignación.", "Zoom rápido o corte seco en el remate."],
+ "criteria": ["¿El remate sorprende y es coherente?", "¿Hay contraste o ironía real?", "¿La escalada es lógica?", "¿Se evita explicar el chiste?", "¿El remate es original (no genérico)?"],
+ "factPolicy": "ficcion", "humor": true
+}
