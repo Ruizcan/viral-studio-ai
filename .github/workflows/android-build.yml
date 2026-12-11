@@ -30,7 +30,11 @@ jobs:
           java-version: "17"
 
       - name: Herramientas del sistema (glslang, ffmpeg)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq glslang-tools ffmpeg
+        # Un repositorio de terceros de la imagen (p. ej. packages.microsoft.com con 403) no debe tumbar
+        # el build: se ignora el fallo de `update` y el `install` decide si faltan paquetes de verdad.
+        run: |
+          sudo apt-get update -qq || echo "::warning::apt-get update con errores de repositorios de terceros; se continúa"
+          sudo apt-get install -y -qq glslang-tools ffmpeg
 
       - name: Android SDK (scripts/setup-environment.sh)
         run: bash scripts/setup-environment.sh
