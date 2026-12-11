@@ -56,7 +56,7 @@ import com.viralstudio.ai.ui.design.VsTopBar
 
 /** Configuración avanzada: modelo de IA, diagnósticos técnicos y créditos. Fuera de la interfaz principal. */
 @Composable
-fun SettingsScreen(vm: StudioViewModel, factory: FactoryViewModel, voice: VoiceViewModel, back: () -> Unit, openModel: () -> Unit) {
+fun SettingsScreen(vm: StudioViewModel, factory: FactoryViewModel, voice: VoiceViewModel, back: () -> Unit, openModel: () -> Unit, openTests: () -> Unit = {}) {
     val model by factory.selectedModel.collectAsState()
     val encoder by vm.encoder.collectAsState()
     val fMsg by factory.message.collectAsState()
@@ -78,6 +78,8 @@ fun SettingsScreen(vm: StudioViewModel, factory: FactoryViewModel, voice: VoiceV
             }
             Column {
                 SectionLabel("Diagnóstico")
+                ListRow("Asistente de pruebas", "Diez pruebas independientes en este teléfono", Icons.Outlined.Speed, onClick = openTests)
+                Hairline()
                 ListRow("Copiar diagnóstico de producción", "Lote, guiones, modelo, memoria y temperatura", Icons.Outlined.ContentCopy, onClick = factory::copyDiagnostics)
                 Hairline()
                 ListRow("Copiar diagnóstico de voz", "Motores, voces, caché y últimas pruebas", Icons.Outlined.ContentCopy, onClick = voice::copyDiagnostics)

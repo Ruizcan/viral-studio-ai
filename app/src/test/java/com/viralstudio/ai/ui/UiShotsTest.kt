@@ -41,7 +41,7 @@ class UiShotsTest {
         }
         val out = File("build/ui-shots").apply { mkdirs() }
         listOf("1-inicio" to (0 to null), "2-crear" to (1 to null), "3-voz" to (2 to null), "4-biblioteca" to (3 to null),
-            "5-ajustes" to (0 to Routes.SETTINGS), "6-escenas" to (0 to Routes.SCENES)).forEach { (name, s) ->
+            "5-ajustes" to (0 to Routes.SETTINGS), "6-escenas" to (0 to Routes.SCENES), "7-pruebas" to (0 to Routes.TESTS)).forEach { (name, s) ->
             screen = s
             rule.waitForIdle()
             val v = rule.activity.window.decorView

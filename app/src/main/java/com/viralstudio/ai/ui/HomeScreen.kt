@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
@@ -69,6 +70,7 @@ fun HomeScreen(
     openSettings: () -> Unit,
     openModel: () -> Unit,
     openScenes: () -> Unit,
+    openTests: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val videos by vm.library.collectAsState()
@@ -154,6 +156,8 @@ fun HomeScreen(
             // ---- Herramientas
             Column {
                 SectionLabel("Herramientas")
+                ListRow("Asistente de pruebas", "Prueba cada parte en este teléfono: tiempos, memoria y temperatura", Icons.Outlined.Speed, onClick = openTests)
+                Hairline()
                 ListRow("Proyectos 3D", "Editor con vista previa y línea temporal", Icons.Outlined.Folder, onClick = { openLibrary(LibrarySection.PROJECTS) })
                 Hairline()
                 ListRow("Estudio de escenas", "Escenas 3D procedurales por skill", Icons.Outlined.Public, onClick = openScenes)

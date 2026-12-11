@@ -46,6 +46,7 @@ object Routes {
     const val SETTINGS = "ajustes"
     const val MODEL = "modelo"
     const val SCENES = "escenas"
+    const val TESTS = "pruebas"
 }
 
 /** Secciones de la Biblioteca. */
@@ -85,9 +86,10 @@ fun AppRoot(vm: StudioViewModel, projects: ProjectsViewModel, factory: FactoryVi
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
                 draft != null -> ProjectEditor(projects)
-                route == Routes.SETTINGS -> SettingsScreen(vm, factory, voice, back = { route = null }, openModel = { route = Routes.MODEL })
+                route == Routes.SETTINGS -> SettingsScreen(vm, factory, voice, back = { route = null }, openModel = { route = Routes.MODEL }, openTests = { route = Routes.TESTS })
                 route == Routes.MODEL -> ModelScreen(factory, back = { route = if (tab == 0) Routes.SETTINGS else null; factory.refreshModels() })
                 route == Routes.SCENES -> SceneStudioScreen(vm, back = { route = null })
+                route == Routes.TESTS -> TestBenchScreen(androidx.lifecycle.viewmodel.compose.viewModel(), back = { route = null })
                 tab == 0 -> HomeScreen(
                     vm, factory,
                     create = { go(1) },
@@ -96,6 +98,7 @@ fun AppRoot(vm: StudioViewModel, projects: ProjectsViewModel, factory: FactoryVi
                     openSettings = { route = Routes.SETTINGS },
                     openModel = { route = Routes.MODEL },
                     openScenes = { route = Routes.SCENES },
+                    openTests = { route = Routes.TESTS },
                 )
                 tab == 1 -> FactoryScreen(factory, openVideos = { openLibrary(LibrarySection.VIDEOS) }, openModel = { route = Routes.MODEL })
                 tab == 2 -> VoiceScreen(voice)

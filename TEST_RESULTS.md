@@ -3,6 +3,15 @@
 Última actualización: 2026-12-10 (Etapa A consolidada + Android + Etapa B).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
 
+## QUALITY FIRST · asistente de pruebas (2026-12-11)
+- `testDebugUnitTest` + `:narrative-jvm:test` + `lintDebug`: **app 181 pruebas (2 omitidas) + narrative-jvm 45 (3 omitidas), 0 fallos**; lint sin errores.
+- Nueva `TestBenchTest` (Robolectric): «Motor de composición» compila todas las composiciones incluidas (OK);
+  «Mezcla de audio» mide la mezcla real de la V2 y guarda el WAV; Qwen, Chatterbox y las dos de Gemini quedan
+  OMITIDAS con su motivo cuando falta modelo/paquete/clave (nunca descargan); el informe marca SIN EJECUTAR
+  lo que no se ejecutó. `AudioStats`: pico, RMS, recortes y silencios inicial/final.
+- Captura Robolectric de la pantalla (`build/ui-shots/7-pruebas.png`).
+- **Pendiente**: ejecutar las 10 pruebas en el 2303ERA42L (GPU, codificador, modelos y temperatura reales).
+
 ## Cuotas de Gemini (2026-12-11)
 - Revisión «límite 0»: `testDebugUnitTest` + `:narrative-jvm:test`: **178 pruebas, 0 fallos, 2 omitidas**.
   Nueva `zeroLimitMeansNoFreeQuotaNotExhausted` (límite 0 → sin cuota gratuita, bloqueado, sin hora aunque haya RetryInfo).

@@ -1,5 +1,14 @@
 # Progreso
 
+## QUALITY FIRST · paso 1: consolidar (2026-12-11) — ver `docs/QUALITY_FIRST.md`
+- [x] Auditoría: implementado / integrado / servidor / Android / experimental por componente.
+      Hallazgo: el motor de composición (V2: ciudad, vehículos, motion graphics, sonido) NO está en la Fábrica.
+- [x] Asistente de pruebas en el teléfono: 10 pruebas independientes (Qwen, Gemini guion, Chatterbox,
+      Gemini TTS, narrativo, composición, GLES, motion graphics, mezcla, MP4) con tiempo, pico PSS,
+      RAM libre, estado térmico, temperatura de batería, errores e informe copiable. Sin descargas.
+- [ ] Resultados físicos del usuario en el 2303ERA42L.
+- [ ] Paso 2: composición en la Fábrica + gancho hipotético + importación profesional + QC que bloquea.
+
 ## Cuotas de Gemini (2026-12-11) — ver `docs/MODELOS.md`
 - [x] 429 leído completo (QuotaFailure con todas las infracciones, RetryInfo, ErrorInfo, Help, cabeceras).
 - [x] `RESOURCE_EXHAUSTED` sin detalle = límite desconocido: sin hora, sin suponer un minuto, sin reintento automático.
