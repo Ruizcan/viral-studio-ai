@@ -77,15 +77,17 @@ object GeminiStory {
     const val TEMPERATURE = 0.9
     private val KINDS = listOf("hecho", "hipotesis", "ficcion", "humor", "opinion", "ninguna")
 
-    fun schema(humor: Boolean): JsonObject = with(GeminiText) {
+    fun schema(humor: Boolean, invent: Boolean = false): JsonObject = with(GeminiText) {
         val line = obj(mapOf(
             "texto" to str(), "tipo" to str(KINDS), "hecho" to str(),
             "lugar" to str(), "personaje" to str(), "accion" to str(), "cara" to str(), "objeto" to str(),
         ), listOf("texto", "tipo", "lugar", "personaje", "accion"))
-        val props = linkedMapOf("titulo" to str(), "lineas" to arr(line), "autoevaluacion" to str())
+        val props = linkedMapOf<String, JsonObject>()
+        if (invent) props["idea"] = str()
+        props["titulo"] = str(); props["lineas"] = arr(line); props["autoevaluacion"] = str()
         if (humor) props["remates"] = arr(obj(mapOf("texto" to str(), "originalidad" to num(), "contraste" to num(), "sorpresa" to num(),
             "ironia" to num(), "coherencia" to num()), listOf("texto")))
-        obj(props, listOf("titulo", "lineas"))
+        obj(props, if (invent) listOf("idea", "titulo", "lineas") else listOf("titulo", "lineas"))
     }
 
     fun repairSchema(): JsonObject = with(GeminiText) {
@@ -99,7 +101,7 @@ object GeminiStory {
     )
 
     fun prompt(plan: com.viralstudio.ai.narrative.story.StoryPlan, idea: String, seconds: Int, avoid: List<String>, context: String?, factIds: List<String>,
-               grounding: Boolean): Pair<String, String> {
+               grounding: Boolean, genre: String = ""): Pair<String, String> {
         val words = (ScriptQuality.WORDS_PER_SECOND * seconds / plan.lines).toInt().coerceIn(8, 24)
         val sys = "Eres guionista profesional de videos verticales de 15 a 90 segundos (TikTok, Reels, Shorts) en español latinoamericano. " +
             "Escribes para ser NARRADO en voz alta: frases claras, concretas y visuales, con ritmo. Nunca inventas datos: todo dato real que menciones " +
@@ -107,7 +109,8 @@ object GeminiStory {
         val user = buildString {
             context?.let { appendLine(it); appendLine() }
             appendLine("## Encargo")
-            appendLine("Idea: ${idea.trim()}")
+            if (idea.isBlank()) appendLine("Idea: propón TÚ una idea original y concreta para un video de género «$genre» y escríbela en «idea» (una frase); después escribe su guion.")
+            else appendLine("Idea: ${idea.trim()}")
             appendLine("Duración: $seconds segundos → exactamente ${plan.lines} líneas de unas $words palabras (entre ${words - 4} y ${words + 6}).")
             appendLine("Formato: ${plan.format.label} — ${plan.format.structure}.")
             appendLine(plan.hook.instruction)
@@ -159,8 +162,11 @@ object GeminiStory {
 
     fun write(model: GeminiTextModel, library: SkillLibrary?, audit: ScriptAudit, idea: String, genre: String, seconds: Int, avoid: List<String>, seed: Int,
               recent: List<StoryFormat>, recentHooks: List<HookType>, recentStructures: List<String>): StagedScript.Story? {
-        var plan = NarrativeDirector.plan(idea, genre, seconds, seed, recent, recentHooks)
-        val sel = library?.select(plan, idea, seed, remote = true, recentStructures = recentStructures, recentHooks = recentHooks)
+        // Sin idea: el modelo la propone en la MISMA solicitud del guion (no se gasta una solicitud de ideas).
+        val invent = idea.isBlank()
+        val seedIdea = if (invent) genre else idea
+        var plan = NarrativeDirector.plan(seedIdea, genre, seconds, seed, recent, recentHooks)
+        val sel = library?.select(plan, seedIdea, seed, remote = true, recentStructures = recentStructures, recentHooks = recentHooks)
         if (sel != null) {
             plan = sel.plan
             audit.skill += "${sel.skill.name} · estructura «${sel.structure.name}» · gancho ${sel.hook.label}"
@@ -172,10 +178,13 @@ object GeminiStory {
         if (plan.temporal) audit.plan += "Momentos: " + plan.timeLabels.filterNotNull().joinToString(" → ")
         val facts = sel?.facts.orEmpty()
         val humorWanted = plan.roles.lastOrNull() == Roles.REMATE
-        val (sys, user) = prompt(plan, idea, seconds, avoid, sel?.let { library.fullContext(it, seed) }, facts.map { it.id }, model.grounding)
+        val (sys, user) = prompt(plan, if (invent) "" else idea, seconds, avoid, sel?.let { library.fullContext(it, seed) }, facts.map { it.id }, model.grounding, genre)
 
-        val reply = callJson(model, audit, "Guion completo (JSON)", sys, user, seed, 1200, TEMPERATURE, schema(humorWanted)) ?: return null
+        val reply = callJson(model, audit, if (invent) "Idea + guion completo (JSON, una solicitud)" else "Guion completo (JSON)", sys, user, seed, 1200, TEMPERATURE,
+            schema(humorWanted, invent)) ?: return null
         val root = reply.second ?: return null
+        val newIdea = if (invent) root.s("idea") ?: root.s("titulo") else null
+        newIdea?.let { audit.inventedIdea = it; audit.plan += "Idea propuesta por ${model.label} en la misma solicitud: «$it»" }
         val items = (root["lineas"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }.filter { it.s("texto") != null }
         if (items.isEmpty()) { audit.rejected += "La respuesta de Gemini no tenía líneas"; return null }
         val title = root.s("titulo")
@@ -203,7 +212,9 @@ object GeminiStory {
 
         // Petición 2: corregir SÓLO las líneas con problemas (calidad o datos sin respaldo).
         val bad = (qc.flagged + claims.unsupported.map { it.line }).toSortedSet()
-        if (bad.isNotEmpty()) {
+        if (bad.isNotEmpty() && model.oneRequest)
+            audit.quality += "Ahorro de solicitudes activo: no se pide corrección a Gemini (${bad.size} línea(s) con avisos); se usan hechos verificados locales o pasa a revisión."
+        if (bad.isNotEmpty() && !model.oneRequest) {
             val problems = bad.associateWith { i ->
                 (qc.issues.filter { it.line == i && it.repairable }.map { it.message } + claims.unsupported.filter { it.line == i }.map { "dato sin respaldo: ${it.problem}" }).joinToString("; ")
             }
@@ -267,7 +278,7 @@ object GeminiStory {
         }
         audit.quality += "Revisión final: " + if (qc.ok) "sin problemas" else "${qc.issues.size} avisos (se muestran en la prueba del guion)"
         qc.issues.forEach { audit.quality += "  · $it" }
-        return StagedScript.Story(title, plan, lines, cues, qc, claims, humor, sel?.let { "${it.skill.id}/${it.structure.id}" }, dirs, model.label)
+        return StagedScript.Story(title, plan, lines, cues, qc, claims, humor, sel?.let { "${it.skill.id}/${it.structure.id}" }, dirs, model.label, newIdea)
     }
 
     fun repairPrompt(lines: List<String>, problems: Map<Int, String>, facts: List<String>, grounding: Boolean): Pair<String, String> {

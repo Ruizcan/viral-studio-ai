@@ -103,3 +103,34 @@ Se encontraron y corrigieron tres confusiones:
 
 En la Fábrica, el error de voz sigue en la etapa «Generación de narración» y el del guion en
 «Generación del guion».
+
+
+## Errores 429 y cuotas (revisión 2026-12-11)
+
+Motivo: Gemini 3.5 Flash-Lite devolvió `RESOURCE_EXHAUSTED` sin decir qué cuota se agotó, y la app
+suponía que bastaba esperar un minuto.
+
+- **Lectura completa del error** (`QuotaError.parse`): todas las infracciones de `QuotaFailure`
+  (no sólo la primera; si hay varias manda la más restrictiva), `RetryInfo`, `ErrorInfo` (reason,
+  domain, metadata), `Help` y las cabeceras de la respuesta (`Retry-After`, `x-ratelimit-*`…).
+  Nunca se guardan cookies, autorización ni la clave.
+- **Límite desconocido**: sin `QuotaFailure` ni un código de servicio que lo nombre, el error se
+  clasifica como «límite desconocido». No se supone un minuto, no se reintenta solo y el modelo
+  queda «en duda» (no se gastan más solicitudes) hasta una prueba correcta o el día siguiente.
+- **Hora confirmada o estimada**: sólo es confirmada si Google la da (`RetryInfo` o `Retry-After`).
+  El reinicio diario (medianoche del Pacífico) y la ventana de un minuto se muestran como
+  «estimación». Sin datos no se muestra ninguna hora.
+- **Prueba de disponibilidad por modelo**: una solicitud mínima (texto «ok» de 8 tokens; voz
+  «Hola.»). Gasta una solicitud del modelo y lo dice en el botón. Un éxito levanta cualquier espera.
+- **Registro**: por modelo y día, solicitudes enviadas, exitosas, fallidas y no enviadas, y los
+  tokens de entrada, salida y razonamiento cuando el servicio los informa.
+- **Menos solicitudes**: con Gemini, la idea, el guion y la dirección de escena (storyboard) van en
+  UNA solicitud. Ya no hay una solicitud aparte de ideas ni de corrección; lo dudoso se corrige con
+  hechos locales o pasa a revisión. El interruptor «Ahorro de solicitudes» permite volver a pedir
+  la corrección.
+- **Tarjeta de error corta**: una frase y debajo «Reanudar con …» (sólo proveedores autorizados y
+  disponibles; lo elige el usuario), «Probar disponibilidad», «Copiar diagnóstico de Gemini» (sin
+  la clave) y los detalles técnicos plegados. Está en el lote en pausa y en «Probar sólo el guion».
+- Nada cambia de proveedor solo y nunca se activa facturación.
+
+**Sin probar en el teléfono**: con una clave real y un 429 real.

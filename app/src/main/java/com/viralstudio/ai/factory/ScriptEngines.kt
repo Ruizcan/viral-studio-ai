@@ -30,6 +30,8 @@ class GeminiScriptSettings(context: Context) : QuotaBudget {
         set(v) = p.edit().putString("model", v.trim()).apply()
     /** Búsqueda de Google para respaldar datos (desactivada por defecto: su cuota gratuita es incierta). */
     var grounding: Boolean get() = p.getBoolean("grounding", false); set(v) = p.edit().putBoolean("grounding", v).apply()
+    /** Ahorro de solicitudes (por defecto): una sola solicitud por guion, con la idea incluida. */
+    var oneRequest: Boolean get() = p.getBoolean("one_request", true); set(v) = p.edit().putBoolean("one_request", v).apply()
     var dailyLimit: Int get() = p.getInt("limit", 20); set(v) = p.edit().putInt("limit", v.coerceIn(1, 1000)).apply()
     var total: Int get() = p.getInt("total", 0); private set(v) = p.edit().putInt("total", v).apply()
     /** Modelos de texto que informó el servicio (separados por saltos de línea). */
@@ -69,7 +71,7 @@ object ScriptEngines {
         http.connectionProblem()?.let { return it to RemoteModelException.Kind.AUTH }
         if (s.used() >= s.dailyLimit) return "Se alcanzó tu límite diario de ${s.dailyLimit} peticiones de guion a Gemini (se reinicia a medianoche, hora del Pacífico)." to RemoteModelException.Kind.QUOTA
         val st = http.ledger.status(s.model, http::localTime)
-        if (!st.usable) return "Guion · ${s.model}: ${st.label}. Elige otro modelo de guion gratuito o espera." to
+        if (!st.usable) return "Guion · ${com.viralstudio.ai.generator.AiModels.label(s.model)}: ${st.label}." to
             (if (st is com.viralstudio.ai.generator.UsageLedger.Status.Blocked) RemoteModelException.Kind.AUTH else RemoteModelException.Kind.QUOTA)
         return null
     }
@@ -79,7 +81,7 @@ object ScriptEngines {
     fun gemini(context: Context): GeminiScriptProvider {
         geminiIssue(context)?.let { (m, k) -> throw RemoteModelException(m, k) }
         val s = GeminiScriptSettings(context)
-        return GeminiScriptProvider(GeminiTextModel(GeminiHttp(context).textTransport(), s.model, s, s.grounding), library(context))
+        return GeminiScriptProvider(GeminiTextModel(GeminiHttp(context).textTransport(), s.model, s, s.grounding, oneRequest = s.oneRequest), library(context))
     }
 
     /** Modelos de texto disponibles para la conexión configurada (no consume cuota de generación). */

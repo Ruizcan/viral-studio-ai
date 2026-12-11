@@ -156,7 +156,10 @@ class VoicePipelineTest {
 
         val q = GeminiApi.error(429, """{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"Quota exceeded"}}""")
         assertEquals(VoiceException.Kind.QUOTA, q.kind)
-        assertTrue(q.message!!.contains("ningún pago"))
+        // Sin QuotaFailure ni RetryInfo: límite desconocido, sin hora inventada.
+        assertTrue(q.message!!, q.message!!.contains("sin indicar qué cuota"))
+        assertFalse(q.message!!.contains("minuto") && q.message!!.contains("esperar"))
+        assertNull(q.quota!!.recovery(0).atMs)
         assertEquals(VoiceException.Kind.AUTH, GeminiApi.error(400, """{"error":{"status":"INVALID_ARGUMENT","message":"API key not valid"}}""").kind)
         assertEquals(VoiceException.Kind.NETWORK, GeminiApi.error(503, "").kind)
         // Una clave que apareciera en un mensaje de error se oculta

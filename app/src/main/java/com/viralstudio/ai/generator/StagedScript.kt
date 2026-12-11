@@ -219,6 +219,8 @@ object StagedScript {
         /** Dirección ya decidida por el proveedor (Gemini la da junto al guion): no se llama al modelo para C+D. */
         val directions: Map<Int, Map<String, String>>? = null,
         val provider: String = "",
+        /** Idea que propuso el propio modelo en la MISMA solicitud del guion (cuando no se dio ninguna). */
+        val idea: String? = null,
     )
 
     /**
@@ -376,7 +378,8 @@ object StagedScript {
             audit.result = "ERROR: el modelo no produjo ninguna escena utilizable"
             return null to audit
         }
-        val r = compileStory(if (st.directions != null) null else provider.model, audit, idea, st, seconds, opt, seed, st.directions)
+        val realIdea = st.idea ?: idea
+        val r = compileStory(if (st.directions != null) null else provider.model, audit, realIdea, st, seconds, opt.copy(idea = realIdea), seed, st.directions)
         return r to audit
     }
 

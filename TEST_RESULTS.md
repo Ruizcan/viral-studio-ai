@@ -3,6 +3,14 @@
 Última actualización: 2026-12-10 (Etapa A consolidada + Android + Etapa B).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
 
+## Cuotas de Gemini (2026-12-11)
+- `./gradlew testDebugUnitTest lintDebug :narrative-jvm:test`: **177 pruebas, 0 fallos, 2 omitidas**; lint sin errores.
+- Nuevas en `ModelQuotaTest`: RESOURCE_EXHAUSTED sin detalle → desconocido sin hora (estado «en duda», se levanta con una
+  prueba correcta o al día siguiente); payload completo con 2 infracciones, ErrorInfo, Help, Retry-After y x-ratelimit;
+  hora estimada vs confirmada; éxitos, fallos y tokens por modelo; cabeceras con secretos descartadas.
+- `GeminiTextTest`: una sola solicitud con idea + guion + dirección; la corrección aparte sólo si se desactiva el ahorro.
+- **No probado en el teléfono** (no hay clave ni dispositivo aquí).
+
 ## Calidad V2 (2026-12-11)
 - `./gradlew testDebugUnitTest lintDebug --rerun-tasks`: **173 pruebas, 0 fallos, 2 omitidas**; lint sin errores.
 - Nuevas: `SoundPlanTest` (7: efectos audibles, frenada en el instante del frenazo y al reducir

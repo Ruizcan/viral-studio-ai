@@ -58,6 +58,49 @@ fun ModelPicker(vm: FactoryViewModel, task: AiModels.Task, enabled: Boolean) {
 }
 
 /**
+ * Tarjeta de error de un modelo, CORTA: una frase con qué falló y, debajo, las acciones —
+ * reanudar con otro proveedor autorizado (elige el usuario), probar la disponibilidad del modelo y
+ * copiar el diagnóstico completo (sin la clave). Los detalles técnicos quedan plegados.
+ */
+@Composable
+fun ModelErrorCard(vm: FactoryViewModel, task: AiModels.Task, model: String, message: String, onResumeWith: ((String) -> Unit)?,
+                   title: String = "${task.label}: ${AiModels.label(model)} no respondió") {
+    @Suppress("UNUSED_VARIABLE") val cfg by vm.scriptCfg.collectAsState()
+    val probes by vm.probes.collectAsState()
+    val remote = AiModels.of(model)?.remote ?: true
+    Notice(title, Tone.Warn, body = message) {
+        if (onResumeWith != null) {
+            val alts = vm.alternatives(task, model)
+            if (alts.isEmpty()) Text("No hay otro proveedor de ${task.label.lowercase()} autorizado y disponible ahora.", style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
+            alts.forEach { a -> VsButton("Reanudar con ${a.label}", { onResumeWith(a.id) }, kind = ButtonKind.Secondary, modifier = Modifier.fillMaxWidth()) }
+        }
+        if (remote) {
+            val p = probes[model]
+            val busy = probes.containsKey(model) && p == null
+            VsButton(if (busy) "Probando ${AiModels.label(model)}…" else "Probar disponibilidad (1 solicitud)", { vm.probeModel(model) }, kind = ButtonKind.Ghost, enabled = !busy)
+            p?.let { StatusLine(it.message, if (it.ok) Tone.Ok else Tone.Warn) }
+            VsButton("Copiar diagnóstico de Gemini", { vm.copyModelDiagnostic(model) }, kind = ButtonKind.Ghost)
+            ModelTechDetails(vm, model)
+        }
+        Text("Nada cambia de proveedor solo y nunca se activa un pago.", style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
+    }
+}
+
+/** Detalles técnicos plegados: totales de hoy y el diagnóstico del último error. */
+@Composable
+private fun ModelTechDetails(vm: FactoryViewModel, model: String) {
+    com.viralstudio.ai.ui.design.Expandable("Detalles técnicos") {
+        val d = vm.modelDay(model)
+        com.viralstudio.ai.ui.design.KeyValue("Hoy", "${d.sent} enviadas · ${d.ok} exitosas · ${d.failed} fallidas" + if (d.skipped > 0) " · ${d.skipped} no enviadas" else "")
+        com.viralstudio.ai.ui.design.KeyValue("Tokens hoy", if (d.prompt == null && d.output == null) "el servicio no los informó" else
+            "entrada ${d.prompt ?: 0} · salida ${d.output ?: 0}" + (d.thought?.let { " · razonamiento $it" } ?: ""))
+        val diag = vm.modelDiagnostic(model)
+        Text(diag.ifBlank { "Sin errores registrados." }.take(1800), style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+            color = Vs.Muted)
+    }
+}
+
+/**
  * Lote en pausa por un modelo (cuota, credencial, red): dice qué tarea y qué modelo se detuvo y
  * ofrece continuar con el mismo o con OTRO modelo gratuito y autorizado que elija el usuario.
  */
@@ -67,24 +110,11 @@ fun PausedBatchCard(b: FactoryBatch, vm: FactoryViewModel) {
     val scriptPause = b.scriptPause?.takeIf { b.items.any { it.status == BatchItem.PENDING } }
     Notice("Lote en pausa · ${b.done} de ${b.items.size} terminados", Tone.Warn,
         body = "Los guiones, storyboards, narraciones en caché y videos terminados se conservan: continuar no repite nada.") {
-        scriptPause?.let { StatusLine("Guion: $it", Tone.Warn) }
-        voicePause?.let { StatusLine("Voz (${it.failedStage ?: "narración"}): ${it.error}", Tone.Warn) }
-        VsButton("Continuar con los mismos modelos", vm::resume, modifier = Modifier.fillMaxWidth())
         val r = b.request
-        if (scriptPause != null) Alternatives(vm, AiModels.Task.SCRIPT, vm.scriptModelId(r))
-        if (voicePause != null) Alternatives(vm, AiModels.Task.VOICE, vm.voiceModelId(r))
-        Text("Ningún modelo se cambia solo y nunca se activa un pago.", style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
-    }
-}
-
-@Composable
-private fun Alternatives(vm: FactoryViewModel, task: AiModels.Task, current: String) {
-    val alts = vm.alternatives(task, current)
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (alts.isEmpty()) Text("No hay otro modelo de ${task.label.lowercase()} gratuito y autorizado disponible ahora.", style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
-        alts.forEach { a ->
-            VsButton("${task.label}: continuar con ${a.label}", { vm.continueWithModel(task, a.id) }, kind = ButtonKind.Secondary, modifier = Modifier.fillMaxWidth())
-        }
+        VsButton("Continuar con los mismos modelos", vm::resume, modifier = Modifier.fillMaxWidth())
+        scriptPause?.let { ModelErrorCard(vm, AiModels.Task.SCRIPT, vm.scriptModelId(r), it, { id -> vm.continueWithModel(AiModels.Task.SCRIPT, id) }) }
+        voicePause?.let { ModelErrorCard(vm, AiModels.Task.VOICE, vm.voiceModelId(r), it.error ?: "", { id -> vm.continueWithModel(AiModels.Task.VOICE, id) },
+            title = "Voz (${it.failedStage ?: "narración"}): ${AiModels.label(vm.voiceModelId(r))} no respondió") }
     }
 }
 
@@ -101,6 +131,12 @@ fun ModelQuotaDetails(vm: FactoryViewModel, enabled: Boolean) {
             Hairline()
             Text("${m.task.label} · ${m.label}", style = MaterialTheme.typography.bodyMedium)
             StatusLine(st.status, if (st.usable) Tone.Ok else Tone.Warn)
+            val probes by vm.probes.collectAsState()
+            val p = probes[m.id]; val busy = probes.containsKey(m.id) && p == null
+            VsButton(if (busy) "Probando…" else "Probar disponibilidad (gasta 1 solicitud)", { vm.probeModel(m.id) }, kind = ButtonKind.Ghost, enabled = enabled && !busy)
+            p?.let { StatusLine(it.message, if (it.ok) Tone.Ok else Tone.Warn) }
+            if (vm.hasDiagnostic(m.id)) VsButton("Copiar diagnóstico de Gemini", { vm.copyModelDiagnostic(m.id) }, kind = ButtonKind.Ghost)
+            ModelTechDetails(vm, m.id)
             com.viralstudio.ai.ui.design.ParamSlider("Límite diario anotado", st.limit?.let { "$it · usadas ${st.today}" } ?: "sin límite local · usadas ${st.today}",
                 (st.limit ?: 0).toFloat(), { vm.setModelLimit(m.id, it.toInt()) }, 0f..500f, enabled,
                 hint = "Copia el valor de AI Studio › Rate limit (0 = no limitar). Se reinicia a medianoche del Pacífico.")

@@ -84,7 +84,11 @@ private fun GeminiScriptSettings(vm: FactoryViewModel, enabled: Boolean) {
             Text(if (known.isEmpty()) "Sugerencias sin comprobar: «Ver modelos disponibles» lista los que ofrece tu conexión." else "Modelos que informó tu conexión.",
                 style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
             ParamSlider("Límite diario", "${s.dailyLimit} · usadas ${s.used()}", s.dailyLimit.toFloat(), { vm.setGeminiScriptLimit(it.toInt()) }, 1f..200f, enabled,
-                hint = "Cada guion usa 1 petición (2 si hay que corregir líneas). Se reinicia a medianoche del Pacífico.")
+                hint = if (s.oneRequest) "Cada guion usa 1 petición (idea, guion y storyboard juntos). Se reinicia a medianoche del Pacífico."
+                    else "Cada guion usa 1 petición (2 si hay que corregir líneas). Se reinicia a medianoche del Pacífico.")
+            SwitchRow("Ahorro de solicitudes: una por guion", s.oneRequest, vm::setGeminiOneRequest, enabled = enabled,
+                subtitle = if (s.oneRequest) "Idea, guion y storyboard en una sola solicitud; sin petición de corrección (lo dudoso pasa a revisión)."
+                else "Se permite una segunda solicitud para corregir líneas con problemas.")
             SwitchRow("Respaldar datos con la búsqueda de Google", s.grounding, vm::setGeminiGrounding, enabled = enabled,
                 subtitle = if (s.grounding) "Su cuota gratuita no está clara; si Google la rechaza verás el error exacto." else "Sin búsqueda, los datos sólo se aceptan si coinciden con la base verificada.")
         }

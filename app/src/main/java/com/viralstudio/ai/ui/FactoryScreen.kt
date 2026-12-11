@@ -311,7 +311,9 @@ private fun ScriptPreviewScreen(p: FactoryViewModel.ScriptPreview, vm: FactoryVi
             if (p.summary.isNotBlank()) Text(p.summary, style = MaterialTheme.typography.bodySmall, color = Vs.Muted)
             busy?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Vs.Muted); ThinProgress(null) }
             p.qcGlobal.forEach { StatusLine(it, Tone.Warn) }
-            p.errors.forEach { StatusLine(it, Tone.Error) }
+            if (p.failedModel != null) ModelErrorCard(vm, com.viralstudio.ai.generator.AiModels.Task.SCRIPT, p.failedModel, p.errors.joinToString(" "), vm::retryScriptWith,
+                title = "Guion: ${com.viralstudio.ai.generator.AiModels.label(p.failedModel)} no respondió")
+            else p.errors.forEach { StatusLine(it, Tone.Error) }
 
             if (p.ok && p.projectPath != null) {
                 var confirm by remember { mutableStateOf(false) }

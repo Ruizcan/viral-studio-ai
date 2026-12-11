@@ -135,12 +135,41 @@ class GeminiTextTest {
                 reply(buildJsonObject { put("titulo", "Limón"); put("lineas", lines) }.toString())
             } else reply(buildJsonObject { put("lineas", buildJsonArray { add(buildJsonObject { put("n", 2); put("texto", invented); put("tipo", "hecho") }) }) }.toString())
         }
-        val m = GeminiTextModel(fake, "gemini-3.5-flash-lite", Budget(10))
+        val m = GeminiTextModel(fake, "gemini-3.5-flash-lite", Budget(10), oneRequest = false)
         val audit = ScriptAudit("narrativo 2D/2.5D", "El limón y el hígado")
         val st = GeminiScriptProvider(m, library).story(audit, "El limón y el hígado", "medico", 30, emptyList(), 5, emptyList(), emptyList(), emptyList())!!
-        assertEquals(2, fake.posts.size) // guion + corrección de la línea marcada
+        assertEquals(2, fake.posts.size) // guion + corrección de la línea marcada (ahorro desactivado)
         val stillThere = st.lines.any { "90" in it }
         if (stillThere) assertTrue("una cifra médica inventada no puede quedar aprobada", st.claims!!.blocked)
         assertTrue(audit.text().contains("Afirmaciones"))
+    }
+
+    /** Ahorro de solicitudes (por defecto): sin idea, UNA solicitud trae idea + guion + dirección; sin corrección aparte. */
+    @Test fun oneRequestBringsIdeaScriptAndStoryboardTogether() {
+        val invented = "Beber agua con limón en ayunas elimina el 90 por ciento de las toxinas del hígado en tres días."
+        val fake = Fake { _, body ->
+            val user = body["contents"].toString()
+            val n = Regex("exactamente (\\d+) líneas").find(user)!!.groupValues[1].toInt()
+            assertTrue("el encargo pide proponer la idea", "propón TÚ una idea" in user)
+            val required = body["generationConfig"]!!.toString()
+            assertTrue("el esquema exige la idea", "\"idea\"" in required)
+            val lines = buildJsonArray {
+                for (i in 0 until n) add(buildJsonObject {
+                    if (i == 1) { put("texto", invented); put("tipo", "hecho") }
+                    else { put("texto", "Esta es una frase de prueba sin datos para la escena número ${i + 1} del video."); put("tipo", "ninguna") }
+                    put("lugar", "cocina"); put("personaje", "nina"); put("accion", "hablar")
+                })
+            }
+            reply(buildJsonObject { put("idea", "El mito del limón en ayunas"); put("titulo", "Limón"); put("lineas", lines) }.toString())
+        }
+        val m = GeminiTextModel(fake, "gemini-3.5-flash-lite", Budget(10))
+        val audit = ScriptAudit("narrativo 2D/2.5D", "")
+        val st = GeminiScriptProvider(m, library).story(audit, "", "medico", 30, emptyList(), 5, emptyList(), emptyList(), emptyList())!!
+        assertEquals(1, fake.posts.size)
+        assertEquals("El mito del limón en ayunas", st.idea)
+        assertEquals("El mito del limón en ayunas", audit.inventedIdea)
+        assertTrue(st.directions!!.isNotEmpty())
+        assertTrue(audit.text().contains("Ahorro de solicitudes"))
+        if (st.lines.any { "90" in it }) assertTrue(st.claims!!.blocked)
     }
 }

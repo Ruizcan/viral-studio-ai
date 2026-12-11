@@ -18,6 +18,7 @@ import com.viralstudio.ai.generator.AiModels
 import com.viralstudio.ai.generator.QuotaError
 import com.viralstudio.ai.generator.QuotaInfo
 import com.viralstudio.ai.generator.UsageLedger
+import com.viralstudio.ai.generator.UsageScope
 
 /**
  * Conexión HTTP con Gemini compartida por la voz (Gemini TTS) y el guion (Gemini texto). Usa la
@@ -44,7 +45,7 @@ class GeminiHttp(private val context: Context) {
     /** Para qué tarea y con qué modelo es una solicitud (los errores lo nombran). */
     data class CallTag(val task: AiModels.Task, val model: String)
 
-    private class Raw(val code: Int, val text: String, val retryAfter: String?)
+    private class Raw(val code: Int, val text: String, val retryAfter: String?, val headers: Map<String, String>)
 
     fun localTime(ms: Long): String = SimpleDateFormat(if (ms - System.currentTimeMillis() > 20 * 3600_000L) "EEE HH:mm" else "HH:mm", Locale.getDefault()).format(Date(ms))
 
@@ -57,14 +58,17 @@ class GeminiHttp(private val context: Context) {
      *    modelo. Nunca se cambia de modelo ni se activa un pago.
      * Los errores se devuelven como [VoiceException] con su tipo, la cuota y el modelo.
      */
-    fun request(method: String, path: String, body: String?, timeoutMs: Int, tag: CallTag? = null, onOpen: ((HttpURLConnection) -> Unit)? = null): String {
-        if (tag != null) {
+    fun request(method: String, path: String, body: String?, timeoutMs: Int, tag: CallTag? = null,
+                /** true = el usuario lo pidió explícitamente (prueba de disponibilidad): no se bloquea por el estado guardado ni se reintenta. */
+                force: Boolean = false,
+                onOpen: ((HttpURLConnection) -> Unit)? = null): String {
+        if (tag != null && !force) {
             val st = ledger.status(tag.model, ::localTime)
             if (!st.usable) {
                 ledger.record(tag.task, tag.model, "omitida", detail = st.label)
                 val kind = if (st is UsageLedger.Status.Blocked) VoiceException.Kind.AUTH else VoiceException.Kind.QUOTA
-                throw VoiceException("${tag.task.label} · ${tag.model}: ${st.label}. No se envió la solicitud para no gastar cuota. " +
-                    "Puedes elegir otro modelo gratuito o esperar; nada se cambia sin tu autorización.", kind, model = tag.model)
+                throw VoiceException("${tag.task.label} · ${AiModels.label(tag.model)}: ${st.label}. No se envió la solicitud para no gastar cuota.", kind, model = tag.model,
+                    diagnostic = ledger.state(tag.model).diagnostic.ifBlank { null })
             }
         }
         var waited = false
@@ -76,23 +80,26 @@ class GeminiHttp(private val context: Context) {
             }
             val ms = System.currentTimeMillis() - t0
             if (raw.code in 200..299) {
-                tag?.let { ledger.record(it.task, it.model, "ok", ms) }
+                tag?.let { ledger.record(it.task, it.model, "ok", ms, http = raw.code, tokens = UsageLedger.tokensOf(raw.text)) }
                 return raw.text
             }
-            val e = GeminiApi.error(raw.code, raw.text, tag?.task ?: AiModels.Task.VOICE, tag?.model ?: "Gemini", raw.retryAfter, localTime = ::localTime)
+            val e = GeminiApi.error(raw.code, raw.text, tag?.task ?: AiModels.Task.VOICE, tag?.model ?: "Gemini", raw.retryAfter, localTime = ::localTime, headers = raw.headers)
             val q = e.quota
             if (tag != null) {
                 ledger.record(tag.task, tag.model, when (e.kind) { VoiceException.Kind.QUOTA -> "cuota"; VoiceException.Kind.AUTH -> "credencial"; else -> "error" },
-                    ms, q?.detail() ?: ("${raw.code} " + QuotaError.redact(raw.text.take(160))))
+                    ms, q?.detail() ?: ("${raw.code} " + QuotaError.redact(raw.text.take(160))), http = raw.code)
                 if (q != null) {
-                    val wait = q.retryAfterSec ?: if (q.scope == QuotaInfo.Scope.UNKNOWN) null else 60.0
-                    if (!waited && q.transient && wait != null && wait <= 65.0) {
+                    // Sólo se espera si GOOGLE indicó la espera (RetryInfo / Retry-After) y es corta.
+                    // Nunca se supone «un minuto»: sin indicación no se reintenta solo.
+                    val wait = q.retryAfterSec
+                    if (!force && !waited && !q.blocking && q.scope != QuotaInfo.Scope.DAY && wait != null && wait <= 65.0) {
                         waited = true
                         Thread.sleep((wait * 1000).toLong() + 500)
                         continue
                     }
-                    ledger.markQuota(tag.model, q, e.message ?: "")
-                }
+                    if (!force) ledger.markQuota(tag.model, q, e.message ?: "", e.diagnostic ?: "")
+                    else ledger.setDiagnostic(tag.model, e.diagnostic ?: "")
+                } else e.diagnostic?.let { ledger.setDiagnostic(tag.model, it) }
             }
             throw e
         }
@@ -115,7 +122,8 @@ class GeminiHttp(private val context: Context) {
             if (body != null) { conn.doOutput = true; conn.outputStream.use { it.write(body.toByteArray()) } }
             val code = conn.responseCode
             val text = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
-            return Raw(code, text, conn.getHeaderField("Retry-After"))
+            val headers = conn.headerFields.orEmpty().filterKeys { it != null }.mapValues { it.value.joinToString(", ") }.mapKeys { it.key!! }
+            return Raw(code, text, conn.getHeaderField("Retry-After"), headers)
         } catch (e: UnknownHostException) {
             throw VoiceException("Sin conexión a Internet (no se encontró el servidor). El progreso se conserva; reintenta cuando haya conexión.", VoiceException.Kind.NETWORK, e)
         } catch (e: SocketTimeoutException) {
@@ -141,10 +149,40 @@ class GeminiHttp(private val context: Context) {
                 VoiceException.Kind.NETWORK -> RemoteModelException.Kind.NETWORK
                 else -> RemoteModelException.Kind.ERROR
             }
-            throw RemoteModelException(e.message ?: "Error de Gemini", kind, e, e.quota, e.model)
+            throw RemoteModelException(e.message ?: "Error de Gemini", kind, e, e.quota, e.model, e.diagnostic)
         }
         override fun post(path: String, body: String, timeoutMs: Int) = wrap { request("POST", path, body, timeoutMs, tagOf(path)) }
         override fun get(path: String, timeoutMs: Int) = wrap { request("GET", path, null, timeoutMs) }
+    }
+
+    /** Resultado de una prueba de disponibilidad de un modelo. */
+    data class Probe(val model: String, val ok: Boolean, val ms: Long, val message: String, val tokens: UsageLedger.Tokens?, val diagnostic: String?)
+
+    /**
+     * Prueba INDEPENDIENTE de un modelo: UNA solicitud mínima (texto: «ok» con 8 tokens de salida;
+     * voz: la palabra «Hola»). Gasta una solicitud de la cuota de ese modelo y lo dice. Un éxito
+     * marca el modelo como disponible; un fallo guarda su diagnóstico. Nunca cambia de modelo.
+     */
+    fun probe(task: AiModels.Task, model: String, voice: String = "Kore"): Probe {
+        connectionProblem()?.let { return Probe(model, false, 0, it, null, null) }
+        val t0 = System.currentTimeMillis()
+        return UsageScope.with("prueba", "Prueba de disponibilidad") {
+            try {
+                val (path, body) = if (task == AiModels.Task.SCRIPT)
+                    com.viralstudio.ai.generator.GeminiText.path(model) to com.viralstudio.ai.generator.GeminiText.requestBody("Responde sólo «ok».", "ok", 0.0, 8, null)
+                else "/v1beta/interactions" to GeminiApi.requestBody(model, "Hola.", null, voice)
+                val resp = request("POST", path, body, 60_000, CallTag(task, model), force = true)
+                val ms = System.currentTimeMillis() - t0
+                val tok = UsageLedger.tokensOf(resp)
+                val msg = "Disponible · respondió en ${ms} ms" + (tok?.let { t -> " · tokens: " + listOfNotNull(t.prompt?.let { "entrada $it" }, t.output?.let { "salida $it" }, t.thought?.let { "razonamiento $it" }).joinToString(", ") } ?: " · el servicio no informó tokens")
+                ledger.markProbe(model, true, msg)
+                Probe(model, true, ms, msg, tok, null)
+            } catch (e: VoiceException) {
+                val msg = e.message ?: "Error"
+                ledger.markProbe(model, false, msg)
+                Probe(model, false, System.currentTimeMillis() - t0, msg, null, e.diagnostic)
+            }
+        }
     }
 
     /** Huella SHA-1 del certificado de firma (para la restricción por app de la clave). */

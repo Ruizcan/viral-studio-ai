@@ -38,7 +38,9 @@ class RemoteModelException(message: String, val kind: Kind = Kind.ERROR, cause: 
                            /** Cuota concreta alcanzada, si fue un error de cuota. */
                            val quota: QuotaInfo? = null,
                            /** Modelo de guion que falló. */
-                           val model: String? = null) : Exception(message, cause) {
+                           val model: String? = null,
+                           /** Diagnóstico completo de la respuesta (sin clave), para copiarlo. */
+                           val diagnostic: String? = null) : Exception(message, cause) {
     enum class Kind { ERROR, QUOTA, AUTH, NETWORK, CONSENT }
 }
 
@@ -166,6 +168,11 @@ class GeminiTextModel(
     private val budget: QuotaBudget,
     val grounding: Boolean = false,
     private val clock: () -> Long = System::nanoTime,
+    /**
+     * Ahorro de solicitudes: UNA petición por guion (idea + guion + dirección de escena). Sin la
+     * petición de corrección; lo que quede mal se corrige con hechos verificados locales o pasa a revisión.
+     */
+    val oneRequest: Boolean = true,
 ) : TextModel {
     override val label = "Gemini $model (en línea)" + if (grounding) " · búsqueda de Google" else ""
     override var lastStats: LlmStats? = null; private set

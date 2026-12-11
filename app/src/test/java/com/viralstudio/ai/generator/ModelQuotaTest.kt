@@ -89,14 +89,99 @@ class ModelQuotaTest {
     @Test fun errorsNameTheirTaskAndModel() {
         val voice = GeminiApi.error(429, """{"error":{"code":"quota_exceeded","message":"daily quota"}}""", AiModels.Task.VOICE, "gemini-3.8-flash-tts", localTime = { "03:00" })
         assertEquals(VoiceException.Kind.QUOTA, voice.kind)
-        assertTrue(voice.message!!, voice.message!!.startsWith("Voz · gemini-3.8-flash-tts: se alcanzó el límite diario"))
-        assertTrue(voice.message!!.contains("03:00"))
-        assertTrue(voice.message!!.contains("ningún pago"))
+        assertTrue(voice.message!!, voice.message!!.startsWith("Voz · Gemini 3.8 Flash TTS: límite diario alcanzado"))
+        // Google no dio RetryInfo: la hora es una ESTIMACIÓN y así se dice.
+        assertTrue(voice.message!!, voice.message!!.contains("Estimación: disponible hacia las 03:00"))
         assertFalse(voice.message!!.contains("Guion"))
+        assertTrue("mensaje corto", voice.message!!.length < 160)
+        assertTrue(voice.diagnostic!!.contains("Cuerpo de la respuesta"))
         val script = GeminiApi.error(429, dayBody.replace("gemini-3.8-flash-tts", "gemini-3.8-flash"), AiModels.Task.SCRIPT, "gemini-3.8-flash", localTime = { "03:00" })
-        assertTrue(script.message!!, script.message!!.startsWith("Guion · gemini-3.8-flash: se alcanzó el límite diario de solicitudes (100 al día)"))
+        assertTrue(script.message!!, script.message!!.startsWith("Guion · Gemini 3.8 Flash: límite diario alcanzado (100 al día)."))
+        // Con RetryInfo la hora es la que indicó Google.
+        assertTrue(script.message!!, script.message!!.contains("Google indica reintentar a las 03:00"))
         assertEquals(VoiceException.Kind.AUTH, GeminiApi.error(402, """{"error":{"code":"payment_required","message":"x"}}""").kind)
         assertEquals(404, GeminiApi.error(404, """{"error":{"code":404,"status":"NOT_FOUND","message":"no"}}""").http)
+    }
+
+    /** Punto 1–3: RESOURCE_EXHAUSTED sin QuotaFailure = límite DESCONOCIDO, sin hora y sin suponer un minuto. */
+    @Test fun resourceExhaustedWithoutDetailsIsUnknownAndHasNoInventedTime() {
+        val body = """{"error":{"code":429,"message":"Resource has been exhausted (e.g. check quota).","status":"RESOURCE_EXHAUSTED"}}"""
+        val q = QuotaError.parse(429, body, headers = mapOf("Content-Type" to "application/json", "Set-Cookie" to "secreto", "X-Goog-Api-Key" to "AIzaSyABCDEFGHIJKLMNOP"))!!
+        assertEquals(QuotaInfo.Scope.UNKNOWN, q.scope)
+        assertEquals(QuotaInfo.ScopeSource.NONE, q.scopeSource)
+        assertEquals(QuotaInfo.RetrySource.NONE, q.retrySource)
+        assertNull(q.retryAfterSec)
+        val r = q.recovery(1_000_000)
+        assertNull("no se inventa una hora", r.atMs)
+        assertFalse(r.confirmed)
+        assertFalse("un límite desconocido no se trata como por minuto", q.transient)
+        // Las cabeceras peligrosas no se guardan
+        assertEquals(setOf("content-type"), q.headers.keys)
+        val d = q.diagnostic("Guion", "gemini-3.5-flash-lite", 1_000_000) { "12:00" }
+        listOf("QuotaFailure: no viene", "RetryInfo: no viene", "ErrorInfo: no viene", "límite desconocido", "RESOURCE_EXHAUSTED").forEach { assertTrue("$it en\n$d", it in d) }
+        assertFalse(d.contains("AIza")); assertFalse(d.contains("secreto"))
+        // El registro: estado «desconocido», no usable, sin hora; vuelve a estar disponible al día siguiente o tras probar.
+        var now = ZonedDateTime.of(2026, 12, 10, 9, 0, 0, 0, ZoneId.of("America/Los_Angeles")).toInstant().toEpochMilli()
+        val l = UsageLedger(tmp.newFolder("u2"), { now })
+        l.markQuota("gemini-3.5-flash-lite", q, "x", d)
+        val st = l.status("gemini-3.5-flash-lite") { "09:00" }
+        assertTrue(st is UsageLedger.Status.Unknown)
+        assertFalse(st.usable)
+        assertTrue(st.label, st.label.contains("Límite desconocido"))
+        assertFalse(st.label.contains("minuto"))
+        assertTrue(l.state("gemini-3.5-flash-lite").diagnostic.contains("RESOURCE_EXHAUSTED"))
+        l.markProbe("gemini-3.5-flash-lite", true, "ok")
+        assertTrue(l.status("gemini-3.5-flash-lite").usable)
+        l.markQuota("gemini-3.5-flash-lite", q, "x", d)
+        now = QuotaError.nextPacificMidnight(now) + 1000
+        assertTrue(l.status("gemini-3.5-flash-lite").usable)
+    }
+
+    /** Punto 1: se leen TODAS las infracciones, ErrorInfo, Help y las cabeceras; Retry-After cuenta como indicación de Google. */
+    @Test fun fullErrorPayloadIsParsed() {
+        val body = """{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"Quota exceeded for metric x","details":[
+            {"@type":"type.googleapis.com/google.rpc.QuotaFailure","violations":[
+              {"quotaMetric":"generativelanguage.googleapis.com/generate_content_free_tier_requests","quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier","quotaDimensions":{"model":"gemini-3.5-flash-lite","location":"global"},"quotaValue":"15"},
+              {"quotaMetric":"generativelanguage.googleapis.com/generate_content_free_tier_requests","quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier","quotaDimensions":{"model":"gemini-3.5-flash-lite"},"quotaValue":"1000"}]},
+            {"@type":"type.googleapis.com/google.rpc.ErrorInfo","reason":"RATE_LIMIT_EXCEEDED","domain":"googleapis.com","metadata":{"service":"generativelanguage.googleapis.com"}},
+            {"@type":"type.googleapis.com/google.rpc.Help","links":[{"description":"Learn more","url":"https://ai.google.dev/gemini-api/docs/rate-limits"}]}]}}"""
+        val q = QuotaError.parse(429, body, headers = mapOf("Retry-After" to "30", "x-ratelimit-remaining" to "0"))!!
+        assertEquals(2, q.violations.size)
+        assertEquals(QuotaInfo.Scope.DAY, q.scope) // la más restrictiva
+        assertEquals(1000L, q.limit)
+        assertEquals("RATE_LIMIT_EXCEEDED", q.errorReason)
+        assertEquals("generativelanguage.googleapis.com", q.errorMetadata["service"])
+        assertEquals(1, q.help.size)
+        assertEquals(QuotaInfo.RetrySource.RETRY_AFTER, q.retrySource)
+        assertTrue(q.recovery(0).confirmed)
+        assertEquals("0", q.headers["x-ratelimit-remaining"])
+        val d = q.diagnostic("Guion", "gemini-3.5-flash-lite", 0) { "00:00" }
+        assertTrue(d, d.contains("2 infracción(es)") && d.contains("PerDay") && d.contains("PerMinute") && d.contains("x-ratelimit-remaining: 0"))
+        // Por minuto sin RetryInfo: la hora es estimada.
+        val m = QuotaError.parse(429, """{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"x","details":[{"@type":"type.googleapis.com/google.rpc.QuotaFailure","violations":[{"quotaId":"GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]}}""")!!
+        assertFalse(m.recovery(0).confirmed)
+        val l = UsageLedger(tmp.newFolder("u3"), { 0L })
+        l.markQuota("gemini-3.8-flash", m, "m")
+        val st = l.status("gemini-3.8-flash") { "00:01" }
+        assertTrue(st.label, st.label.contains("estimado"))
+    }
+
+    /** Punto 5: éxitos, fallos y tokens por modelo. */
+    @Test fun ledgerSeparatesSuccessFailureAndTokens() {
+        val l = UsageLedger(tmp.newFolder("u4"), { 0L })
+        val tok = UsageLedger.tokensOf("""{"candidates":[],"usageMetadata":{"promptTokenCount":120,"candidatesTokenCount":45,"thoughtsTokenCount":30,"totalTokenCount":195}}""")!!
+        assertEquals(120, tok.prompt); assertEquals(45, tok.output); assertEquals(30, tok.thought)
+        assertEquals(200, UsageLedger.tokensOf("""{"usage":{"total_input_tokens":12,"total_output_tokens":200}}""")!!.output)
+        assertNull(UsageLedger.tokensOf("""{"outputs":[]}"""))
+        l.record(AiModels.Task.SCRIPT, "gemini-3.5-flash-lite", "ok", 500, http = 200, tokens = tok)
+        l.record(AiModels.Task.SCRIPT, "gemini-3.5-flash-lite", "ok", 500, http = 200)
+        l.record(AiModels.Task.SCRIPT, "gemini-3.5-flash-lite", "cuota", 100, http = 429)
+        l.record(AiModels.Task.SCRIPT, "gemini-3.5-flash-lite", "omitida")
+        val d = l.dayStats("gemini-3.5-flash-lite")
+        assertEquals(3, d.sent); assertEquals(2, d.ok); assertEquals(1, d.failed); assertEquals(1, d.skipped)
+        assertEquals(120, d.prompt); assertEquals(45, d.output); assertEquals(30, d.thought)
+        val s = l.summary()
+        assertTrue(s, s.contains("exitosas 2") && s.contains("fallidas 1") && s.contains("entrada 120") && s.contains("en 1 de 2 respuestas"))
     }
 
     @Test fun ledgerTracksModelsStagesAndVideos() {

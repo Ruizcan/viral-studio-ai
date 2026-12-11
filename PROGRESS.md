@@ -1,5 +1,14 @@
 # Progreso
 
+## Cuotas de Gemini (2026-12-11) — ver `docs/MODELOS.md`
+- [x] 429 leído completo (QuotaFailure con todas las infracciones, RetryInfo, ErrorInfo, Help, cabeceras).
+- [x] `RESOURCE_EXHAUSTED` sin detalle = límite desconocido: sin hora, sin suponer un minuto, sin reintento automático.
+- [x] Hora de recuperación marcada como confirmada (Google) o estimada (app).
+- [x] Prueba de disponibilidad independiente por modelo; registro de éxitos, fallos y tokens.
+- [x] Idea + guion + storyboard en una solicitud (ahorro por defecto, desactivable).
+- [x] Tarjeta de error corta: reanudar con otro proveedor autorizado, probar, copiar diagnóstico sin clave, detalles plegados.
+- [ ] Verificar en el teléfono con un 429 real.
+
 ## Calidad V2 — tráfico (2026-12-11) — ver `docs/CALIDAD_V2.md`
 - [x] V1 conservada como referencia (`docs/calidad/v1-trafico.mp4`) y herramienta de comparación
       por fotogramas equivalentes (`tools/render-preview/compare.py`).

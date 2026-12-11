@@ -97,7 +97,9 @@ class FactoryScripts(
         batch.addLog("Guionista: ${provider.label} · cuota local usada hoy ${GeminiScriptSettings(context).used()}/${GeminiScriptSettings(context).dailyLimit}")
         save()
         try {
-            if (batch.request.autoIdeas) com.viralstudio.ai.generator.UsageScope.with("lote ${batch.id}", "Ideas") { proposeIdeas(provider.model, pending) }
+            // Narrativo con Gemini: cada guion propone su idea en su propia solicitud (sin solicitud aparte de ideas).
+            if (batch.request.autoIdeas && batch.request.kind != "narrativo") com.viralstudio.ai.generator.UsageScope.with("lote ${batch.id}", "Ideas") { proposeIdeas(provider.model, pending) }
+            else if (batch.request.autoIdeas) batch.ideasSource = "propuestas por ${provider.label} dentro de la solicitud de cada guion (sin solicitud aparte)"
             for (item in pending) {
                 if (cancelled()) return
                 if (item.status != BatchItem.PENDING) continue
@@ -112,7 +114,8 @@ class FactoryScripts(
 
     /** Los guiones que faltan quedan PENDIENTES (no en error): el lote se puede continuar. */
     private fun pauseScripts(items: List<BatchItem>, msg: String) {
-        val text = "$msg Los guiones ya escritos se conservan; continúa más tarde o elige otro modelo de guion (no se cambia solo)."
+        // Mensaje corto: la tarjeta de pausa ya explica que lo hecho se conserva y ofrece las alternativas.
+        val text = msg
         items.forEach { it.error = text; it.failedStage = "Generación del guion" }
         batch.scriptPause = text
         batch.addLog("Guiones en pausa (${items.size} pendientes): $msg")
@@ -169,6 +172,7 @@ class FactoryScripts(
                 ScriptGenerator.medical(model, item.idea, knowledge(), ProjectAssets(context).library, r.seconds, id, seed, avoid, angle, library)
             }
             item.provider = provider.label
+            outcome.audit.inventedIdea?.let { if (item.idea.isBlank()) item.idea = it }
             item.timings = item.timings + ("guion" to SystemClock.elapsedRealtime() - t0)
             val calls = outcome.audit.calls
             item.llm = "${calls.size} llamadas · entrada ${calls.sumOf { it.stats?.prefillTokens ?: 0 }} tokens · generados ${calls.sumOf { it.stats?.decodeTokens ?: 0 }} tokens · " +

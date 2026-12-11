@@ -159,21 +159,33 @@ object GeminiApi {
      */
     fun error(code: Int, body: String, task: AiModels.Task = AiModels.Task.VOICE, model: String = "Gemini",
               retryAfter: String? = null, nowMs: Long = System.currentTimeMillis(),
-              localTime: (Long) -> String = { java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) }): VoiceException {
+              localTime: (Long) -> String = { java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(it)) },
+              headers: Map<String, String> = emptyMap()): VoiceException {
         val err = runCatching { json.parseToJsonElement(body).jsonObject["error"]?.jsonObject }.getOrNull()
         val status = (err?.get("status") as? JsonPrimitive)?.contentOrNull ?: (err?.get("code") as? JsonPrimitive)?.contentOrNull?.takeIf { it.toIntOrNull() == null } ?: ""
         val msg = QuotaError.redact((err?.get("message") as? JsonPrimitive)?.contentOrNull ?: body.take(200))
         val who = "${task.label} · $model"
-        QuotaError.parse(code, body, retryAfter)?.let { q ->
+        QuotaError.parse(code, body, retryAfter, headers)?.let { q ->
             return VoiceException(QuotaError.describe(q, task, model, nowMs, localTime),
-                if (q.blocking) VoiceException.Kind.AUTH else VoiceException.Kind.QUOTA, quota = q, model = model, http = code)
+                if (q.blocking) VoiceException.Kind.AUTH else VoiceException.Kind.QUOTA, quota = q, model = model, http = code,
+                diagnostic = q.diagnostic(task.label, model, nowMs, localTime))
         }
+        val diag = QuotaError.redact(buildString {
+            appendLine("Diagnóstico de Gemini · ${localTime(nowMs)}")
+            appendLine("Tarea: ${task.label} · modelo pedido: $model")
+            appendLine("HTTP $code · status ${status.ifEmpty { "—" }}")
+            appendLine("Mensaje: $msg")
+            val h = QuotaError.usefulHeaders(headers)
+            appendLine("Cabeceras: " + (h.entries.joinToString(" · ") { "${it.key}: ${it.value}" }.ifEmpty { "ninguna relevante" }))
+            appendLine("Cuerpo de la respuesta:")
+            append(body.take(4000).ifBlank { "(vacío)" })
+        })
         return when {
             code == 401 || code == 403 || status == "PERMISSION_DENIED" || status == "UNAUTHENTICATED" || msg.contains("API key", true) ->
-                VoiceException("$who: Gemini rechazó la credencial ($code $status). Revisa la clave o el token del servidor en Voz › Gemini. Detalle: $msg", VoiceException.Kind.AUTH, model = model, http = code)
-            code == 404 || status == "NOT_FOUND" -> VoiceException("$who: el modelo no existe o tu conexión no tiene acceso a él ($code). Elige otro modelo. Detalle: $msg", model = model, http = code)
-            code >= 500 -> VoiceException("$who: el servicio de Gemini falló temporalmente ($code). Se puede reintentar. Detalle: $msg", VoiceException.Kind.NETWORK, model = model, http = code)
-            else -> VoiceException("$who: Gemini rechazó la petición ($code $status): $msg", model = model, http = code)
+                VoiceException("$who: Gemini rechazó la credencial ($code $status). Revisa la clave o el token del servidor en Voz › Gemini. Detalle: $msg", VoiceException.Kind.AUTH, model = model, http = code, diagnostic = diag)
+            code == 404 || status == "NOT_FOUND" -> VoiceException("$who: el modelo no existe o tu conexión no tiene acceso a él ($code). Elige otro modelo. Detalle: $msg", model = model, http = code, diagnostic = diag)
+            code >= 500 -> VoiceException("$who: el servicio de Gemini falló temporalmente ($code). Se puede reintentar. Detalle: $msg", VoiceException.Kind.NETWORK, model = model, http = code, diagnostic = diag)
+            else -> VoiceException("$who: Gemini rechazó la petición ($code $status): $msg", model = model, http = code, diagnostic = diag)
         }
     }
 }

@@ -93,6 +93,8 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
         /** Proveedor del guion y skill usada. */
         val provider: String = "",
         val skill: List<String> = emptyList(),
+        /** Modelo en línea que falló (para la tarjeta de error: probar, copiar diagnóstico, reanudar con otro). */
+        val failedModel: String? = null,
         /** Afirmaciones por línea (tipo y respaldo) y si bloquean la exportación automática. */
         val claims: List<String> = emptyList(),
         val claimsSummary: String = "",
@@ -173,6 +175,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
     fun setGeminiScriptModel(m: String) { if (m.isNotBlank()) geminiScript.model = m; bump() }
     fun setGeminiScriptLimit(n: Int) { geminiScript.dailyLimit = n; bump() }
     fun setGeminiGrounding(v: Boolean) { geminiScript.grounding = v; bump() }
+    fun setGeminiOneRequest(v: Boolean) { geminiScript.oneRequest = v; bump() }
     fun scriptProviderProblem(id: String): String? = when (id) {
         com.viralstudio.ai.generator.ScriptProvider.GEMINI -> com.viralstudio.ai.factory.ScriptEngines.geminiProblem(ctx)
         else -> if (store.selected() == null) "Instala primero el modelo de IA local (botón «Modelo de IA»)." else null
@@ -265,6 +268,57 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
     fun alternatives(task: com.viralstudio.ai.generator.AiModels.Task, current: String): List<ModelStatus> =
         (if (task == com.viralstudio.ai.generator.AiModels.Task.SCRIPT) com.viralstudio.ai.generator.AiModels.SCRIPT else com.viralstudio.ai.generator.AiModels.VOICE)
             .map { modelStatus(it.id) }.filter { it.id != current && it.usable }
+
+    /** Pruebas de disponibilidad en curso o terminadas (modelo → resultado; null = en curso). */
+    private val _probes = MutableStateFlow<Map<String, com.viralstudio.ai.voice.GeminiHttp.Probe?>>(emptyMap())
+    val probes: StateFlow<Map<String, com.viralstudio.ai.voice.GeminiHttp.Probe?>> = _probes.asStateFlow()
+
+    /** Prueba independiente de UN modelo en línea (gasta una solicitud de ese modelo). */
+    fun probeModel(id: String) {
+        val m = com.viralstudio.ai.generator.AiModels.of(id) ?: com.viralstudio.ai.generator.AiModels.Model(id, com.viralstudio.ai.generator.AiModels.Task.SCRIPT, id, true, "")
+        if (!m.remote || _probes.value.containsKey(id) && _probes.value[id] == null) return
+        val consent = if (m.task == com.viralstudio.ai.generator.AiModels.Task.SCRIPT) geminiScript.consent else voiceRegistry.gemini.settings.consent
+        if (!consent) { _message.value = "Para probar ${m.label} falta tu autorización para enviar datos a Google."; return }
+        _probes.value = _probes.value + (id to null)
+        viewModelScope.launch(Dispatchers.IO) {
+            val r = aiHttp.probe(m.task, id)
+            _probes.value = _probes.value + (id to r)
+            bump()
+        }
+    }
+
+    /** Diagnóstico completo del último error de un modelo (sin clave), al portapapeles. */
+    fun copyModelDiagnostic(id: String) {
+        val st = aiHttp.ledger.state(id)
+        val d = aiHttp.ledger.dayStats(id)
+        val text = com.viralstudio.ai.generator.QuotaError.redact(buildString {
+            appendLine("Modelo: $id (${com.viralstudio.ai.generator.AiModels.label(id)}) · conexión: ${aiHttp.describe()}")
+            appendLine("Estado: ${aiHttp.ledger.status(id, aiHttp::localTime).label}")
+            appendLine("Hoy (día del Pacífico): enviadas ${d.sent} · exitosas ${d.ok} · fallidas ${d.failed} · no enviadas ${d.skipped}" +
+                (if (d.prompt != null || d.output != null) " · tokens entrada ${d.prompt ?: 0}, salida ${d.output ?: 0}" + (d.thought?.let { ", razonamiento $it" } ?: "") else " · tokens no informados"))
+            if (st.probeAt > 0) appendLine("Última prueba: ${aiHttp.localTime(st.probeAt)} · ${if (st.probeOk == true) "correcta" else "fallida"} · ${st.probeDetail}")
+            appendLine()
+            append(st.diagnostic.ifBlank { "Sin errores registrados para este modelo." })
+        })
+        copyText("Diagnóstico de Gemini", text)
+    }
+
+    /** Totales de hoy de un modelo (solicitudes y tokens). */
+    fun modelDay(id: String) = aiHttp.ledger.dayStats(id)
+    fun hasDiagnostic(id: String) = aiHttp.ledger.state(id).diagnostic.isNotBlank()
+    fun modelDiagnostic(id: String) = com.viralstudio.ai.generator.QuotaError.redact(aiHttp.ledger.state(id).diagnostic)
+
+    /**
+     * Desde la tarjeta de error de «Probar sólo el guion»: el USUARIO elige otro guionista
+     * autorizado y se repite la prueba con él (la idea escrita se conserva).
+     */
+    fun retryScriptWith(id: String) {
+        val st = modelStatus(id)
+        if (!st.usable) { _message.value = "${st.label}: ${st.status}"; return }
+        selectScriptModel(id)
+        _scriptPreview.value = null
+        testScript()
+    }
 
     /** El usuario confirma que un modelo vuelve a estar disponible (p. ej. tras revisar AI Studio). */
     fun resetModelStatus(id: String) { aiHttp.ledger.clear(id); bump() }
@@ -564,11 +618,13 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
                 withProvider(r.scriptProvider) { provider, mem ->
                     val llm = provider.model
                     val knowledge = MedicalKnowledge.parse(ctx.assets.open("knowledge/medico.json").bufferedReader().use { it.readText() })
-                    val idea = written ?: if (r.kind == "medico") knowledge.temas[r.seed.mod(knowledge.temas.size)].titulo else {
+                    // Con Gemini y sin idea escrita, la idea la propone el modelo en la MISMA solicitud del guion.
+                    val idea0 = written ?: if (r.kind == "medico") knowledge.temas[r.seed.mod(knowledge.temas.size)].titulo else if (provider.remote) "" else {
                         _scriptBusy.value = "La IA propone una idea…"
                         ScriptGenerator.ideas(llm, r.genre, 1, r.seed).firstOrNull() ?: error("La IA no propuso ninguna idea; escribe una.")
                     }
-                    _scriptBusy.value = "Escribiendo el guion (${provider.label}): $idea"
+                    var idea = idea0
+                    _scriptBusy.value = if (idea.isBlank()) "Idea y guion en una solicitud (${provider.label})…" else "Escribiendo el guion (${provider.label}): $idea"
                     val id = "prueba-" + SimpleDateFormat("MMdd-HHmmss", Locale.US).format(Date())
                     val t0 = SystemClock.elapsedRealtime()
                     if (r.kind != "medico") {
@@ -576,6 +632,7 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
                         val audit = com.viralstudio.ai.generator.ScriptAudit("narrativo 2D/2.5D", idea)
                         audit.provider = provider.label
                         val st = provider.story(audit, idea, r.genre, r.seconds, emptyList(), r.seed, emptyList(), emptyList(), emptyList())
+                        st?.idea?.let { idea = it }
                         if (st != null) {
                             _scriptBusy.value = "Eligiendo recursos y dirección visual…"
                             com.viralstudio.ai.generator.StagedScript.compileStory(if (st.directions != null) null else llm, audit, idea, st, r.seconds, opt, r.seed, st.directions)
@@ -607,6 +664,9 @@ class FactoryViewModel(app: Application) : AndroidViewModel(app) {
                         audit, proj.takeIf { it.isFile }?.absolutePath, provider = provider.label, skill = o.audit.skill.toList(),
                         claims = c?.lines().orEmpty(), claimsSummary = c?.summary().orEmpty(), blocked = c?.blocked == true)
                 }
+            } catch (e: com.viralstudio.ai.generator.RemoteModelException) {
+                _scriptPreview.value = ScriptPreview(false, "Error", "", emptyList(), emptyList(), listOf(e.message ?: "Error de Gemini"), "La prueba falló: ${e.message}", null,
+                    failedModel = e.model ?: geminiScript.model)
             } catch (e: Throwable) {
                 _scriptPreview.value = ScriptPreview(false, "Error", "", emptyList(), emptyList(), listOf(e.message ?: e.javaClass.simpleName), "La prueba falló: ${e.message ?: e}", null)
             } finally {

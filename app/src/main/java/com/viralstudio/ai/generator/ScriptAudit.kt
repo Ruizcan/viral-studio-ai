@@ -39,6 +39,8 @@ class ScriptAudit(val kind: String, val idea: String) {
     val fallbacks = ArrayList<String>()
     val validation = ArrayList<String>()
     var result: String = "sin terminar"
+    /** Idea propuesta por el modelo dentro de la solicitud del guion (ahorra la solicitud de ideas). */
+    var inventedIdea: String? = null
     /** Decisiones del director narrativo. */
     val plan = ArrayList<String>()
     /** Control de calidad del guion (antes de la voz) y reparaciones. */

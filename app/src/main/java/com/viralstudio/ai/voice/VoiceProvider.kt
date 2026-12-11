@@ -108,7 +108,9 @@ class VoiceException(message: String, val kind: Kind = Kind.ERROR, cause: Throwa
                      /** Modelo que falló (p. ej. gemini-3.8-flash-tts). */
                      val model: String? = null,
                      /** Código HTTP de la respuesta, si la hubo. */
-                     val http: Int? = null) : Exception(message, cause) {
+                     val http: Int? = null,
+                     /** Diagnóstico completo de la respuesta (sin clave), para copiarlo. */
+                     val diagnostic: String? = null) : Exception(message, cause) {
     enum class Kind {
         ERROR,
         /** Sin conexión o tiempo agotado: se puede reintentar más tarde. */
