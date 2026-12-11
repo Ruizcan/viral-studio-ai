@@ -235,7 +235,7 @@ window.setupV2 = function (shaders, data, W, H) {
   }
 
   // ---- pasadas
-  const texAlphaMode = (k) => (k === 0 ? 1 : (k === 25 || k === 24) ? 2 : 0);
+  const texAlphaMode = (k) => (k === 0 ? 1 : (k === 25 || k === 24 || k === 35) ? 2 : 0);
   const texColored = (k) => (k >= 0 && k <= 9 ? 1 : 0);
   function normalMat(m) {
     const a = m[0], b = m[4], c = m[8], d = m[1], e = m[5], f = m[9], g = m[2], h = m[6], i = m[10];
@@ -317,8 +317,9 @@ window.setupV2 = function (shaders, data, W, H) {
         if (al > 0.003) {
           setF(size * s); const yy = base + dv(r.dy, 0);
           if (dv(r.bg, 0)) { const pad = size * 0.12; c.beginPath(); c.roundRect(x - pad, yy - size * s * 0.86, w + pad * 2, size * s * 1.1, size * 0.18); c.fillStyle = argbCss(r.bg, al); c.fill(); }
-          if (op.shadow) { c.shadowColor = argbCss(0xB3000000, al); c.shadowBlur = size * 0.25; c.shadowOffsetY = size * 0.05; c.fillStyle = argbCss(0xB3000000, al); c.fillText(r.t, x, yy); c.shadowColor = 'rgba(0,0,0,0)'; c.shadowBlur = 0; c.shadowOffsetY = 0; }
-          if (dv(op.outline, 0) && dv(op.ow, 0) > 0) { c.lineWidth = op.ow * 2; c.strokeStyle = argbCss(op.outline, al); c.strokeText(r.t, x, yy); }
+          const boxed = !!dv(r.bg, 0);
+          if (op.shadow && !boxed) { c.shadowColor = argbCss(0xB3000000, al); c.shadowBlur = size * 0.25; c.shadowOffsetY = size * 0.05; c.fillStyle = argbCss(0xB3000000, al); c.fillText(r.t, x, yy); c.shadowColor = 'rgba(0,0,0,0)'; c.shadowBlur = 0; c.shadowOffsetY = 0; }
+          if (dv(op.outline, 0) && dv(op.ow, 0) > 0 && !boxed) { c.lineWidth = op.ow * 2; c.strokeStyle = argbCss(op.outline, al); c.strokeText(r.t, x, yy); }
           c.fillStyle = argbCss(r.c, al); c.fillText(r.t, x, yy);
         }
         x += w + space;

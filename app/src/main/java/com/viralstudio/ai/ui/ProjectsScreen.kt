@@ -210,7 +210,7 @@ fun ProjectEditor(vm: ProjectsViewModel) {
         })
         Column(Modifier.padding(horizontal = ScreenPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             message?.let { m -> Notice(m, Tone.Neutral) { VsButton("Cerrar", vm::clearMessage, kind = ButtonKind.Ghost) } }
-            PreviewPlayer(source, exporting = state is ExportState.Running, jumpTo = jump, scenes = scenes, height = (screenH * 0.52f).dp.coerceIn(320.dp, 560.dp), audio = comp?.audio)
+            PreviewPlayer(source, exporting = state is ExportState.Running, jumpTo = jump, scenes = scenes, height = (screenH * 0.52f).dp.coerceIn(320.dp, 560.dp), audio = comp?.previewMix ?: comp?.audio)
             if (errors.isNotEmpty()) Notice("El proyecto tiene ${errors.size} error${if (errors.size > 1) "es" else ""}", Tone.Error,
                 body = "Corrige el JSON o los textos para previsualizar y renderizar.") {
                 errors.take(30).forEach { Text("${it.path}: ${it.message}", style = MaterialTheme.typography.bodySmall, color = Vs.Fg) }

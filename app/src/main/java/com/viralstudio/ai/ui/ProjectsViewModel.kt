@@ -66,7 +66,11 @@ class ProjectsViewModel(app: Application) : AndroidViewModel(app) {
     val exportState: StateFlow<ExportState> = ExportController.state
 
     /** Composición abierta: texto original, informe del compilador y narración (si la hay). */
-    data class OpenComposition(val id: String, val json: String, val report: CompileReport, val audio: java.io.File?, val audioSeconds: Float?, val compileMs: Long)
+    data class OpenComposition(
+        val id: String, val json: String, val report: CompileReport, val audio: java.io.File?, val audioSeconds: Float?, val compileMs: Long,
+        /** Mezcla completa (voz + música + ambiente + efectos) para la vista previa, si la composición tiene sonido. */
+        val previewMix: java.io.File? = null, val soundSummary: String? = null,
+    )
     private val _composition = MutableStateFlow<OpenComposition?>(null)
     val composition: StateFlow<OpenComposition?> = _composition.asStateFlow()
 
@@ -111,7 +115,19 @@ class ProjectsViewModel(app: Application) : AndroidViewModel(app) {
             is CompositionLoader.Result.Failed -> _message.value = "La composición tiene errores:\n" + r.errors.take(20).joinToString("\n") { "· $it" }
             is CompositionLoader.Result.Ok -> {
                 val secs = audio?.let { f -> withContext(Dispatchers.IO) { runCatching { Pcm.readWav(f).seconds }.getOrNull() } }
-                _composition.value = OpenComposition(r.composition.id, json, r.compiled.report, audio, secs, ms)
+                val plan = r.compiled.sound
+                val mix = plan?.let { sp ->
+                    withContext(Dispatchers.Default) {
+                        runCatching {
+                            val narration = audio?.let { Pcm.readWav(it) }
+                            val f = java.io.File(getApplication<Application>().cacheDir, "mezcla-${r.composition.id}.wav")
+                            Pcm.writeWav(com.viralstudio.ai.audio.CompositionMixer.mix(sp, narration), f)
+                            f
+                        }.getOrNull()
+                    }
+                }
+                val summary = plan?.let { sp -> "Música ${sp.music}" + (sp.ambience?.let { ", ambiente $it" } ?: "") + " · ${sp.cues.size} efectos: " + sp.cues.groupBy { it.id }.entries.joinToString(", ") { "${it.value.size} ${it.key}" } }
+                _composition.value = OpenComposition(r.composition.id, json, r.compiled.report, audio, secs, ms, mix, summary)
                 _notes.value = emptyList()
                 setDraft(r.compiled.project, immediate = true)
                 if (announce) _message.value = "Composición «${r.composition.title}» compilada en $ms ms"

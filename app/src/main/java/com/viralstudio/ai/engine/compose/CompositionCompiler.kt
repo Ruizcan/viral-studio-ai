@@ -48,7 +48,7 @@ data class CompileReport(
 
 data class ShotInfo(val start: Float, val end: Float, val type: String, val subject: String?)
 
-data class CompiledComposition(val project: VideoProject, val report: CompileReport)
+data class CompiledComposition(val project: VideoProject, val report: CompileReport, val sound: SoundPlan? = null)
 
 /**
  * Compilador determinista Composition → VideoProject. No usa reloj ni aleatoriedad: la misma
@@ -187,10 +187,28 @@ object CompositionCompiler {
             }
         }
         c.roads.forEachIndexed { i, r -> if (r.path !in c.paths) err += "roads[$i]: trayectoria '${r.path}' no existe" else if (r.lanes < 1 || r.width <= 0f) err += "roads[$i]: carriles/ancho no válidos" }
+        c.city?.let { ct ->
+            if (c.roads.isEmpty()) err += "city: el barrio se construye alrededor de las vías; añade al menos una en roads"
+            if (ct.style != null && ct.style !in CityBuilder.STYLES) err += "city.style: '${ct.style}' no válido: ${CityBuilder.STYLES}"
+            if (ct.radius !in 10f..400f) err += "city.radius: entre 10 y 400 m"
+            if (ct.sidewalk !in 1f..8f) err += "city.sidewalk: entre 1 y 8 m"
+            if (ct.density !in 0.3f..2f) err += "city.density: entre 0,3 y 2"
+        }
         val tm = timing(c)
         fun anchor(a: Anchor, where: String) {
             if (a.t == null && a.line == null) err += "$where: indica line (+ phrase) o t"
             else if (resolve(a, c, tm) == null) err += "$where: no se encuentra " + (a.phrase?.let { "la frase '$it' en la línea ${a.line}" } ?: "la línea ${a.line}")
+        }
+        c.sound?.let { sd ->
+            val cat = com.viralstudio.ai.narrative.comp.SoundCatalog
+            if (sd.music !in cat.MUSIC) err += "sound.music: '${sd.music}' no válida: ${cat.MUSIC}"
+            sd.ambience?.let { if (it !in cat.AMBIENCES) err += "sound.ambience: '$it' no válido: ${cat.AMBIENCES}" }
+            if (sd.musicGain !in 0f..1f || sd.ambienceGain !in 0f..1f) err += "sound: las ganancias van de 0 a 1"
+            sd.cues.forEachIndexed { k, q ->
+                anchor(q.at, "sound.cues[$k].at")
+                if (q.id !in cat.SFX) err += "sound.cues[$k].id: '${q.id}' no es uno de ${cat.SFX}"
+                if (q.gain !in 0f..1.5f) err += "sound.cues[$k].gain: entre 0 y 1,5"
+            }
         }
         c.events.forEachIndexed { i, ev ->
             val w = "events[$i]"
@@ -233,6 +251,10 @@ object CompositionCompiler {
             }
             if ((q.routes.isNotEmpty() || g.type == "minimapa") && g.type != "minimapa") err += "$w.routes: sólo vale para minimapa"
             if (g.type == "subtitulos") err += "$w: los subtítulos por palabra se generan solos con captionStyle = palabras"
+            q.path?.let { if (it !in c.paths) err += "$w.path: trayectoria '$it' no existe"; if (g.type != "ruta") err += "$w.path: sólo vale para ruta" }
+            if (g.type == "ruta" && q.path == null && g.world.size < 2) err += "$w: ruta necesita path (una trayectoria) o world"
+            if (g.type == "distancia" && (g.follow == null || g.target == null)) err += "$w: distancia necesita follow y target (dos entidades)"
+            if (g.type == "ondas" && g.follow == null) err += "$w: ondas necesita follow (la entidad que emite)"
         }
         return err
     }
@@ -273,6 +295,79 @@ object CompositionCompiler {
 
     private fun smooth(u: Float) = u * u * (3f - 2f * u)
     private fun inOutCubic(u: Float) = if (u < 0.5f) 4f * u * u * u else 1f - (-2f * u + 2f).let { it * it * it } / 2f
+
+    /** Añade [anim] al nodo [id] (en cualquier nivel del árbol). */
+    private fun withAnim(nodes: List<NodeSpec>, id: String, anim: AnimationSpec): List<NodeSpec> = nodes.map { nd ->
+        if (nd.id == id) nd.copy(animations = nd.animations + anim) else nd.copy(children = withAnim(nd.children, id, anim))
+    }
+
+    private fun allNodes(nodes: List<NodeSpec>): List<NodeSpec> = nodes.flatMap { listOf(it) + allNodes(it.children) }
+
+    /** Keyframes 1D simplificados: se quitan los que la interpolación lineal ya reproduce (±[tol]). */
+    internal fun keys1(times: List<Float>, v: List<Float>, tol: Float): List<KeyframeSpec> {
+        if (times.isEmpty()) return emptyList()
+        val keep = arrayListOf(0)
+        var a = 0
+        var j = 2
+        while (j < times.size) {
+            val ok = (a + 1 until j).all { i ->
+                val u = (times[i] - times[a]) / (times[j] - times[a])
+                abs(v[a] + (v[j] - v[a]) * u - v[i]) <= tol
+            }
+            if (!ok) { a = j - 1; keep += a }
+            j++
+        }
+        if (keep.last() != times.size - 1) keep += times.size - 1
+        return keep.map { KeyframeSpec(times[it], JsonPrimitive(v[it]), "linear") }
+    }
+
+    private fun vehicleAnimations(id: String, own: List<NodeSpec>, m: Motion, idx: List<Int>, d: Archetypes.VehicleDims): List<NodeSpec> {
+        if (idx.size < 2) return own
+        val t = idx.map { m.times[it] }
+        val dist = ArrayList<Float>(); var acc = 0f
+        val speed = ArrayList<Float>()
+        idx.forEachIndexed { k, i ->
+            if (k > 0) {
+                val p = m.pos[idx[k - 1]]; val q = m.pos[i]
+                val step = hypot(q[0] - p[0], q[2] - p[2])
+                acc += step
+                speed += step / (t[k] - t[k - 1])
+            } else speed += 0f
+            dist += acc
+        }
+        if (speed.size > 1) speed[0] = speed[1]
+        if (acc < 0.05f) return own
+        var out = own
+        // Rodadura: ángulo = distancia / radio.
+        val spin = keys1(t, dist.map { Math.toDegrees((it / d.wheelR).toDouble()).toFloat() }, 2f)
+        val wheels = allNodes(own).filter { it.id.matches(Regex("${Regex.escape(id)}-r\\d+")) }
+        wheels.forEach { w -> out = withAnim(out, "${w.id}-giro", AnimationSpec("rotation.x", spin)) }
+        // Dirección: ángulo de Ackermann aproximado a partir de la velocidad de giro.
+        val steer = idx.indices.map { k ->
+            val k0 = (k - 1).coerceAtLeast(0); val k1 = (k + 1).coerceAtMost(idx.size - 1)
+            val dt = t[k1] - t[k0]
+            val yawRate = if (dt > 0f) Math.toRadians(((m.yaw[idx[k1]] - m.yaw[idx[k0]]) / dt).toDouble()).toFloat() else 0f
+            val v = speed[k]
+            if (v < 0.6f) 0f else Math.toDegrees(kotlin.math.atan(d.wheelbase * yawRate / v).toDouble()).toFloat().coerceIn(-28f, 28f)
+        }
+        if (steer.any { abs(it) > 1f }) {
+            val ks = keys1(t, steer, 0.8f)
+            wheels.filter { it.position[2] > 0f }.forEach { w -> out = withAnim(out, w.id, AnimationSpec("rotation.y", ks)) }
+        }
+        // Freno: los pilotos se encienden con la desaceleración y siguen encendidos parado.
+        var moved = false
+        val brake = idx.indices.map { k ->
+            val v = speed[k]
+            if (v > 1f) moved = true
+            val a = if (k == 0) 0f else (v - speed[k - 1]) / (t[k] - t[k - 1])
+            when { a < -0.7f -> 2.8f; moved && v < 0.4f -> 2.3f; else -> 1f }
+        }
+        if (brake.any { it > 1f }) {
+            val ks = keys1(t, brake, 0.05f)
+            listOf("I", "D").forEach { s -> out = withAnim(out, "$id-piloto$s", AnimationSpec("emissiveIntensity", ks)) }
+        }
+        return out
+    }
 
     private fun followMotion(f: FollowSpec, path: PathGeom, changes: List<Triple<Float, Float, Float>>, total: Float): Motion {
         // changes: (inicio, duración, velocidad objetivo)
@@ -483,6 +578,9 @@ object CompositionCompiler {
             val m = motions.getValue(e.id)
             val idx = simplify(m, keys(m, total))
             val moves = e.follow != null || mine.any { it.first.op == "mover_a" }
+            // Vehículos: ruedas que ruedan según la distancia recorrida, dirección según la curva
+            // y pilotos de freno según la desaceleración (todo derivado del movimiento integrado).
+            if (kind == "proc" && moves) Archetypes.VEHICLES[name]?.let { dims -> own = vehicleAnimations(e.id, own, m, keys(m, total), dims) }
             val turns = e.follow != null || mine.any { it.first.op == "girar" }
             if (moves) anims += AnimationSpec("position", idx.map { KeyframeSpec(m.times[it], JsonArray(m.pos[it].map { v -> JsonPrimitive(v) }), "linear") })
             if (turns) anims += AnimationSpec("rotation.y", idx.map { KeyframeSpec(m.times[it], JsonPrimitive(m.yaw[it]), "linear") })
@@ -510,6 +608,16 @@ object CompositionCompiler {
         }
         val roots = (children[null] ?: emptyList()).map(::entityNode)
         val roadNodes = c.roads.flatMapIndexed { i, r -> Archetypes.road(i, r, c.paths.getValue(r.path).points, c.paths.getValue(r.path).closed) }
+        val city = c.city?.let { spec ->
+            // Lo que el autor colocó a mano (edificios, árboles…) conserva su sitio: la ciudad lo rodea.
+            val reserved = c.entities.filter { it.parent == null && it.follow == null }.map { e ->
+                val sz = e.size; val hw = (sz?.get(0) ?: 3f) * e.scale / 2f + 1f; val hd = (sz?.getOrElse(2) { sz[0] } ?: 3f) * e.scale / 2f + 1f
+                val r = max(hw, hd)
+                floatArrayOf(e.at[0] - r, e.at[2] - r, e.at[0] + r, e.at[2] + r)
+            }
+            CityBuilder.build(spec, c.roads, c.paths, c.world, reserved)
+        }
+        val cityNodes = city?.nodes ?: emptyList()
 
         // Planos.
         val shotTimes = c.shots.map { it to time(it.at) }.sortedBy { it.second }
@@ -534,6 +642,7 @@ object CompositionCompiler {
             val y0 = if (e.asset == "proc:edificio") e.at[1] else e.at[1] - h / 2f
             e.id to floatArrayOf(e.at[0] - w, y0, e.at[2] - d, e.at[0] + w, y0 + h, e.at[2] + d)
         }
+            .plus(city?.obstacles?.mapIndexed { i, b -> "ciudad-$i" to b } ?: emptyList())
         var adjustedShots = 0
         // Entidades móviles raíz (coches…): caja alrededor de su posición en ese instante.
         val movers = c.entities.filter { it.parent == null && it.id in moving }
@@ -545,7 +654,7 @@ object CompositionCompiler {
             return out
         }
         fun blockedFor(subject: String?): (FloatArray, FloatArray, Float, Float) -> Boolean {
-            val skip = family(subject)
+            val skip = family(subject) + listOfNotNull(subject?.let { byId[it] }?.takeIf { it.asset == "proc:pin" }?.parent)
             return { cam, tgt, r, t ->
                 obstacles.any { (id, b) -> id !in skip && segmentHitsBox(cam, tgt, r, b) } ||
                     movers.any { e ->
@@ -585,6 +694,10 @@ object CompositionCompiler {
                 val n = ((b - a) / 0.4f).toInt().coerceAtLeast(1)
                 g = g.copy(items = (0..n).map { k -> val tt = a + (b - a) * k / n; GraphicItem(value = kotlin.math.round(speedKmh(id, tt)), at = tt - a) })
             }
+            q.path?.let { pid ->
+                val p = c.paths.getValue(pid)
+                g = g.copy(world = if (p.closed) p.points + listOf(p.points.first()) else p.points)
+            }
             if (g.type == "minimapa") {
                 val pts = c.paths.values.flatMap { it.points }
                 val bounds = g.bounds.ifEmpty {
@@ -607,11 +720,21 @@ object CompositionCompiler {
         val (subWords, subEstimated) = if (c.captions && c.captionStyle == "palabras") captionWords(c, tm) else emptyList<WordTime>() to false
         if (subEstimated) warnings += "Subtítulos por palabra con sincronía ESTIMADA: faltan tiempos medidos por palabra en alguna frase."
 
+        /** Un indicador (pin) sobre otro objeto: el plano encuadra a los dos, no sólo al pin. */
+        fun carrier(id: String): EntitySpec? = byId[id]?.takeIf { it.asset == "proc:pin" }?.parent?.let { byId[it] }
+        fun aim(id: String, t: Float): Pair<FloatArray, Float> {
+            val (p, y) = worldPose(id, t)
+            val head = floatArrayOf(p[0], p[1] + focus(byId.getValue(id)), p[2])
+            val car = carrier(id) ?: return head to y
+            val (cp, _) = worldPose(car.id, t)
+            val body = floatArrayOf(cp[0], cp[1] + focus(car), cp[2])
+            return FloatArray(3) { body[it] * 0.55f + head[it] * 0.45f } to y
+        }
         val rawScenes = windows.mapIndexed { si, (shot, start, end) ->
             val dur = end - start
             val camera = camera(
-                shot, start, end, { id, t -> worldPose(id, t).let { (p, y) -> floatArrayOf(p[0], p[1] + focus(byId.getValue(id)), p[2]) to y } },
-                shot.subject?.let { radius(byId.getValue(it)) } ?: 2f,
+                shot, start, end, { id, t -> aim(id, t) },
+                shot.subject?.let { sid -> carrier(sid)?.let { radius(it) * 1.15f } ?: radius(byId.getValue(sid)) } ?: 2f,
                 blockedFor(shot.subject), { adjustedShots++ },
             )
             val texts = ArrayList<TextSpec>()
@@ -655,7 +778,7 @@ object CompositionCompiler {
                 environment = env, camera = camera, lights = lights,
                 // Cada entidad raíz se define UNA vez como componente y aquí sólo se referencia,
                 // con el desfase del plano para que el tiempo de la acción sea continuo.
-                nodes = listOfNotNull(if (roadNodes.isNotEmpty()) NodeSpec(id = "vias", component = ROADS) else null) +
+                nodes = listOfNotNull(if (roadNodes.isNotEmpty() || cityNodes.isNotEmpty()) NodeSpec(id = "vias", component = ROADS) else null) +
                     roots.map { NodeSpec(component = "$ENTITY${it.id}", timeOffset = start) },
                 texts = texts,
                 graphics = graphics,
@@ -675,9 +798,52 @@ object CompositionCompiler {
 
         fun comp(nodes: List<NodeSpec>) = ComponentSpec(nodes = nodes.map { ProjectJson.encodeToJsonElement(NodeSpec.serializer(), it) })
         val components = LinkedHashMap<String, ComponentSpec>()
-        if (roadNodes.isNotEmpty()) components[ROADS] = comp(roadNodes)
+        if (roadNodes.isNotEmpty() || cityNodes.isNotEmpty()) components[ROADS] = comp(roadNodes + cityNodes)
         roots.forEach { components["$ENTITY${it.id}"] = comp(listOf(it)) }
         if (adjustedShots > 0) warnings += "$adjustedShots plano(s) cambiaron de ángulo o altura porque un objeto tapaba al sujeto."
+        val soundPlan = c.sound?.let { sd ->
+            val cues = ArrayList<PlannedSound>()
+            if (sd.auto) {
+                // Lo que se oye corresponde a lo que pasa: un efecto por acción visible, sin saturar.
+                fun add(t: Float, id: String, gain: Float, why: String, gap: Float) {
+                    if (t < 0f || t > total) return
+                    if (cues.any { it.id == id && abs(it.t - t) < gap }) return
+                    cues += PlannedSound(t, id, gain, why)
+                }
+                // Velocidad que lleva cada vehículo: «acelerar» a menos velocidad es una frenada.
+                val speedNow = HashMap<String, Float>()
+                c.entities.forEach { e -> e.follow?.let { speedNow[e.id] = it.speed } }
+                evs.forEach { (ev, t) ->
+                    when (ev.op) {
+                        "detener" -> { speedNow[ev.target] = 0f; if (cues.count { it.id == "frenada" } < 4) add(t, "frenada", 0.42f, "frena ${ev.target}", 0.8f) }
+                        "acelerar" -> {
+                            val before = speedNow[ev.target] ?: 0f
+                            val after = ev.value ?: before
+                            speedNow[ev.target] = after
+                            if (after < before * 0.6f) { if (cues.count { it.id == "frenada" } < 4) add(t, "frenada", 0.42f, "frena ${ev.target}", 0.8f) }
+                            else add(t, "motor", 0.4f, "acelera ${ev.target}", 1f)
+                        }
+                        "aparecer" -> add(t, "pop", 0.28f, "aparece ${ev.target}", 0.25f)
+                        "desaparecer" -> add(t, "whoosh", 0.22f, "desaparece ${ev.target}", 0.4f)
+                        "apagar" -> add(t, "impacto", 0.3f, "se apaga ${ev.target}", 1f)
+                        "brillar" -> add(t, "brillo", 0.3f, "brilla ${ev.target}", 0.6f)
+                    }
+                }
+                graphicWindows.forEach { (g, a, _) ->
+                    when (g.type) {
+                        "ondas" -> add(a, "datos", 0.3f, "ondas de señal", 0.5f)
+                        "velocimetro", "contador", "porcentaje", "cronometro", "fecha" -> add(a, "senal", 0.28f, g.type, 0.4f)
+                        "ruta" -> add(a + g.countDelay, "whoosh", 0.2f, "se traza la ruta", 0.5f)
+                        "subtitulos" -> {}
+                        else -> if (cues.none { abs(it.t - a) < 0.25f }) add(a, "pop", 0.2f, g.type, 0.25f)
+                    }
+                }
+                windows.drop(1).forEach { (sh, a, _) -> if (sh.transition != "none") add(a, "whoosh", 0.22f, "transición", 0.4f) }
+            }
+            sd.cues.forEach { q -> cues += PlannedSound(time(q.at), q.id, q.gain, "manual") }
+            if (sd.outro && c.tail >= 0.6f) cues += PlannedSound(tm.ends.last() + 0.12f, "cierre", 0.45f, "cierre")
+            SoundPlan(total, sd.music, sd.musicGain, sd.ambience, sd.ambienceGain, cues.sortedBy { it.t }, c.seed.toInt())
+        }
         val project = VideoProject(
             id = c.id, title = c.title, script = c.lines, scenes = scenes, seed = c.seed, components = components,
             description = "Compilado desde una composición declarativa (${c.entities.size} entidades, ${c.events.size} eventos, ${scenes.size} planos).",
@@ -686,8 +852,10 @@ object CompositionCompiler {
                 "subtitulos" to when { subWords.isEmpty() -> c.captionStyle; subEstimated -> "palabras (sincronía estimada)"; else -> "palabras (sincronía medida)" },
                 // Para el QC de movimiento: sujeto de cada plano y entidades de la composición.
                 "sujetos" to windows.joinToString(",") { it.first.subject ?: "" },
+                "ciudad" to (city?.summary?.entries?.joinToString(" · ") { "${it.value} ${it.key}" } ?: ""),
                 "entidades" to c.entities.joinToString(",") { it.id },
-            ) + (c.alignment?.let { mapOf("alineacion" to it) } ?: emptyMap()),
+            ) + (c.alignment?.let { mapOf("alineacion" to it) } ?: emptyMap()) +
+                (soundPlan?.let { mapOf("sonido" to ProjectJson.encodeToString(SoundPlan.serializer(), it)) } ?: emptyMap()),
         )
         return CompiledComposition(
             project,
@@ -696,6 +864,7 @@ object CompositionCompiler {
                 captionSync = when { subWords.isEmpty() -> "frase"; subEstimated -> "estimada"; else -> "medida" },
                 graphics = c.graphics.size,
             ),
+            soundPlan,
         )
     }
 

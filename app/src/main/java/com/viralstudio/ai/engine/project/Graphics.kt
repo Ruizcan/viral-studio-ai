@@ -127,6 +127,8 @@ data class GraphicSpec(
     val shadow: Boolean = true,
     /** horizontal | vertical (proceso, comparación). */
     val direction: String = "horizontal",
+    /** Ruta 3D: puntos del mundo [x, y, z] que se proyectan con la cámara en cada fotograma. */
+    val world: List<List<Float>> = emptyList(),
 )
 
 @Serializable
@@ -192,7 +194,7 @@ object MotionGraphics {
     val TYPES = listOf(
         "titulo", "etiqueta", "contador", "porcentaje", "velocimetro", "cronometro", "fecha", "comparacion",
         "barras", "lineas", "flecha", "conexion", "proceso", "indicador", "regla", "minimapa", "tarjeta",
-        "direccion", "franja", "cortina", "subtitulos",
+        "direccion", "franja", "cortina", "subtitulos", "ruta", "ondas", "distancia",
     )
     val ENTERS = listOf("auto", "fade", "pop", "slide", "rise", "palabras", "mascara", "escala", "cinetica", "trazo", "none")
     val EXITS = listOf("auto", "fade", "slide", "none")
@@ -212,7 +214,12 @@ object MotionGraphics {
     fun interface Projector { fun project(id: String, offset: List<Float>): FloatArray? }
 
     /** Contexto por frame: proyección y posiciones mundiales de los nodos. */
-    class Ctx(val projector: Projector, val worldPos: (String) -> FloatArray?)
+    class Ctx(
+        val projector: Projector,
+        val worldPos: (String) -> FloatArray?,
+        /** Proyecta un punto del mundo al lienzo (null si queda detrás de la cámara). */
+        val world: (Float, Float, Float) -> FloatArray? = { _, _, _ -> null },
+    )
 
     fun evaluate(g: GraphicSpec, sceneTime: Float, sceneDuration: Float, ctx: Ctx): List<OverlayOp> {
         val end = g.to ?: sceneDuration
@@ -245,6 +252,9 @@ object MotionGraphics {
             "franja" -> band(s)
             "cortina" -> curtain(s)
             "subtitulos" -> subtitles(s)
+            "ruta" -> route3d(s)
+            "ondas" -> waves(s)
+            "distancia" -> distance(s)
             else -> emptyList()
         }
         return out
@@ -737,6 +747,101 @@ object MotionGraphics {
         return out
     }
 
+    /**
+     * Ruta sobre el mundo 3D: la polilínea [GraphicSpec.world] se proyecta con la cámara de cada
+     * fotograma y se traza progresivamente (countDelay → countDuration) con halo y cabeza.
+     */
+    private fun route3d(s: State): List<OverlayOp> {
+        val g = s.g
+        if (g.world.size < 2) return emptyList()
+        // Subdivide para que la proyección siga la perspectiva (tramos de ≤ 4 m).
+        val dense = ArrayList<FloatArray>()
+        for (i in 0 until g.world.size - 1) {
+            val a = g.world[i]; val b = g.world[i + 1]
+            val n = max(1, (hypot(b[0] - a[0], b[2] - a[2]) / 4f).toInt())
+            for (k in 0 until n) { val u = k.toFloat() / n; dense += FloatArray(3) { a[it] + (b[it] - a[it]) * u } }
+        }
+        dense += g.world.last().toFloatArray()
+        val u = Easing.inOutCubic(((s.tau - g.countDelay) / g.countDuration.coerceAtLeast(0.05f)).coerceIn(0f, 1f))
+        if (u <= 0f) return emptyList()
+        val upto = (dense.size - 1) * u
+        val pts = ArrayList<Float>()
+        val al = Easing.inOutSine(s.exit)
+        val out = ArrayList<OverlayOp>()
+        fun flush(head: Boolean) {
+            if (pts.size >= 4) {
+                out += line(pts.toList(), s.accent, g.stroke * 2.6f, al * 0.28f)
+                out += line(pts.toList(), s.accent, g.stroke, al, arrow = if (head && u >= 1f) g.stroke * 3f else 0f)
+            }
+            pts.clear()
+        }
+        var last: FloatArray? = null
+        for (i in 0..upto.toInt().coerceAtMost(dense.size - 1)) {
+            val p = dense[i]
+            val q = s.ctx.world(p[0], p[1] + 0.25f, p[2])
+            if (q == null) { flush(false); continue }
+            pts += q[0]; pts += q[1]; last = q
+        }
+        // Tramo parcial hasta la cabeza.
+        val i0 = upto.toInt()
+        if (i0 < dense.size - 1) {
+            val f = upto - i0; val a = dense[i0]; val b = dense[i0 + 1]
+            s.ctx.world(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f + 0.25f, a[2] + (b[2] - a[2]) * f)?.let { pts += it[0]; pts += it[1]; last = it }
+        }
+        flush(true)
+        last?.let { h -> if (u < 1f) { out += circle(h[0], h[1], g.stroke * 1.6f, s.accent, al, argb("#ffffff"), 4f) } }
+        g.text?.let { t ->
+            val anchor = last ?: return@let
+            val ta = ((s.tau - g.countDelay - g.countDuration) / 0.35f).coerceIn(0f, 1f) * al
+            if (ta <= 0f) return@let
+            val half = t.length * 15f + 26f
+            val x = anchor[0].coerceIn(half + 24f, W - half - 24f); val y = (anchor[1] - 90f).coerceIn(SAFE_TOP * H + 60f, SAFE_BOTTOM * H - 60f)
+            out += rect(x - half, y - 34f, half * 2, 68f, argb(g.background ?: "#000000cc"), 20f, ta, s.accent, 3f)
+            out += text(plain(t, s.color), x, y, 36f, alpha = ta)
+        }
+        return out
+    }
+
+    /** Ondas de señal que salen de un objeto (envío de datos, GPS, antena). */
+    private fun waves(s: State): List<OverlayOp> {
+        val g = s.g
+        val p = s.anchor() ?: return emptyList()
+        val a = s.alpha
+        val r = g.size ?: 46f
+        val period = 1.1f
+        val out = ArrayList<OverlayOp>()
+        for (k in 0 until 3) {
+            val ph = ((s.tau / period) + k / 3f) % 1f
+            val rr = r * (0.6f + 1.9f * ph)
+            out += arc(p[0], p[1], rr, -140f, 100f, s.accent, max(6f, r * 0.16f), a * (1f - ph) * 0.95f)
+        }
+        out += circle(p[0], p[1], r * 0.2f, s.accent, a)
+        g.text?.let { t -> out += text(plain(t.uppercase(), s.color), p[0], p[1] - r * 2.9f, lab(34f), alpha = a, shadow = true, spacing = 0.06f) }
+        return out
+    }
+
+    /** Distancia real (m) entre dos objetos, medida en el mundo en cada fotograma. */
+    private fun distance(s: State): List<OverlayOp> {
+        val g = s.g
+        val (a, b) = endpoints(s) ?: return emptyList()
+        val wa = g.follow?.let { s.ctx.worldPos(it) }; val wb = g.target?.let { s.ctx.worldPos(it) }
+        val meters = g.value ?: if (wa != null && wb != null) hypot(wb[0] - wa[0], wb[2] - wa[2]) else return emptyList()
+        val u = Easing.inOutCubic((s.tau / 0.6f).coerceIn(0f, 1f))
+        val al = Easing.inOutSine(s.exit) * Easing.inOutSine(min(1f, s.tau / 0.25f))
+        val mx = a[0] + (b[0] - a[0]) * u; val my = a[1] + (b[1] - a[1]) * u
+        val out = arrayListOf(
+            line(listOf(a[0], a[1], mx, my), s.accent, g.stroke, al, dash = g.stroke * 2.2f),
+            circle(a[0], a[1], g.stroke * 1.4f, s.accent, al, argb("#ffffff"), 3f),
+        )
+        if (u >= 1f) out += circle(b[0], b[1], g.stroke * 1.4f, s.accent, al, argb("#ffffff"), 3f)
+        val t = (g.prefix + fmt(meters, g.decimals) + (g.suffix.ifEmpty { " m" })).trim()
+        val half = t.length * 16f + 26f
+        val cx = ((a[0] + b[0]) / 2).coerceIn(half + 24f, W - half - 24f); val cy = ((a[1] + b[1]) / 2 - 50f).coerceIn(SAFE_TOP * H + 60f, SAFE_BOTTOM * H - 60f)
+        out += rect(cx - half, cy - 36f, half * 2, 72f, argb(g.background ?: "#000000d0"), 22f, al * u, s.accent, 3f)
+        out += text(plain(t, s.color), cx, cy, lab(g.size ?: 40f), alpha = al * u)
+        return out
+    }
+
     private fun minimap(s: State): List<OverlayOp> {
         val g = s.g
         if (g.bounds.size != 4) return emptyList()
@@ -854,16 +959,22 @@ object MotionGraphics {
         val size = g.size ?: 64f
         val y = g.y.coerceIn(SAFE_TOP + 0.04f, SAFE_BOTTOM - 0.02f) * H
         val appear = ((tau - ws.first().t + 0.05f) / 0.12f).coerceIn(0f, 1f)
+        // Entrada del grupo: sube unos px con rebote; la palabra que se oye crece y se eleva.
+        val rise = (1f - outBack(((tau - ws.first().t + 0.05f) / 0.22f).coerceIn(0f, 1f))) * size * 0.35f
         val runs = ws.map { w ->
             val speaking = tau >= w.t && tau < w.e + 0.05f
             val spoken = tau >= w.t
+            val pop = if (speaking) outBack(((tau - w.t) / 0.16f).coerceIn(0f, 1f)) else 0f
             val col = when {
+                speaking && w.key -> argb("#111111")
                 speaking -> s.accent
                 w.key -> argb("#7fd4ff")
                 spoken -> s.color
                 else -> withAlpha(s.color, 0.78f)
             }
-            TextRun(if (g.outline == "upper") w.w.uppercase() else w.w, col, s = if (speaking) 1.06f else 1f)
+            // Palabra clave mientras se pronuncia: resaltador de color de acento detrás.
+            TextRun(if (g.outline == "upper") w.w.uppercase() else w.w, col, bg = if (speaking && w.key) s.accent else 0,
+                s = 1f + 0.12f * pop, dy = rise - size * 0.06f * pop)
         }
         return listOf(
             text(runs, W / 2, y, size, maxW = W * (1f - 2 * SAFE_SIDE) * 0.92f, alpha = appear,

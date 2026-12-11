@@ -5,8 +5,9 @@ package com.viralstudio.ai.narrative.comp
  * `audio/SoundDesign.kt` (original, sin muestras de terceros: apto para uso comercial).
  */
 object SoundCatalog {
-    val AMBIENCES = listOf("parque", "bus", "banco", "dormitorio", "interior", "ciudad", "noche", "bosque", "laboratorio")
-    val SFX = listOf("pajaros", "brillo", "tic", "camara_lenta", "whoosh", "pop", "impacto", "latido", "campanita", "pasos", "murmullo", "obturador", "golpe_comico", "suspiro_ambiente")
+    val AMBIENCES = listOf("parque", "bus", "banco", "dormitorio", "interior", "ciudad", "noche", "bosque", "laboratorio", "trafico")
+    val SFX = listOf("pajaros", "brillo", "tic", "camara_lenta", "whoosh", "pop", "impacto", "latido", "campanita", "pasos", "murmullo", "obturador", "golpe_comico", "suspiro_ambiente",
+        "motor", "frenada", "senal", "datos", "cierre")
     val MUSIC = listOf("documental", "curiosidad", "humor", "misterio", "terror", "calido", "medico", "ninguno")
 
     fun ambienceLabel(id: String) = when (id) {

@@ -66,4 +66,33 @@ class DirectorPlanTest {
         PlanExpander.GRAPHICS.forEach { assertTrue(user.contains(it)) }
         assertTrue(!user.contains("mover_a"))
     }
+
+    @Test fun urbanPlansGetAProceduralCitySoundAndTheNewDataGraphics() {
+        val plan = PlanExpander.json.decodeFromString(DirectorPlan.serializer(), """
+            {"title": "La señal del GPS", "world": "ciudad_dia", "music": "documental",
+             "lines": ["Cada coche envía su posición.", "Entre ellos quedan pocos metros.", "El mapa propone otra ruta."],
+             "cast": [{"id": "bus", "kind": "autobus", "moving": true}, {"id": "furgo", "kind": "camioneta", "moving": true},
+                      {"id": "mini", "kind": "compacto", "moving": true}],
+             "beats": [
+               {"line": 0, "shot": "seguimiento", "subject": "bus", "graphic": "ondas", "follow": "bus"},
+               {"line": 1, "shot": "medio", "subject": "furgo", "graphic": "distancia", "follow": "furgo", "target": "mini"},
+               {"line": 2, "shot": "cenital", "subject": "mini", "graphic": "ruta", "text": "Ruta nueva"},
+               {"line": 2, "graphic": "ondas"}
+             ]}
+        """.trimIndent())
+        val ex = PlanExpander.expand(plan, TestAssets.library)
+        val c = ex.composition
+        assertTrue(ex.diagnostics.joinToString("\n"), ex.diagnostics.none { it.startsWith("Error:") })
+        assertTrue(ex.diagnostics.any { it.contains("ondas necesitan 'follow'") })
+        assertEquals(listOf("proc:autobus", "proc:camioneta", "proc:compacto"), c.entities.map { it.asset })
+        assertTrue(c.city != null)
+        assertEquals("documental", c.sound!!.music); assertEquals("trafico", c.sound!!.ambience)
+        assertEquals(listOf("ondas", "distancia", "ruta"), c.graphics.map { it.graphic.type })
+        val out = CompositionCompiler.compile(c, TestAssets.library)
+        val res = ProjectResolver.resolve(out.project, TestAssets.library)
+        val errs = res.errors + ProjectValidator.validate(res.project)
+        assertTrue(errs.joinToString("\n"), errs.isEmpty())
+        assertTrue((out.project.meta["ciudad"] ?: "").isNotEmpty())
+        assertTrue(out.sound!!.cues.any { it.id == "cierre" })
+    }
 }

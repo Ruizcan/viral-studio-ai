@@ -67,7 +67,10 @@ object ProceduralTextures {
         "checker", "stripes", "noise", "nebula", "clouds", "rings", "lava", "fabric", "bark", "snow",
         // histología (fase 3)
         "fat", "collagen", "muscle", "epithelium", "bone",
+        // sombra de contacto suave (opacidad radial en alfa, para discos bajo objetos)
+        "sombra",
     )
     fun index(name: String?): Int = if (name == null) -1 else NAMES.indexOf(name)
     val CLOUDS = NAMES.indexOf("clouds")
+    val SOMBRA = NAMES.indexOf("sombra")
 }

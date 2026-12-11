@@ -236,7 +236,9 @@ class CompositionCompilerTest {
         val sub = frame.last { it.op == 3 && it.runs?.any { r -> r.t == "anónima," } == true }
         assertTrue(sub.y in 0.08f * 1920f..0.86f * 1920f)
         val accent = com.viralstudio.ai.engine.project.MotionGraphics.argb("#ffd23f")
-        assertEquals(accent, sub.runs!!.first { it.t == "anónima," }.c)
+        // Palabra clave mientras se oye: resaltador de acento detrás (las demás, texto de acento).
+        val run = sub.runs!!.first { it.t == "anónima," }
+        assertTrue(run.c == accent || run.bg == accent)
     }
 
     @Test fun withoutWordTimesSubtitleSyncIsReportedAsEstimated() {

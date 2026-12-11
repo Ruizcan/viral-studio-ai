@@ -144,14 +144,15 @@ class OverlayRasterizer {
                         val pad = size * 0.12f
                         c.drawRoundRect(RectF(x - pad, y - size * r.s * 0.86f, x + w + pad, y + size * r.s * 0.24f), size * 0.18f, size * 0.18f, fill)
                     }
-                    if (op.shadow) {
+                    // Con caja de resalte, la caja da el contraste: sin sombra ni contorno (evita el borrón).
+                    if (op.shadow && r.bg == 0) {
                         textPaint.style = Paint.Style.FILL
                         textPaint.color = color(0xB3000000.toInt(), alpha)
                         textPaint.setShadowLayer(size * 0.25f, 0f, size * 0.05f, color(0xB3000000.toInt(), alpha))
                         c.drawText(r.t, x, y, textPaint)
                         textPaint.clearShadowLayer()
                     }
-                    if (op.outline != 0 && op.ow > 0f) {
+                    if (op.outline != 0 && op.ow > 0f && r.bg == 0) {
                         textPaint.style = Paint.Style.STROKE; textPaint.strokeWidth = op.ow * 2f; textPaint.strokeJoin = Paint.Join.ROUND
                         textPaint.color = color(op.outline, alpha)
                         c.drawText(r.t, x, y, textPaint)

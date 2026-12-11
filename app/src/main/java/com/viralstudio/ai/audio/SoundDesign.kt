@@ -71,6 +71,15 @@ object SoundDesign {
                 }
                 "dormitorio" -> { lp += (w - lp) * 0.01f; lp * 0.8f }
                 "ciudad" -> { lp += (w - lp) * 0.006f; lp2 += (lp - lp2) * 0.02f; lp2 * 5f + 0.05f * sin(TAU * 70f * t) }
+                // Tráfico: rumor grave continuo + coches que pasan (cada 1,6–3,4 s, deterministas).
+                "trafico" -> {
+                    lp += (w - lp) * 0.005f; lp2 += (lp - lp2) * 0.03f
+                    val cycle = 2.5f + 0.9f * sin(t * 0.37f)
+                    val ph = (t % cycle) / cycle
+                    val pass = sin(PI.toFloat() * ph).pow(6f)
+                    hp += (w - hp) * (0.02f + 0.05f * pass)
+                    lp2 * 6f + hp * pass * 2.2f + 0.06f * sin(TAU * (78f + 18f * ph) * t) * pass
+                }
                 "noche" -> {
                     val cr = ((t * 2.8f) % 1f)
                     (if (cr < 0.18f) sin(TAU * 4700f * t) * sin(PI.toFloat() * cr / 0.18f) * (0.5f + 0.5f * sin(TAU * 60f * t)) * 0.25f else 0f) + run { lp += (w - lp) * 0.01f; lp }
@@ -100,6 +109,7 @@ object SoundDesign {
         val len = when (id) {
             "pajaros" -> 2.2f; "brillo" -> 1.4f; "tic" -> 0.09f; "camara_lenta" -> 1.6f; "pasos" -> 1.2f; "murmullo" -> 2f
             "obturador" -> 0.25f; "golpe_comico" -> 0.5f; "suspiro_ambiente" -> 1.2f
+            "motor" -> 1.6f; "frenada" -> 1.0f; "senal" -> 0.5f; "datos" -> 0.9f; "cierre" -> 2.4f
             else -> return Soundtrack.sfx(id, seed)
         }
         val n = (len * RATE).toInt()
@@ -129,6 +139,40 @@ object SoundDesign {
                 "obturador" -> (w * exp(-t * 60f) + (if (t > 0.1f) w * exp(-(t - 0.1f) * 70f) else 0f)) * 0.8f
                 "golpe_comico" -> sin(TAU * (520f - 380f * p) * t) * exp(-t * 7f)
                 "suspiro_ambiente" -> { lp += (w - lp) * 0.04f; lp * sin(PI.toFloat() * p) * 2f }
+                // Motor que pasa: armónicos graves con subida de régimen + ruido de rodadura.
+                "motor" -> {
+                    lp += (w - lp) * 0.03f
+                    val f = 62f + 30f * p
+                    val env = sin(PI.toFloat() * p).pow(1.3f)
+                    (0.5f * sin(TAU * f * t) + 0.3f * sin(TAU * f * 2f * t) + 0.15f * sin(TAU * f * 3f * t + 0.5f) + lp * 2.5f) * env
+                }
+                // Frenada: chirrido de neumático (banda estrecha con vibrato) + soplido del freno.
+                "frenada" -> {
+                    lp += (w - lp) * 0.3f; lp2 += (lp - lp2) * 0.3f
+                    val squeal = sin(TAU * (1850f + 120f * sin(TAU * 7f * t) - 300f * p) * t) * (lp - lp2) * 6f
+                    val env = min(1f, t / 0.04f) * exp(-t * 2.6f)
+                    (squeal * 0.6f + sin(TAU * (1850f - 300f * p) * t) * 0.18f + lp2 * 0.6f) * env
+                }
+                // Señal digital: dos notas cortas ascendentes (dato enviado/recibido).
+                "senal" -> {
+                    val a = if (t < 0.09f) sin(TAU * 1320f * t) * exp(-t * 28f) else 0f
+                    val d = t - 0.11f
+                    a + (if (d > 0f) sin(TAU * 1760f * d) * exp(-d * 18f) + 0.3f * sin(TAU * 3520f * d) * exp(-d * 30f) else 0f)
+                }
+                // Datos: ráfaga de pitidos cortos deterministas (subida de datos).
+                "datos" -> {
+                    val k = (t / 0.11f).toInt(); val lt = t - k * 0.11f
+                    val f = floatArrayOf(1568f, 2093f, 1760f, 2349f, 1976f, 2637f, 2093f, 2794f)[k % 8]
+                    if (lt < 0.06f) sin(TAU * f * t) * exp(-lt * 40f) * (1f - p * 0.6f) else 0f
+                }
+                // Cierre: acorde mayor que crece y se resuelve con una campana (final intencionado).
+                "cierre" -> {
+                    var c = 0f
+                    for ((k, n) in floatArrayOf(60f, 64f, 67f, 72f).withIndex()) c += sin(TAU * midi(n) * t + k) * 0.22f
+                    val swell = min(1f, t / 0.5f) * exp(-max(0f, t - 0.5f) * 1.6f)
+                    val bell = sin(TAU * midi(84f) * t) * exp(-t * 3f) * 0.35f + sin(TAU * midi(91f) * t) * exp(-t * 5f) * 0.15f
+                    c * swell + bell
+                }
                 else -> 0f
             }
         }

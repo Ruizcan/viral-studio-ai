@@ -90,6 +90,10 @@ class ProjectEvaluator(
                     }
                 },
                 { id -> ctx.positions[id] },
+                { x, y, z ->
+                    val c = M4.transformPoint(cam.viewProj, x, y, z)
+                    if (c[3] <= 0.01f) null else floatArrayOf(((c[0] / c[3]) * 0.5f + 0.5f) * MotionGraphics.W, (0.5f - (c[1] / c[3]) * 0.5f) * MotionGraphics.H)
+                },
             )
             // Subtítulos siempre encima y al final (el QC los distingue de los demás gráficos).
             val (subs, rest) = s.graphics.sortedBy { it.layer }.partition { it.type == "subtitulos" }

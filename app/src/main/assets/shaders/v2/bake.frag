@@ -252,6 +252,11 @@ vec4 tiled(int k, vec2 uv) {
         float canal = 1.0 - smoothstep(0.05, 0.09, c.x);
         return vec4(vec3(0.86 + 0.1 * rings * (1.0 - c.x) + 0.04 * n) * mix(1.0, 0.55, canal), 1.0);
     }
+    if (k == 35) { // sombra de contacto (disco: uv.x = radio): negro con opacidad radial suave
+        float r = uv.x;
+        float a = (1.0 - smoothstep(0.0, 0.97, r)) * smoothstep(0.0, 0.02, r);
+        return vec4(vec3(0.0), a * a * (3.0 - 2.0 * a));
+    }
     // ruido genérico (22)
     return vec4(vec3(0.75 + 0.25 * n), 1.0);
 }

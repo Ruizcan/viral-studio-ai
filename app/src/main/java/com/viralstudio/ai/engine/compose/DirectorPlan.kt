@@ -24,6 +24,10 @@ data class DirectorPlan(
     val cast: List<CastSpec> = emptyList(),
     val beats: List<BeatSpec> = emptyList(),
     val keywords: List<String> = emptyList(),
+    /** Música instrumental (SoundCatalog.MUSIC). Los efectos se derivan de las acciones. */
+    val music: String? = null,
+    /** Mundos urbanos: false desactiva el barrio procedural (aceras, árboles, semáforos, manzanas). */
+    val city: Boolean = true,
 )
 
 @Serializable
@@ -62,9 +66,9 @@ data class BeatSpec(
 )
 
 object PlanExpander {
-    val GRAPHICS = listOf("titulo", "etiqueta", "contador", "porcentaje", "velocimetro", "flecha", "franja", "tarjeta", "comparacion", "barras", "minimapa", "indicador")
+    val GRAPHICS = listOf("titulo", "etiqueta", "contador", "porcentaje", "velocimetro", "flecha", "franja", "tarjeta", "comparacion", "barras", "minimapa", "indicador", "ondas", "distancia", "ruta")
     private val CITY = listOf("ciudad_dia", "ciudad_noche", "mapa")
-    private val VEHICLES = listOf("auto", "camion", "autobus")
+    private val VEHICLES = listOf("auto", "compacto", "camioneta", "camion", "autobus")
 
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false; isLenient = true }
 
@@ -185,9 +189,19 @@ object PlanExpander {
                     tracks = if (type == "minimapa") movers.take(1) else emptyList(),
                 )
                 if (type == "flecha" && follow == null) { diag += "Beat ${b + 1}: la flecha necesita 'follow'"; return@let }
+                if (type == "ondas" && follow == null) { diag += "Beat ${b + 1}: las ondas necesitan 'follow' (quién emite la señal)"; return@let }
+                val other = if (type == "distancia") ref(beat.target, "objetivo de la distancia", b) else null
+                if (type == "distancia" && (follow == null || other == null)) { diag += "Beat ${b + 1}: 'distancia' necesita follow y target"; return@let }
+                if (type == "ruta" && !city) { diag += "Beat ${b + 1}: 'ruta' sólo en mundos con calles"; return@let }
                 if (type in listOf("titulo", "franja", "tarjeta", "etiqueta") && beat.text.isNullOrBlank()) { diag += "Beat ${b + 1}: '$type' sin texto"; return@let }
                 if (type in listOf("barras", "comparacion") && beat.items.isEmpty()) { diag += "Beat ${b + 1}: '$type' sin datos"; return@let }
-                graphics += GraphicCue(at, until, graphic = g, speedOf = speed,
+                val g2 = when (type) {
+                    "ondas" -> g.copy(followOffset = listOf(0f, 3f, 0f), accent = "#2fd06a")
+                    "distancia" -> g.copy(target = other, followOffset = listOf(0f, 1f, 0f), targetOffset = listOf(0f, 1f, 0f))
+                    "ruta" -> g.copy(follow = null, accent = "#3a7bff")
+                    else -> g
+                }
+                graphics += GraphicCue(at, until, graphic = g2, speedOf = speed, path = if (type == "ruta") "calle" else null,
                     routes = if (type == "minimapa" && city) listOf(RouteCue("calle", "#3a7bff")) else emptyList())
             }
         }
@@ -201,6 +215,11 @@ object PlanExpander {
             title = plan.title, lines = plan.lines, world = plan.world, lighting = plan.lighting,
             entities = entities, paths = paths, roads = roads, events = events, shots = shots, graphics = graphics,
             keywords = plan.keywords, tail = 1.2f,
+            city = if (city && plan.world != "mapa" && plan.city) CitySpec(style = if (plan.world == "ciudad_noche") "noche" else null) else null,
+            sound = SoundSpec(
+                music = plan.music?.takeIf { it in com.viralstudio.ai.narrative.comp.SoundCatalog.MUSIC } ?: "curiosidad".also { if (plan.music != null) diag += "Música '${plan.music}' desconocida: se usa curiosidad" },
+                ambience = if (city) "trafico" else null,
+            ),
         )
         val errs = CompositionCompiler.validate(c, library)
         return Expansion(c, diag + errs.map { "Error: $it" })
@@ -217,7 +236,7 @@ object PlanExpander {
             Escribe $lines frases narradas (8–16 palabras cada una), concretas y verificables; si algo es hipotético, dilo en condicional.
             Formato:
             {"title": "...", "world": "${Presets.WORLDS.joinToString("|")}", "lighting": "${Presets.LIGHTS.joinToString("|")}",
-             "lines": ["..."], "keywords": ["..."],
+             "lines": ["..."], "keywords": ["..."], "music": "${com.viralstudio.ai.narrative.comp.SoundCatalog.MUSIC.joinToString("|")}",
              "cast": [{"id": "coches", "kind": "auto", "count": 4, "moving": true}],
              "beats": [{"line": 0, "phrase": "palabras exactas de la frase", "shot": "...", "subject": "id",
                         "action": "...", "target": "id", "value": 5,
@@ -226,7 +245,7 @@ object PlanExpander {
             kind: ${Archetypes.KINDS.keys.joinToString(", ")}, planeta:<nombre>, o de la biblioteca: $lib
             shot: ${CompositionCompiler.SHOTS.joinToString(", ")}
             action: ${CompositionCompiler.OPS.filter { it != "mover_a" }.joinToString(", ")} (acelerar: value en km/h)
-            graphic: ${GRAPHICS.joinToString(", ")}
+            graphic: ${GRAPHICS.joinToString(", ")} (ondas: señal que emite 'follow'; distancia: entre 'follow' y 'target'; ruta: trazado sobre la calle)
             Reglas: un beat con plano en cada frase; cada frase debe tener una acción o un gráfico que muestre lo que dice la voz;
             usa speedOf con un vehículo que circula para mostrar su velocidad real; no repitas en pantalla el texto que ya dicen los subtítulos.
         """.trimIndent()

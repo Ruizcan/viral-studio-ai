@@ -141,14 +141,20 @@ class ExportService : Service() {
         }
         val id = project.id.replace(Regex("[^A-Za-z0-9_-]"), "_").take(40)
         // Narración de una composición: se mezcla tal cual (el video ya está sincronizado con ella).
-        val audio = audioPath?.let { path ->
+        val narration = audioPath?.let { path ->
             runCatching { Pcm.readWav(File(path)) }.getOrElse { throw ExportException("No se pudo leer la narración: ${it.message}", it) }
         }
+        // Diseño sonoro de la composición (música, ambiente y efectos sintetizados) mezclado con la voz.
+        val soundPlan = project.meta["sonido"]?.let { runCatching { ProjectJson.decodeFromString(com.viralstudio.ai.engine.compose.SoundPlan.serializer(), it) }.getOrNull() }
+        val audio = if (soundPlan != null) com.viralstudio.ai.audio.CompositionMixer.mix(soundPlan, narration) else narration
         val notes = buildList {
-            if (audio != null) {
+            if (narration != null) {
                 val v = evaluator.timeline.durationInFrames / evaluator.timeline.fps.toFloat()
-                add("Narración: %s (%.2f s; video %.2f s)".format(File(audioPath).name, audio.seconds, v))
-                if (kotlin.math.abs(audio.seconds - v) > 0.5f) add("Aviso: la narración y el video difieren en %.1f s".format(audio.seconds - v))
+                add("Narración: %s (%.2f s; video %.2f s)".format(File(audioPath).name, narration.seconds, v))
+                if (kotlin.math.abs(narration.seconds - v) > 0.5f) add("Aviso: la narración y el video difieren en %.1f s".format(narration.seconds - v))
+            }
+            soundPlan?.let { sp ->
+                add("Sonido: música ${sp.music}" + (sp.ambience?.let { ", ambiente $it" } ?: "") + ", ${sp.cues.size} efectos sincronizados con la acción")
             }
             project.meta["tiempos"]?.let { add("Tiempos de frase: $it") }
             project.meta["subtitulos"]?.let { add("Subtítulos: $it") }

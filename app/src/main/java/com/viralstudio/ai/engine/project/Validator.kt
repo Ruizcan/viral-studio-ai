@@ -267,6 +267,9 @@ object ProjectValidator {
             "fecha" -> { if (g.dateFrom?.let(MotionGraphics::parseDate) == null) err("$path.dateFrom", "Fecha aaaa-mm-dd obligatoria"); g.dateTo?.let { if (MotionGraphics.parseDate(it) == null) err("$path.dateTo", "Fecha aaaa-mm-dd") } }
             "minimapa" -> if (g.bounds.size != 4) err("$path.bounds", "minimapa necesita bounds [minX, minZ, maxX, maxZ]")
             "subtitulos" -> if (g.words.isEmpty()) err("$path.words", "subtitulos necesita palabras con tiempos")
+            "ruta" -> if (g.world.size < 2 || g.world.any { it.size != 3 }) err("$path.world", "ruta necesita ≥ 2 puntos del mundo [x, y, z]")
+            "distancia" -> if (g.follow == null || g.target == null) err(path, "distancia necesita follow y target")
+            "ondas" -> if (g.follow == null && g.points.isEmpty()) err(path, "ondas necesita follow")
         }
         if ((g.text?.length ?: 0) > 220) err("$path.text", "Texto demasiado largo (máx. 220 caracteres)")
     }

@@ -471,7 +471,8 @@ class ProjectRenderer(private val assets: ProjectAssets, val quality: QualityLev
         private val ZERO16 = FloatArray(16)
         private val ZERO3 = FloatArray(3)
         /** 0 = sin alfa; 1 = máscara especular (océanos de la Tierra); 2 = opacidad. */
-        fun texAlphaMode(k: Int) = when (k) { 0 -> 1; CLOUDS, RINGS -> 2; else -> 0 }
+        fun texAlphaMode(k: Int) = when (k) { 0 -> 1; CLOUDS, RINGS, SOMBRA -> 2; else -> 0 }
         private val RINGS = ProceduralTextures.index("rings")
+        private val SOMBRA = ProceduralTextures.SOMBRA
     }
 }

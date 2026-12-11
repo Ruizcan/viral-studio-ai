@@ -36,6 +36,10 @@ data class Composition(
     val entities: List<EntitySpec> = emptyList(),
     val paths: Map<String, PathSpec> = emptyMap(),
     val roads: List<RoadSpec> = emptyList(),
+    /** Barrio procedural alrededor de las vías (aceras, edificios, árboles, cruces…). Ver [CitySpec]. */
+    val city: CitySpec? = null,
+    /** Música, ambiente y efectos (automáticos a partir de lo que ocurre). Ver [SoundSpec]. */
+    val sound: SoundSpec? = null,
     val events: List<EventSpec> = emptyList(),
     val shots: List<ShotSpec>,
     val overlays: List<OverlaySpec> = emptyList(),
@@ -186,6 +190,8 @@ data class GraphicCue(
     val speedOf: String? = null,
     /** minimapa: trayectorias dibujadas como rutas animadas. */
     val routes: List<RouteCue> = emptyList(),
+    /** ruta: trayectoria del mundo que se traza en 3D (se proyecta con la cámara de cada plano). */
+    val path: String? = null,
 )
 
 @Serializable
