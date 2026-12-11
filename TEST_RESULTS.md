@@ -4,6 +4,8 @@
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
 
 ## Cuotas de Gemini (2026-12-11)
+- Revisión «límite 0»: `testDebugUnitTest` + `:narrative-jvm:test`: **178 pruebas, 0 fallos, 2 omitidas**.
+  Nueva `zeroLimitMeansNoFreeQuotaNotExhausted` (límite 0 → sin cuota gratuita, bloqueado, sin hora aunque haya RetryInfo).
 - `./gradlew testDebugUnitTest lintDebug :narrative-jvm:test`: **177 pruebas, 0 fallos, 2 omitidas**; lint sin errores.
 - Nuevas en `ModelQuotaTest`: RESOURCE_EXHAUSTED sin detalle → desconocido sin hora (estado «en duda», se levanta con una
   prueba correcta o al día siguiente); payload completo con 2 infracciones, ErrorInfo, Help, Retry-After y x-ratelimit;

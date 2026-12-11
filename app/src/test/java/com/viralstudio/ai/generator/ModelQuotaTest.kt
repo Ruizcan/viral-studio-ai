@@ -166,6 +166,21 @@ class ModelQuotaTest {
         assertTrue(st.label, st.label.contains("estimado"))
     }
 
+    /** Límite 0: el modelo no tiene cuota gratuita; no es un límite "gastado" ni se recupera esperando. */
+    @Test fun zeroLimitMeansNoFreeQuotaNotExhausted() {
+        val body = """{"error":{"code":429,"status":"RESOURCE_EXHAUSTED","message":"Quota exceeded","details":[
+            {"@type":"type.googleapis.com/google.rpc.QuotaFailure","violations":[
+              {"quotaMetric":"generativelanguage.googleapis.com/generate_content_free_tier_requests","quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier","quotaDimensions":{"model":"gemini-3.5-flash-lite"},"quotaValue":"0"}]},
+            {"@type":"type.googleapis.com/google.rpc.RetryInfo","retryDelay":"40s"}]}}"""
+        val q = QuotaError.parse(429, body)!!
+        assertEquals(QuotaInfo.Scope.FREE_TIER_BLOCKED, q.scope)
+        assertEquals(0L, q.limit)
+        assertTrue(q.blocking)
+        assertNull(q.recovery(0).atMs) // aunque Google mande RetryInfo, esperar no lo arregla
+        val msg = QuotaError.describe(q, AiModels.Task.SCRIPT, "gemini-3.5-flash-lite", 0) { "00:00" }
+        assertTrue(msg, msg.contains("límite 0") && msg.contains("No es que lo hayas gastado"))
+    }
+
     /** Punto 5: éxitos, fallos y tokens por modelo. */
     @Test fun ledgerSeparatesSuccessFailureAndTokens() {
         val l = UsageLedger(tmp.newFolder("u4"), { 0L })

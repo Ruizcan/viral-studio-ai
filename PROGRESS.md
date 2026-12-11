@@ -7,6 +7,7 @@
 - [x] Prueba de disponibilidad independiente por modelo; registro de éxitos, fallos y tokens.
 - [x] Idea + guion + storyboard en una solicitud (ahorro por defecto, desactivable).
 - [x] Tarjeta de error corta: reanudar con otro proveedor autorizado, probar, copiar diagnóstico sin clave, detalles plegados.
+- [x] Límite 0 en `QuotaFailure` = el modelo no tiene cuota gratuita en el proyecto (no «agotado»); sin hora.
 - [ ] Verificar en el teléfono con un 429 real.
 
 ## Calidad V2 — tráfico (2026-12-11) — ver `docs/CALIDAD_V2.md`

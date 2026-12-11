@@ -96,6 +96,7 @@ data class QuotaInfo(
     val identified get() = scope != Scope.UNKNOWN
 
     fun recovery(nowMs: Long): Recovery {
+        if (blocking) return Recovery(null, false, if (limit == 0L) "no se recupera esperando: el límite gratuito de este modelo es 0" else "no se recupera esperando")
         if (retryAfterSec != null) return Recovery(nowMs + (retryAfterSec * 1000).toLong().coerceAtLeast(1_000), true, retrySource.label)
         return when (scope) {
             Scope.DAY -> Recovery(QuotaError.nextPacificMidnight(nowMs), false,
@@ -211,10 +212,13 @@ object QuotaError {
         val text = listOfNotNull(message, reason).joinToString(" ").lowercase()
 
         val isQuota = httpCode == 429 || status == "RESOURCE_EXHAUSTED" || codeStr in RATE_CODES
+        // Límite 0: Google no da cuota gratuita de ese modelo al proyecto. No se "gastó": nunca la hubo.
+        val zero = violations.firstOrNull { it.value == 0L }
         val (scope, source) = when {
             httpCode == 402 || codeStr == "payment_required" -> QuotaInfo.Scope.PAYMENT to QuotaInfo.ScopeSource.SERVICE_CODE
             httpCode == 403 && ("free_tier" in text || "free tier" in text) -> QuotaInfo.Scope.FREE_TIER_BLOCKED to QuotaInfo.ScopeSource.MESSAGE_TEXT
             !isQuota -> return null
+            zero != null -> QuotaInfo.Scope.FREE_TIER_BLOCKED to QuotaInfo.ScopeSource.QUOTA_FAILURE
             fromFailure != null -> fromFailure to QuotaInfo.ScopeSource.QUOTA_FAILURE
             codeStr == "quota_exceeded" -> QuotaInfo.Scope.DAY to QuotaInfo.ScopeSource.SERVICE_CODE
             codeStr == "rate_limit_exceeded" || codeStr == "too_many_requests" -> QuotaInfo.Scope.MINUTE to QuotaInfo.ScopeSource.SERVICE_CODE
@@ -223,7 +227,7 @@ object QuotaError {
             "per minute" in text || "perminute" in text -> QuotaInfo.Scope.MINUTE to QuotaInfo.ScopeSource.MESSAGE_TEXT
             else -> QuotaInfo.Scope.UNKNOWN to QuotaInfo.ScopeSource.NONE
         }
-        val main = violations.firstOrNull { scopeOf(it.quotaId, it.metric) == scope } ?: violations.firstOrNull()
+        val main = zero ?: violations.firstOrNull { scopeOf(it.quotaId, it.metric) == scope } ?: violations.firstOrNull()
         val retry = retryInfo ?: retryHeader
         return QuotaInfo(
             scope, codeStr ?: status ?: httpCode.toString(), main?.quotaId, main?.metric, main?.value, main?.dimensions?.get("model"), retry, message,
@@ -256,7 +260,9 @@ object QuotaError {
             QuotaInfo.Scope.TOKENS -> "límite de tokens por minuto superado" + (q.limit?.let { " ($it/min)" } ?: "") + "."
             QuotaInfo.Scope.UNKNOWN -> "Google respondió ${q.status ?: q.code ?: "429"} sin indicar qué cuota se agotó ni cuándo reintentar. No se sabe si es por minuto, diaria o de tokens."
             QuotaInfo.Scope.PAYMENT -> "Google pide un pago (402). La app nunca paga ni recarga crédito."
-            QuotaInfo.Scope.FREE_TIER_BLOCKED -> "tu proyecto no tiene acceso al nivel gratuito (403)."
+            QuotaInfo.Scope.FREE_TIER_BLOCKED -> if (q.limit == 0L)
+                "Google asigna 0 solicitudes gratuitas a este modelo en tu proyecto (límite 0). No es que lo hayas gastado: este modelo no está incluido en tu nivel gratuito. Esperar no lo soluciona; elige otro modelo."
+            else "tu proyecto no tiene acceso al nivel gratuito (403)."
         }
         val suffix = if (q.scopeSource == QuotaInfo.ScopeSource.MESSAGE_TEXT) " (deducido del texto del mensaje)" else ""
         return "${task.label} · ${AiModels.label(model)}: $what$suffix" + (whenText?.let { " $it" } ?: "")

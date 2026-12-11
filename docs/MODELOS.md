@@ -117,6 +117,9 @@ suponía que bastaba esperar un minuto.
 - **Límite desconocido**: sin `QuotaFailure` ni un código de servicio que lo nombre, el error se
   clasifica como «límite desconocido». No se supone un minuto, no se reintenta solo y el modelo
   queda «en duda» (no se gastan más solicitudes) hasta una prueba correcta o el día siguiente.
+- **Límite 0** (`quotaValue: 0` en `QuotaFailure`): Google no da cuota gratuita de ese modelo al
+  proyecto de la clave. No es «agotado por uso» (puede aparecer en la primera solicitud) y esperar no lo
+  arregla: se marca como «nivel gratuito no disponible», sin hora, aunque venga `RetryInfo`.
 - **Hora confirmada o estimada**: sólo es confirmada si Google la da (`RetryInfo` o `Retry-After`).
   El reinicio diario (medianoche del Pacífico) y la ventana de un minuto se muestran como
   «estimación». Sin datos no se muestra ninguna hora.
