@@ -1,5 +1,18 @@
 # Progreso
 
+## Calidad V2 — tráfico (2026-12-11) — ver `docs/CALIDAD_V2.md`
+- [x] V1 conservada como referencia (`docs/calidad/v1-trafico.mp4`) y herramienta de comparación
+      por fotogramas equivalentes (`tools/render-preview/compare.py`).
+- [x] Ciudad procedural (`city`): aceras, árboles, farolas, mobiliario, cruces con semáforos,
+      pasos de cebra y stops, manzanas de 4 tipologías, aparcamientos; instanciado y con semilla.
+- [x] Vehículos auto/compacto/camioneta/autobús/camión: ruedas que giran con la velocidad,
+      dirección en curvas, pilotos de freno, sombras de contacto.
+- [x] Gráficos `ruta`, `ondas`, `distancia`; subtítulos dinámicos sin cajas negras; pin unido a su coche.
+- [x] Diseño sonoro declarativo (`sound`): música, ambiente y efectos derivados de las acciones,
+      cierre sonoro; mezcla en exportación Android y en la vista previa. Silencio final 4,56 s → 0 s.
+- [x] Director: ciudad, sonido, nuevos vehículos y gráficos en el vocabulario del plan.
+- [ ] Revisión física de V2 por el usuario y exportación 1080×1920 en el teléfono.
+
 ## Etapa A consolidada + Android + Etapa B (motion graphics) (2026-12-10) — ver `docs/ETAPA_B.md`
 
 - [x] Consolidar la etapa A:

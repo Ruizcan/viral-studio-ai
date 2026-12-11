@@ -298,7 +298,8 @@
                         "collagen",
                         "muscle",
                         "epithelium",
-                        "bone"
+                        "bone",
+                        "sombra"
                     ]
                 },
                 "textureScale": {
@@ -808,7 +809,8 @@
                         "collagen",
                         "muscle",
                         "epithelium",
-                        "bone"
+                        "bone",
+                        "sombra"
                     ]
                 },
                 "image": {
@@ -1159,7 +1161,10 @@
                         "direccion",
                         "franja",
                         "cortina",
-                        "subtitulos"
+                        "subtitulos",
+                        "ruta",
+                        "ondas",
+                        "distancia"
                     ]
                 },
                 "id": {
@@ -1366,6 +1371,15 @@
                 },
                 "direction": {
                     "type": "string"
+                },
+                "world": {
+                    "type": "array",
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "type": "number"
+                        }
+                    }
                 }
             },
             "required": [

@@ -3,6 +3,16 @@
 Última actualización: 2026-12-10 (Etapa A consolidada + Android + Etapa B).
 Entorno local: Claude Code Cloud (Linux x86_64, 4 CPU, sin GPU, **sin KVM → sin emulador**).
 
+## Calidad V2 (2026-12-11)
+- `./gradlew testDebugUnitTest lintDebug --rerun-tasks`: **173 pruebas, 0 fallos, 2 omitidas**; lint sin errores.
+- Nuevas: `SoundPlanTest` (7: efectos audibles, frenada en el instante del frenazo y al reducir
+  velocidad, cierre, validación, mezcla determinista sin cola silenciosa), director con ciudad/sonido/
+  gráficos nuevos, ruta progresiva y distancia medida en el mundo (`MotionGraphicsTest`).
+- Shaders validados con glslang (incluye la textura `sombra`).
+- V2 render del arnés (540×960): 560 fotogramas, 18,66 s, 0 s de silencio (V1: 4,56 s), −18,3 LUFS;
+  MotionQc 100 % acción, 0 avisos; 781 draw calls máx.
+- **No probado en el teléfono**: exportación 1080×1920 de V2 y vista previa con mezcla.
+
 ## Etapa A consolidada + Android + Etapa B (2026-12-10)
 
 | Verificación | Dónde | Resultado |

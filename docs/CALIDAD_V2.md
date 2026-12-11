@@ -34,7 +34,23 @@ composición y de componentes reutilizables.
 Comparación de fotogramas equivalentes: `docs/calidad/v1-vs-v2.png`
 (`python3 tools/render-preview/compare.py`).
 
-RESULTADOS_PLACEHOLDER
+| Medida | V1 | V2 |
+|---|---|---|
+| Duración | 21,66 s | 18,66 s (narración 17,16 s + 1,5 s de cierre) |
+| Silencio final (< −40 dB) | **4,56 s** desde 17,11 s | **0 s** (no hay ningún tramo ≥ 0,5 s en todo el video) |
+| Capas de audio | voz | voz + música «curiosidad» + ambiente de tráfico + 19 efectos sincronizados (11 pop, 2 datos, 1 señal, 2 frenadas, 1 motor, 1 whoosh, 1 cierre) |
+| Sonoridad integrada | — | −18,3 LUFS, LRA 3,0 LU |
+| Acción real (MotionQc) | — | 100 % · tramo sin acción máx. 0,0 s · 0 avisos |
+| Coste de render | 616 draw calls | 781 draw calls máx., 1542 objetos, 228 mallas, evaluación 9,1 ms/fotograma (presupuesto 1500 draws) |
+| Elementos de ciudad | edificios sueltos | aceras, árboles, farolas, bancos, pasos de cebra, semáforos, stops, 4 tipologías de edificio, aparcamiento |
+| Gráficos | velocímetro, minimapa, comparación | + ondas de señal, distancia medida (8 m), ruta 3D trazada |
+| Subtítulos | bloque de 2–3 líneas en caja negra | 3–5 palabras, palabra hablada resaltada, clave en caja de acento, 72 px |
+
+Lectura de los fotogramas (1, 4, 7, 10, 13 y 16 s): en V2 el pin GPS está unido a su coche por un
+hilo y se ve a qué vehículo pertenece (en V1 a los 7 s ocupaba medio cuadro sin contexto); hay
+calles con mobiliario en lugar de pasillos de bloques; los subtítulos ya no tapan el tercio
+inferior con una caja negra. A los 10 s V2 tiene un coche cortado en primer término inferior y
+el plano de 1 s es muy cercano: quedan para la siguiente iteración.
 
 ## Lo que sigue sin resolver (visto en los fotogramas)
 
