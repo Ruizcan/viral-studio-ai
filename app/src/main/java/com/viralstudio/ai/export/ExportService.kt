@@ -146,7 +146,7 @@ class ExportService : Service() {
         }
         // Diseño sonoro de la composición (música, ambiente y efectos sintetizados) mezclado con la voz.
         val soundPlan = project.meta["sonido"]?.let { runCatching { ProjectJson.decodeFromString(com.viralstudio.ai.engine.compose.SoundPlan.serializer(), it) }.getOrNull() }
-        val audio = if (soundPlan != null) com.viralstudio.ai.audio.CompositionMixer.mix(soundPlan, narration) else narration
+        val audio = if (soundPlan != null) com.viralstudio.ai.engine.compose.CompositionMixer.mix(soundPlan, narration) else narration
         val notes = buildList {
             if (narration != null) {
                 val v = evaluator.timeline.durationInFrames / evaluator.timeline.fps.toFloat()

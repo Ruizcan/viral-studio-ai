@@ -121,7 +121,7 @@ class ProjectsViewModel(app: Application) : AndroidViewModel(app) {
                         runCatching {
                             val narration = audio?.let { Pcm.readWav(it) }
                             val f = java.io.File(getApplication<Application>().cacheDir, "mezcla-${r.composition.id}.wav")
-                            Pcm.writeWav(com.viralstudio.ai.audio.CompositionMixer.mix(sp, narration), f)
+                            Pcm.writeWav(com.viralstudio.ai.engine.compose.CompositionMixer.mix(sp, narration), f)
                             f
                         }.getOrNull()
                     }

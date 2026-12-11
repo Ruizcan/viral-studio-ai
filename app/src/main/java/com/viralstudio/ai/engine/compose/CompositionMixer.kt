@@ -1,6 +1,8 @@
-package com.viralstudio.ai.audio
+package com.viralstudio.ai.engine.compose
 
-import com.viralstudio.ai.engine.compose.SoundPlan
+import com.viralstudio.ai.audio.Mixer
+import com.viralstudio.ai.audio.Pcm
+import com.viralstudio.ai.audio.SoundDesign
 
 /**
  * Mezcla final de una composición: narración + música (atenuada bajo la voz) + ambiente +

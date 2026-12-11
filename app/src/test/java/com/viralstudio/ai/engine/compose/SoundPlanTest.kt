@@ -1,6 +1,6 @@
 package com.viralstudio.ai.engine.compose
 
-import com.viralstudio.ai.audio.CompositionMixer
+import com.viralstudio.ai.engine.compose.CompositionMixer
 import com.viralstudio.ai.audio.Pcm
 import com.viralstudio.ai.audio.SoundDesign
 import com.viralstudio.ai.engine.project.TestAssets
